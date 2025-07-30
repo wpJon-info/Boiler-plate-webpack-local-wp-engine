@@ -12,10 +12,25 @@ module.exports = {
   ...defaultConfig,
   ...{
     entry: {
+      // Main theme assets
       'js/theme': path.resolve( process.cwd(), 'resources/js', 'theme.js' ),
       'js/editor': path.resolve( process.cwd(), 'resources/js', 'editor.js' ),
+      
+      // Page-specific JavaScript
+      'js/pages/home': path.resolve( process.cwd(), 'resources/js/pages', 'home.js' ),
+      'js/pages/dashboard': path.resolve( process.cwd(), 'resources/js/pages', 'dashboard.js' ),
+      'js/pages/login': path.resolve( process.cwd(), 'resources/js/pages', 'login.js' ),
+      'js/pages/signup': path.resolve( process.cwd(), 'resources/js/pages', 'signup.js' ),
+      
+      // Main stylesheets
       'css/style': path.resolve( process.cwd(), 'resources/scss', 'style.scss' ),
       'css/editor': path.resolve( process.cwd(), 'resources/scss', 'editor.scss' ),
+      
+      // Page-specific stylesheets
+      'css/pages/home': path.resolve( process.cwd(), 'resources/scss/pages', '_home.scss' ),
+      'css/pages/dashboard': path.resolve( process.cwd(), 'resources/scss/pages', '_dashboard.scss' ),
+      'css/pages/login': path.resolve( process.cwd(), 'resources/scss/pages', '_login.scss' ),
+      'css/pages/signup': path.resolve( process.cwd(), 'resources/scss/pages', '_signup.scss' ),
     },
     plugins: [
       // Include WP's plugin config.

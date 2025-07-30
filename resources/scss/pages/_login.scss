@@ -1,0 +1,80 @@
+@import '../variables';
+@import '../mixins';
+
+.page-login {
+  @include flex-center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, $primary-color, $secondary-color);
+  
+  .login-container {
+    background: white;
+    padding: $spacing-xl;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+    
+    .login-header {
+      text-align: center;
+      margin-bottom: $spacing-xl;
+      
+      h1 {
+        color: $text-color;
+        font-family: $font-family-heading;
+        margin-bottom: $spacing-sm;
+      }
+      
+      .login-subtitle {
+        color: #666;
+      }
+    }
+    
+    .login-form {
+      .form-group {
+        margin-bottom: $spacing-lg;
+        
+        label {
+          display: block;
+          margin-bottom: $spacing-sm;
+          color: $text-color;
+          font-weight: 500;
+        }
+        
+        input {
+          width: 100%;
+          padding: $spacing-md;
+          border: 1px solid $border-color;
+          border-radius: 4px;
+          font-size: $font-size-base;
+          
+          &:focus {
+            outline: none;
+            border-color: $primary-color;
+            box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+          }
+        }
+      }
+      
+      .login-button {
+        @include button-style($primary-color);
+        width: 100%;
+        padding: $spacing-md;
+        font-size: 1.125rem;
+      }
+      
+      .forgot-password {
+        text-align: center;
+        margin-top: $spacing-md;
+        
+        a {
+          color: $primary-color;
+          text-decoration: none;
+          
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+}

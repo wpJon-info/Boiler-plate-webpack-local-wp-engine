@@ -138,7 +138,7 @@ add_action( 'widgets_init', 'duinav_widgets_init' );
  * Enqueue scripts and styles with modern build process
  */
 function duinav_scripts() {
-	// Load compiled CSS from build process
+	// Load main compiled CSS from build process
 	$css_asset_file = get_theme_file_path( 'public/css/style.asset.php' );
 	if (file_exists($css_asset_file)) {
 		$css_asset = include $css_asset_file;
@@ -156,7 +156,7 @@ function duinav_scripts() {
 	// Handle RTL styles
 	wp_style_add_data( 'duinav-style', 'rtl', 'replace' );
 	
-	// Load compiled JavaScript from build process
+	// Load main compiled JavaScript from build process
 	$js_asset_file = get_theme_file_path( 'public/js/theme.asset.php' );
 	if (file_exists($js_asset_file)) {
 		$js_asset = include $js_asset_file;
@@ -167,7 +167,17 @@ function duinav_scripts() {
 			$js_asset['version'],
 			true 
 		);
+		
+		// Localize script for AJAX functionality
+		wp_localize_script( 'duinav-theme-script', 'duinavAjax', array(
+			'ajaxurl' => admin_url('admin-ajax.php'),
+			'nonce' => wp_create_nonce('duinav_ajax_nonce'),
+			'currentPage' => get_page_template_slug()
+		));
 	}
+	
+	// Load page-specific assets
+	duinav_enqueue_page_specific_assets();
 	
 	// Keep existing navigation script for now (you can move this to theme.js later)
 	wp_enqueue_script( 'duinav-navigation', get_template_directory_uri() . '/js/navigation.js', array(), _S_VERSION, true );
@@ -177,6 +187,79 @@ function duinav_scripts() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'duinav_scripts' );
+
+/**
+ * Enqueue page-specific assets based on current page/template
+ */
+function duinav_enqueue_page_specific_assets() {
+	// Homepage assets
+	if ( is_front_page() || is_home() ) {
+		duinav_enqueue_page_asset( 'home' );
+	}
+	
+	// Dashboard page assets (customize this condition based on your dashboard page setup)
+	if ( is_page_template( 'page-dashboard.php' ) || 
+		 is_page( 'dashboard' ) || 
+		 ( is_page() && get_post_field( 'post_name' ) === 'dashboard' ) ) {
+		duinav_enqueue_page_asset( 'dashboard' );
+	}
+	
+	// Login page assets
+	if ( is_page_template( 'page-login.php' ) || 
+		 is_page( 'login' ) || 
+		 ( is_page() && get_post_field( 'post_name' ) === 'login' ) ) {
+		duinav_enqueue_page_asset( 'login' );
+	}
+	
+	// Signup page assets
+	if ( is_page_template( 'page-signup.php' ) || 
+		 is_page( 'signup' ) || 
+		 is_page( 'register' ) ||
+		 ( is_page() && in_array( get_post_field( 'post_name' ), array( 'signup', 'register' ) ) ) ) {
+		duinav_enqueue_page_asset( 'signup' );
+	}
+}
+
+/**
+ * Helper function to enqueue page-specific CSS and JS
+ * 
+ * @param string $page_name The page name (home, dashboard, login, signup)
+ */
+function duinav_enqueue_page_asset( $page_name ) {
+	// Enqueue page-specific CSS
+	$css_asset_file = get_theme_file_path( "public/css/pages/{$page_name}.asset.php" );
+	if ( file_exists( $css_asset_file ) ) {
+		$css_asset = include $css_asset_file;
+		wp_enqueue_style( 
+			"duinav-{$page_name}-style", 
+			get_theme_file_uri( "public/css/pages/{$page_name}.css" ),
+			array_merge( array( 'duinav-style' ), $css_asset['dependencies'] ),
+			$css_asset['version']
+		);
+	}
+	
+	// Enqueue page-specific JavaScript
+	$js_asset_file = get_theme_file_path( "public/js/pages/{$page_name}.asset.php" );
+	if ( file_exists( $js_asset_file ) ) {
+		$js_asset = include $js_asset_file;
+		wp_enqueue_script( 
+			"duinav-{$page_name}-script", 
+			get_theme_file_uri( "public/js/pages/{$page_name}.js" ),
+			array_merge( array( 'duinav-theme-script' ), $js_asset['dependencies'] ),
+			$js_asset['version'],
+			true 
+		);
+		
+		// Add page-specific localized data if needed
+		$page_data = apply_filters( "duinav_{$page_name}_script_data", array(
+			'pageName' => $page_name,
+			'ajaxurl' => admin_url('admin-ajax.php'),
+			'nonce' => wp_create_nonce("duinav_{$page_name}_nonce")
+		));
+		
+		wp_localize_script( "duinav-{$page_name}-script", "duinav" . ucfirst($page_name) . "Data", $page_data );
+	}
+}
 
 /**
  * Enqueue block editor assets
@@ -219,6 +302,71 @@ function duinav_add_editor_styles() {
 	}
 }
 add_action( 'after_setup_theme', 'duinav_add_editor_styles' );
+
+/**
+ * Add body classes for easier page-specific styling
+ */
+function duinav_body_classes( $classes ) {
+	// Add page-specific body classes
+	if ( is_front_page() || is_home() ) {
+		$classes[] = 'page-home';
+	}
+	
+	if ( is_page_template( 'page-dashboard.php' ) || is_page( 'dashboard' ) ) {
+		$classes[] = 'page-dashboard';
+	}
+	
+	if ( is_page_template( 'page-login.php' ) || is_page( 'login' ) ) {
+		$classes[] = 'page-login';
+	}
+	
+	if ( is_page_template( 'page-signup.php' ) || is_page( 'signup' ) || is_page( 'register' ) ) {
+		$classes[] = 'page-signup';
+	}
+	
+	return $classes;
+}
+add_filter( 'body_class', 'duinav_body_classes' );
+
+/**
+ * AJAX handler example for page-specific functionality
+ */
+function duinav_ajax_handler() {
+	// Verify nonce
+	if ( ! wp_verify_nonce( $_POST['nonce'], 'duinav_ajax_nonce' ) ) {
+		wp_die( 'Security check failed' );
+	}
+	
+	$action_type = sanitize_text_field( $_POST['action_type'] );
+	
+	switch ( $action_type ) {
+		case 'dashboard_data':
+			// Handle dashboard-specific AJAX requests
+			$response = array(
+				'success' => true,
+				'data' => 'Dashboard data here'
+			);
+			break;
+			
+		case 'login_validation':
+			// Handle login form validation
+			$response = array(
+				'success' => true,
+				'message' => 'Login validation passed'
+			);
+			break;
+			
+		default:
+			$response = array(
+				'success' => false,
+				'message' => 'Unknown action'
+			);
+	}
+	
+	wp_send_json( $response );
+}
+add_action( 'wp_ajax_duinav_ajax_handler', 'duinav_ajax_handler' );
+add_action( 'wp_ajax_nopriv_duinav_ajax_handler', 'duinav_ajax_handler' );
 
 /**
  * Implement the Custom Header feature.

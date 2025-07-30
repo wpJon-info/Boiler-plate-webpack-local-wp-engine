@@ -62,6 +62,46 @@ Nicolas Gallagher and Jonathan Neal https://necolas.github.io/normalize.css/
 /* Document
 	 ========================================================================== */
 
+// Import order is important!
+
+// 1. Variables and mixins first
+@import 'variables';
+@import 'mixins';
+
+// 2. Base styles
+@import 'base/reset';
+@import 'base/typography';
+@import 'base/base';
+
+// 3. Layout
+@import 'layout/header';
+@import 'layout/footer';
+@import 'layout/sidebar';
+@import 'layout/grid';
+
+// 4. Components
+@import 'components/buttons';
+@import 'components/forms';
+@import 'components/navigation';
+@import 'components/cards';
+
+// 5. Vendor/third-party
+@import 'vendor/normalize';
+
+// Note: Page-specific styles will be compiled separately
+// Don't import pages/* here to keep main CSS lean
+
+
+
+
+
+
+
+
+
+
+
+
 /**
  * 1. Correct the line height in all browsers.
  * 2. Prevent adjustments of font size after orientation changes in iOS.

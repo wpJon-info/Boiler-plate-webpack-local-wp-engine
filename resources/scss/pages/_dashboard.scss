@@ -1,0 +1,74 @@
+@import '../variables';
+@import '../mixins';
+
+.page-dashboard {
+  .dashboard-container {
+    @include flex-between;
+    min-height: 100vh;
+  }
+  
+  .dashboard-sidebar {
+    width: 250px;
+    background: $light-gray;
+    padding: $spacing-lg;
+    border-right: 1px solid $border-color;
+    
+    .nav-item {
+      padding: $spacing-md;
+      margin-bottom: $spacing-sm;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      
+      &:hover {
+        background: $hover-color;
+      }
+      
+      &.active {
+        background: $primary-color;
+        color: white;
+      }
+    }
+  }
+  
+  .dashboard-content {
+    flex: 1;
+    padding: $spacing-xl;
+    
+    .dashboard-header {
+      @include flex-between;
+      margin-bottom: $spacing-xl;
+      
+      h1 {
+        color: $text-color;
+        font-family: $font-family-heading;
+      }
+    }
+    
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: $spacing-lg;
+      margin-bottom: $spacing-xl;
+      
+      .stat-card {
+        background: white;
+        padding: $spacing-lg;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        
+        .stat-number {
+          font-size: 2rem;
+          font-weight: bold;
+          color: $primary-color;
+        }
+        
+        .stat-label {
+          color: #666;
+          text-transform: uppercase;
+          font-size: 0.875rem;
+        }
+      }
+    }
+  }
+}
