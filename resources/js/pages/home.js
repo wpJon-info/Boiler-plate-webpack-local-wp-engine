@@ -1,102 +1,83 @@
-// Homepage functionality 
+// Staggered Pop-up Animation for Cards
 (function() {
     'use strict';
     
-    const HomePage = {
+    const PopUpAnimation = {
         init: function() {
-            this.bindEvents();
-            this.initAnimations();
+            this.setupPopUpAnimation();
         },
         
-        bindEvents: function() {
-            const ctaButtons = document.querySelectorAll('.cta-button');
-            ctaButtons.forEach(button => {
-                button.addEventListener('click', this.handleCTAClick.bind(this));
-            });
-        },
-        
-        handleCTAClick: function(e) {
-            e.preventDefault();
+        setupPopUpAnimation: function() {
+            // Find all elements that should pop up
+            const popUpElements = document.querySelectorAll('.fade-in');
             
-            const featuresSection = document.querySelector('.features-section');
-            if (featuresSection) {
-                // Smooth scroll to features
-                featuresSection.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
+            if (popUpElements.length === 0) {
+                console.log('No .fade-in elements found'); // Debug
+                return;
             }
             
-            // Track CTA clicks if analytics is available
-            if (typeof gtag !== 'undefined') {
-                gtag('event', 'click', {
-                    event_category: 'CTA',
-                    event_label: e.target.textContent
-                });
-            }
-        },
-        
-        initAnimations: function() {
-            // Intersection Observer for scroll animations
+            // Observer to trigger pop-up when elements come into view
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
-                        entry.target.classList.add('animate-in');
-                        // Unobserve after animation to improve performance
+                        this.animateGroup(entry.target);
+                        // Stop observing this element
                         observer.unobserve(entry.target);
                     }
                 });
             }, {
-                threshold: 0.1,
+                threshold: 0.1, // Trigger when 10% visible
                 rootMargin: '0px 0px -50px 0px'
             });
             
-            // Observe feature cards
-            const featureCards = document.querySelectorAll('.feature-card');
-            featureCards.forEach(card => {
-                observer.observe(card);
-            });
+            // Group elements by their parent container
+            const containers = this.groupElementsByContainer(popUpElements);
             
-            // Simple fade-in for hero section
-            const heroSection = document.querySelector('.hero-section');
-            if (heroSection) {
-                setTimeout(() => {
-                    heroSection.classList.add('fade-in');
-                }, 100);
-            }
+            // Start observing the first element in each container
+            containers.forEach(container => {
+                if (container.elements.length > 0) {
+                    observer.observe(container.elements[0]);
+                }
+            });
         },
         
-        // Utility method for API calls
-        makeRequest: function(url, options = {}) {
-            const defaultOptions = {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                }
-            };
+        groupElementsByContainer: function(elements) {
+            const containers = new Map();
             
-            return fetch(url, { ...defaultOptions, ...options })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    return response.json();
-                })
-                .catch(error => {
-                    console.error('Request failed:', error);
-                    throw error;
-                });
+            elements.forEach(element => {
+                const parent = element.parentElement;
+                
+                if (!containers.has(parent)) {
+                    containers.set(parent, { elements: [] });
+                }
+                
+                containers.get(parent).elements.push(element);
+            });
+            
+            return Array.from(containers.values());
+        },
+        
+        animateGroup: function(triggerElement) {
+            // Find all sibling elements with fade-in class
+            const parent = triggerElement.parentElement;
+            const siblings = parent.querySelectorAll('.fade-in');
+            
+            // Animate each element with a staggered delay
+            siblings.forEach((element, index) => {
+                setTimeout(() => {
+                    element.classList.add('visible');
+                }, index * 450); // 150ms delay between each element
+            });
         }
     };
     
-    // Initialize when DOM is ready and we're on the home page
+    // Start when page loads
     document.addEventListener('DOMContentLoaded', function() {
-        if (document.body.classList.contains('page-home')) {
-            HomePage.init();
+        // Only run on homepage
+        if (document.body.classList.contains('page-home') || 
+            document.body.classList.contains('home')) {
+            PopUpAnimation.init();
         }
     });
-    
-    // Export for potential external use
-    window.HomePage = HomePage;
     
 })();

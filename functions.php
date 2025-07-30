@@ -176,6 +176,19 @@ function duinav_scripts() {
 		));
 	}
 	
+	// Load header JavaScript (global - loads on all pages)
+	$header_js_asset_file = get_theme_file_path( 'public/js/header.asset.php' );
+	if (file_exists($header_js_asset_file)) {
+		$header_js_asset = include $header_js_asset_file;
+		wp_enqueue_script( 
+			'duinav-header-script', 
+			get_theme_file_uri( 'public/js/header.js' ),
+			$header_js_asset['dependencies'],
+			$header_js_asset['version'],
+			true 
+		);
+	}
+	
 	// Load page-specific assets
 	duinav_enqueue_page_specific_assets();
 	

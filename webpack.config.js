@@ -15,6 +15,7 @@ module.exports = {
       // Main theme assets
       'js/theme': path.resolve( process.cwd(), 'resources/js', 'theme.js' ),
       'js/editor': path.resolve( process.cwd(), 'resources/js', 'editor.js' ),
+       'js/header': path.resolve( process.cwd(), 'resources/js', 'header.js' ),
       
       // Page-specific JavaScript
       'js/pages/home': path.resolve( process.cwd(), 'resources/js/pages', 'home.js' ),

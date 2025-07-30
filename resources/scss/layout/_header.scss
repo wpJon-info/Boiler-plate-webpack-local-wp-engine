@@ -1,0 +1,242 @@
+// Header component styles
+@import '../variables';
+@import '../mixins';
+
+// Additional header variables
+$blue-primary: #3b82f6;
+$blue-secondary: #2563eb;
+$text-dark: #1f2937;
+$border-light: #e5e7eb;
+$white: #ffffff;
+
+// Promo Banner
+.promo-banner {
+  background: linear-gradient(135deg, $blue-primary 0%, #1d4ed8 100%);
+  color: $white;
+  text-align: center;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    animation: shimmer 3s infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+// Header
+.site-header.header {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid $border-light;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  .nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    // Site branding
+    .site-branding {
+      .logo {
+        font-size: 24px;
+        font-weight: 700;
+        color: $text-dark;
+        text-decoration: none;
+
+        .accent {
+          color: $blue-primary;
+        }
+
+        &:hover {
+          text-decoration: none;
+          color: $text-dark;
+        }
+      }
+
+      .site-title {
+        margin: 0;
+        
+        a {
+          color: $text-dark;
+          text-decoration: none;
+
+          &:hover {
+            color: $text-dark;
+            text-decoration: none;
+          }
+        }
+      }
+
+      .site-description {
+        margin: 0;
+        font-size: 0.875rem;
+        color: #6b7280;
+      }
+    }
+
+    // Main navigation
+    .main-navigation {
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        gap: 2rem;
+
+        li {
+          a {
+            color: $text-dark;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+
+            &:hover {
+              color: $blue-primary;
+            }
+          }
+
+          &.current-menu-item a,
+          &.current_page_item a {
+            color: $blue-primary;
+          }
+        }
+      }
+    }
+
+    // Header CTA
+    .header-cta {
+      .nav-cta {
+        background: $blue-primary;
+        color: $white;
+        padding: 10px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: $blue-secondary;
+          transform: translateY(-1px);
+          color: $white;
+          text-decoration: none;
+        }
+      }
+    }
+
+    // Menu toggle for mobile
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: 1px solid $border-light;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+
+      @media (max-width: 768px) {
+        display: block;
+      }
+    }
+  }
+
+  // Mobile responsive
+  @media (max-width: 768px) {
+    .nav {
+      flex-wrap: wrap;
+      gap: 1rem;
+
+      .main-navigation {
+        width: 100%;
+        order: 3;
+
+        ul {
+          flex-direction: column;
+          gap: 1rem;
+          padding: 1rem 0;
+        }
+
+        &.toggled {
+          display: block;
+        }
+
+        &:not(.toggled) {
+          display: none;
+        }
+      }
+
+      .header-cta {
+        .nav-cta {
+          padding: 8px 16px;
+          font-size: 12px;
+        }
+      }
+    }
+  }
+}
+
+// Custom logo support
+.custom-logo-link {
+  display: inline-block;
+  
+  .custom-logo {
+    max-height: 40px;
+    width: auto;
+  }
+}
+
+// Skip link
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+
+  &:focus {
+    position: absolute;
+    left: 6px;
+    top: 7px;
+    z-index: 999999;
+    width: auto;
+    height: auto;
+    padding: 8px 16px;
+    background: $blue-primary;
+    color: $white;
+    text-decoration: none;
+    border-radius: 4px;
+  }
+}
+
+// Add this to /resources/scss/layout/_header.scss
+
+// Hide WordPress menu on mobile
+@media (max-width: 768px) {
+  .main-navigation,
+  #primary-menu {
+    display: none !important;
+  }
+  
+  .menu-toggle {
+    display: none !important;
+  }
+}
