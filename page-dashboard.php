@@ -1,215 +1,292 @@
 <?php
 /**
  * Template Name: Dashboard
- * The template for displaying the user dashboard page
+ * The dashboard page template
  *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
  * @package duinav
  */
 
+// Redirect if not logged in
+if (!is_user_logged_in()) {
+    wp_redirect(home_url('/login'));
+    exit;
+}
+
+$current_user = wp_get_current_user();
+$user_progress = get_user_meta(get_current_user_id(), 'course_progress', true);
+if (!$user_progress) {
+    $user_progress = array(
+        'completed_modules' => 4,
+        'total_modules' => 8,
+        'percentage' => 50
+    );
+}
+
 get_header();
 ?>
 
-<main id="primary" class="site-main">
-	
-	<div class="dashboard-container">
-		
-		<!-- Dashboard Sidebar -->
-		<aside class="dashboard-sidebar">
-			<div class="sidebar-header">
-				<h2><?php esc_html_e( 'Dashboard', 'duinav' ); ?></h2>
-			</div>
-			
-			<nav class="dashboard-nav">
-				<div class="nav-item active" data-section="overview">
-					<span class="nav-icon">📊</span>
-					<?php esc_html_e( 'Overview', 'duinav' ); ?>
-				</div>
-				<div class="nav-item" data-section="profile">
-					<span class="nav-icon">👤</span>
-					<?php esc_html_e( 'Profile', 'duinav' ); ?>
-				</div>
-				<div class="nav-item" data-section="settings">
-					<span class="nav-icon">⚙️</span>
-					<?php esc_html_e( 'Settings', 'duinav' ); ?>
-				</div>
-				<div class="nav-item" data-section="activity">
-					<span class="nav-icon">📈</span>
-					<?php esc_html_e( 'Activity', 'duinav' ); ?>
-				</div>
-			</nav>
-		</aside>
+<main id="primary" class="site-main dashboard-page">
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="welcome-message">
+                <h1 class="welcome-title">
+                    <?php 
+                    $display_name = $current_user->first_name ? $current_user->first_name : $current_user->display_name;
+                    printf(esc_html__('Welcome %s', 'duinav'), esc_html($display_name)); 
+                    ?>
+                </h1>
+                <p class="welcome-subtitle"><?php esc_html_e('Continue your DUI recovery journey', 'duinav'); ?></p>
+            </div>
+            <div class="user-menu">
+                <div class="user-progress">
+                    <div class="progress-ring" data-percentage="<?php echo $user_progress['percentage']; ?>">
+                        <span><?php echo $user_progress['percentage']; ?>%</span>
+                    </div>
+                    <span><?php echo $user_progress['completed_modules']; ?> of <?php echo $user_progress['total_modules']; ?> modules completed</span>
+                </div>
+                <div class="user-avatar-container">
+                    <div class="user-avatar" id="userAvatarButton">
+                        <?php echo strtoupper(substr($current_user->first_name, 0, 1) . substr($current_user->last_name, 0, 1)); ?>
+                    </div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <div class="user-info">
+                                <div class="user-name"><?php echo esc_html($display_name); ?></div>
+                                <div class="user-email"><?php echo esc_html($current_user->user_email); ?></div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <div class="dropdown-item">
+                            <a href="<?php echo wp_logout_url(home_url()); ?>" class="logout-link">
+                                <span class="logout-icon">🚪</span>
+                                <?php esc_html_e('Sign Out', 'duinav'); ?>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
 
-		<!-- Dashboard Content -->
-		<div class="dashboard-content">
-			
-			<!-- Dashboard Header -->
-			<header class="dashboard-header">
-				<h1><?php esc_html_e( 'Welcome back!', 'duinav' ); ?></h1>
-				<div class="dashboard-actions">
-					<button class="data-refresh" type="button">
-						<?php esc_html_e( 'Refresh Data', 'duinav' ); ?>
-					</button>
-				</div>
-			</header>
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><?php esc_html_e('Your Progress', 'duinav'); ?></h3>
+                <div class="progress-overview">
+                    <div class="progress-circle" data-percentage="<?php echo $user_progress['percentage']; ?>">
+                        <span><?php echo $user_progress['percentage']; ?>%</span>
+                    </div>
+                    <div class="progress-stats">
+                        <div class="stat">
+                            <div class="stat-number"><?php echo $user_progress['completed_modules']; ?></div>
+                            <div class="stat-label"><?php esc_html_e('Completed', 'duinav'); ?></div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number"><?php echo $user_progress['total_modules'] - $user_progress['completed_modules']; ?></div>
+                            <div class="stat-label"><?php esc_html_e('Remaining', 'duinav'); ?></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-			<!-- Overview Section -->
-			<section class="dashboard-section" data-section="overview" style="display: block;">
-				
-				<!-- Stats Cards -->
-				<div class="stats-cards">
-					<div class="stat-card" data-stat="total_views">
-						<div class="stat-number">1,234</div>
-						<div class="stat-label"><?php esc_html_e( 'Total Views', 'duinav' ); ?></div>
-					</div>
-					<div class="stat-card" data-stat="total_users">
-						<div class="stat-number">567</div>
-						<div class="stat-label"><?php esc_html_e( 'Total Users', 'duinav' ); ?></div>
-					</div>
-					<div class="stat-card" data-stat="revenue">
-						<div class="stat-number">$12,345</div>
-						<div class="stat-label"><?php esc_html_e( 'Revenue', 'duinav' ); ?></div>
-					</div>
-					<div class="stat-card" data-stat="conversion_rate">
-						<div class="stat-number">3.2%</div>
-						<div class="stat-label"><?php esc_html_e( 'Conversion Rate', 'duinav' ); ?></div>
-					</div>
-				</div>
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><?php esc_html_e('Quick Actions', 'duinav'); ?></h3>
+                <ul class="quick-actions">
+                    <li><a href="#" class="active">📚 <?php esc_html_e('Course Overview', 'duinav'); ?></a></li>
+                    <li><a href="#">📋 <?php esc_html_e('Assessment Results', 'duinav'); ?></a></li>
+                    <li><a href="#">📁 <?php esc_html_e('My Documents', 'duinav'); ?></a></li>
+                    <li><a href="#">🔗 <?php esc_html_e('Resource Links', 'duinav'); ?></a></li>
+                    <li><a href="#">📞 <?php esc_html_e('Attorney Directory', 'duinav'); ?></a></li>
+                    <li><a href="#">❓ <?php esc_html_e('Get Help', 'duinav'); ?></a></li>
+                </ul>
+            </div>
 
-				<!-- Chart Section -->
-				<div class="dashboard-widget">
-					<h3><?php esc_html_e( 'Analytics Overview', 'duinav' ); ?></h3>
-					<div class="chart-container">
-						<canvas id="statsChart" width="400" height="200"></canvas>
-					</div>
-				</div>
+            <div class="sidebar-section">
+                <h3 class="sidebar-title"><?php esc_html_e('Important Deadlines', 'duinav'); ?></h3>
+                <div class="deadline-alert">
+                    <div class="deadline-title"><?php esc_html_e('DMV Hearing', 'duinav'); ?></div>
+                    <div class="deadline-date"><?php esc_html_e('March 15, 2025 (7 days)', 'duinav'); ?></div>
+                </div>
+            </div>
+        </aside>
 
-				<!-- Recent Activity -->
-				<div class="dashboard-widget">
-					<h3><?php esc_html_e( 'Recent Activity', 'duinav' ); ?></h3>
-					<div class="activity-list">
-						<div class="activity-item">
-							<div class="activity-icon">👥</div>
-							<div class="activity-content">
-								<p><?php esc_html_e( 'New user registered', 'duinav' ); ?></p>
-								<span class="activity-time"><?php esc_html_e( '2 minutes ago', 'duinav' ); ?></span>
-							</div>
-						</div>
-						<div class="activity-item">
-							<div class="activity-icon">💰</div>
-							<div class="activity-content">
-								<p><?php esc_html_e( 'Payment received', 'duinav' ); ?></p>
-								<span class="activity-time"><?php esc_html_e( '15 minutes ago', 'duinav' ); ?></span>
-							</div>
-						</div>
-						<div class="activity-item">
-							<div class="activity-icon">📝</div>
-							<div class="activity-content">
-								<p><?php esc_html_e( 'New content published', 'duinav' ); ?></p>
-								<span class="activity-time"><?php esc_html_e( '1 hour ago', 'duinav' ); ?></span>
-							</div>
-						</div>
-					</div>
-				</div>
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <div class="breadcrumb">
+                    <a href="<?php echo home_url(); ?>"><?php esc_html_e('Home', 'duinav'); ?></a> › 
+                    <a href="#"><?php esc_html_e('Courses', 'duinav'); ?></a> › 
+                    <?php esc_html_e('Florida DUI Recovery System', 'duinav'); ?>
+                </div>
+                <h1 class="page-title"><?php esc_html_e('Florida DUI Recovery System', 'duinav'); ?></h1>
+                <p class="page-subtitle"><?php esc_html_e('Your complete step-by-step guide to navigating your DUI case', 'duinav'); ?></p>
+            </div>
 
-			</section>
+            <div class="content-body">
+                <div class="modules-list">
+                    <?php
+                    $modules = array(
+                        array(
+                            'id' => 1,
+                            'title' => 'Personalized Assessment & Action Plan',
+                            'description' => 'Complete questionnaire and receive your customized roadmap',
+                            'status' => 'completed',
+                            'progress' => 100,
+                            'lessons_completed' => 3,
+                            'total_lessons' => 3,
+                            'lessons' => array(
+                                array('title' => 'Complete Initial Assessment', 'duration' => '15 min', 'completed' => true),
+                                array('title' => 'Review Your Personalized Plan', 'duration' => '10 min', 'completed' => true),
+                                array('title' => 'Download Action Checklist', 'duration' => '5 min', 'completed' => true)
+                            )
+                        ),
+                        array(
+                            'id' => 2,
+                            'title' => 'Emergency "Getting Started" Checklist',
+                            'description' => 'Critical first 10 days to protect your driving privileges',
+                            'status' => 'completed',
+                            'progress' => 100,
+                            'lessons_completed' => 4,
+                            'total_lessons' => 4,
+                            'lessons' => array()
+                        ),
+                        array(
+                            'id' => 3,
+                            'title' => 'Vetted Resource Directory',
+                            'description' => 'Pre-approved DUI schools, IID providers, and applications',
+                            'status' => 'completed',
+                            'progress' => 100,
+                            'lessons_completed' => 2,
+                            'total_lessons' => 2,
+                            'lessons' => array()
+                        ),
+                        array(
+                            'id' => 4,
+                            'title' => 'Sanctions & Reinstatement Masterclass',
+                            'description' => 'Understanding fines, penalties, and license reinstatement',
+                            'status' => 'completed',
+                            'progress' => 100,
+                            'lessons_completed' => 5,
+                            'total_lessons' => 5,
+                            'lessons' => array()
+                        ),
+                        array(
+                            'id' => 5,
+                            'title' => 'Ignition Interlock Device (IID) Complete Guide',
+                            'description' => 'Everything you need to know about IID requirements and installation',
+                            'status' => 'current',
+                            'progress' => 60,
+                            'lessons_completed' => 3,
+                            'total_lessons' => 5,
+                            'lessons' => array(
+                                array('title' => 'Understanding IID Requirements', 'duration' => '20 min', 'completed' => true),
+                                array('title' => 'Choosing the Right Provider', 'duration' => '15 min', 'completed' => true),
+                                array('title' => 'Installation Process', 'duration' => '12 min', 'completed' => true),
+                                array('title' => 'Maintenance & Calibration', 'duration' => '18 min', 'completed' => false),
+                                array('title' => 'Removal Process', 'duration' => '10 min', 'completed' => false)
+                            )
+                        ),
+                        array(
+                            'id' => 6,
+                            'title' => 'DETER Program Deep Dive',
+                            'description' => 'Wet reckless plea bargain program eligibility and process',
+                            'status' => 'locked',
+                            'progress' => 0,
+                            'lessons_completed' => 0,
+                            'total_lessons' => 4,
+                            'lessons' => array()
+                        ),
+                        array(
+                            'id' => 7,
+                            'title' => 'Interactive Forms & Court Prep',
+                            'description' => 'Downloadable resources and court preparation materials',
+                            'status' => 'locked',
+                            'progress' => 0,
+                            'lessons_completed' => 0,
+                            'total_lessons' => 6,
+                            'lessons' => array()
+                        ),
+                        array(
+                            'id' => 8,
+                            'title' => 'Attorney Selection & Legal Strategy',
+                            'description' => 'Finding the right attorney and working effectively with counsel',
+                            'status' => 'locked',
+                            'progress' => 0,
+                            'lessons_completed' => 0,
+                            'total_lessons' => 3,
+                            'lessons' => array()
+                        )
+                    );
 
-			<!-- Profile Section -->
-			<section class="dashboard-section" data-section="profile" style="display: none;">
-				<h2><?php esc_html_e( 'User Profile', 'duinav' ); ?></h2>
-				
-				<div class="profile-form">
-					<div class="form-group">
-						<label for="display_name"><?php esc_html_e( 'Display Name', 'duinav' ); ?></label>
-						<input type="text" id="display_name" name="display_name" value="<?php echo esc_attr( wp_get_current_user()->display_name ); ?>">
-					</div>
-					
-					<div class="form-group">
-						<label for="user_email"><?php esc_html_e( 'Email Address', 'duinav' ); ?></label>
-						<input type="email" id="user_email" name="user_email" value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>">
-					</div>
-					
-					<div class="form-group">
-						<label for="description"><?php esc_html_e( 'Bio', 'duinav' ); ?></label>
-						<textarea id="description" name="description" rows="4"><?php echo esc_textarea( get_user_meta( get_current_user_id(), 'description', true ) ); ?></textarea>
-					</div>
-					
-					<button type="submit" class="btn-primary">
-						<?php esc_html_e( 'Update Profile', 'duinav' ); ?>
-					</button>
-				</div>
-			</section>
+                    foreach ($modules as $module): ?>
+                        <div class="module-item <?php echo $module['status']; ?>" data-module-id="<?php echo $module['id']; ?>">
+                            <div class="module-header">
+                                <div class="module-icon">
+                                    <?php if ($module['status'] === 'completed'): ?>
+                                        ✓
+                                    <?php elseif ($module['status'] === 'locked'): ?>
+                                        🔒
+                                    <?php else: ?>
+                                        <?php echo $module['id']; ?>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="module-info">
+                                    <h3><?php esc_html_e('Module ' . $module['id'] . ': ' . $module['title'], 'duinav'); ?></h3>
+                                    <p><?php echo esc_html($module['description']); ?></p>
+                                </div>
+                                <div class="module-progress">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: <?php echo $module['progress']; ?>%"></div>
+                                    </div>
+                                    <span><?php echo $module['lessons_completed']; ?>/<?php echo $module['total_lessons']; ?></span>
+                                </div>
+                                <div class="module-status status-<?php echo $module['status']; ?>">
+                                    <?php if ($module['status'] === 'completed'): ?>
+                                        <?php esc_html_e('Completed', 'duinav'); ?>
+                                    <?php elseif ($module['status'] === 'current'): ?>
+                                        <?php esc_html_e('In Progress', 'duinav'); ?>
+                                    <?php else: ?>
+                                        <?php esc_html_e('Locked', 'duinav'); ?>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            
+                            <?php if (!empty($module['lessons'])): ?>
+                                <div class="module-details">
+                                    <ul class="lessons-list">
+                                        <?php foreach ($module['lessons'] as $index => $lesson): ?>
+                                            <li class="lesson-item">
+                                                <div class="lesson-check <?php echo $lesson['completed'] ? 'completed' : ''; ?>">
+                                                    <?php echo $lesson['completed'] ? '✓' : ($index + 1); ?>
+                                                </div>
+                                                <div class="lesson-info">
+                                                    <div class="lesson-title"><?php echo esc_html($lesson['title']); ?></div>
+                                                    <div class="lesson-duration"><?php echo esc_html($lesson['duration']); ?></div>
+                                                </div>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
 
-			<!-- Settings Section -->
-			<section class="dashboard-section" data-section="settings" style="display: none;">
-				<h2><?php esc_html_e( 'Account Settings', 'duinav' ); ?></h2>
-				
-				<div class="settings-form">
-					<div class="form-group">
-						<label>
-							<input type="checkbox" name="email_notifications" checked>
-							<?php esc_html_e( 'Email Notifications', 'duinav' ); ?>
-						</label>
-					</div>
-					
-					<div class="form-group">
-						<label>
-							<input type="checkbox" name="marketing_emails">
-							<?php esc_html_e( 'Marketing Emails', 'duinav' ); ?>
-						</label>
-					</div>
-					
-					<div class="form-group">
-						<label for="timezone"><?php esc_html_e( 'Timezone', 'duinav' ); ?></label>
-						<select id="timezone" name="timezone">
-							<option value="America/New_York">Eastern Time</option>
-							<option value="America/Chicago">Central Time</option>
-							<option value="America/Denver">Mountain Time</option>
-							<option value="America/Los_Angeles">Pacific Time</option>
-						</select>
-					</div>
-					
-					<button type="submit" class="btn-primary">
-						<?php esc_html_e( 'Save Settings', 'duinav' ); ?>
-					</button>
-				</div>
-			</section>
-
-			<!-- Activity Section -->
-			<section class="dashboard-section" data-section="activity" style="display: none;">
-				<h2><?php esc_html_e( 'Activity Log', 'duinav' ); ?></h2>
-				
-				<div class="activity-filters">
-					<select name="activity_filter">
-						<option value="all"><?php esc_html_e( 'All Activities', 'duinav' ); ?></option>
-						<option value="logins"><?php esc_html_e( 'Logins', 'duinav' ); ?></option>
-						<option value="purchases"><?php esc_html_e( 'Purchases', 'duinav' ); ?></option>
-						<option value="content"><?php esc_html_e( 'Content Updates', 'duinav' ); ?></option>
-					</select>
-				</div>
-				
-				<div class="activity-log">
-					<div class="log-item">
-						<div class="log-time"><?php esc_html_e( 'Today, 2:30 PM', 'duinav' ); ?></div>
-						<div class="log-action"><?php esc_html_e( 'Logged in from Chrome on MacOS', 'duinav' ); ?></div>
-					</div>
-					<div class="log-item">
-						<div class="log-time"><?php esc_html_e( 'Yesterday, 4:15 PM', 'duinav' ); ?></div>
-						<div class="log-action"><?php esc_html_e( 'Updated profile information', 'duinav' ); ?></div>
-					</div>
-					<div class="log-item">
-						<div class="log-time"><?php esc_html_e( '2 days ago, 1:22 PM', 'duinav' ); ?></div>
-						<div class="log-action"><?php esc_html_e( 'Made a purchase - Order #12345', 'duinav' ); ?></div>
-					</div>
-				</div>
-			</section>
-
-		</div>
-
-	</div>
-
-</main><!-- #main -->
+                <!-- Next Steps -->
+                <div class="next-steps">
+                    <h3>🎯 <?php esc_html_e('Your Next Step', 'duinav'); ?></h3>
+                    <p><?php esc_html_e('Complete Module 5 to unlock the DETER Program Deep Dive and learn about potential plea bargain opportunities.', 'duinav'); ?></p>
+                    <a href="#" class="btn-continue"><?php esc_html_e('Continue Learning', 'duinav'); ?> →</a>
+                </div>
+            </div>
+        </main>
+    </div>
+</main>
 
 <?php
 get_footer();
