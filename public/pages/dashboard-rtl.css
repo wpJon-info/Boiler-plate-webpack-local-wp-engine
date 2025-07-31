@@ -1,0 +1,65 @@
+/*!*************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[4].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[4].use[2]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[4].use[3]!./resources/scss/pages/_dashboard.scss ***!
+  \*************************************************************************************************************************************************************************************************************************************************************/
+.page-dashboard .dashboard-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 100vh;
+}
+.page-dashboard .dashboard-sidebar {
+  width: 250px;
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-left: 1px solid #dee2e6;
+}
+.page-dashboard .dashboard-sidebar .nav-item {
+  padding: 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+.page-dashboard .dashboard-sidebar .nav-item:hover {
+  background: #e9ecef;
+}
+.page-dashboard .dashboard-sidebar .nav-item.active {
+  background: #3498db;
+  color: white;
+}
+.page-dashboard .dashboard-content {
+  flex: 1;
+  padding: 3rem;
+}
+.page-dashboard .dashboard-content .dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3rem;
+}
+.page-dashboard .dashboard-content .dashboard-header h1 {
+  color: #333;
+  font-family: "Georgia", serif;
+}
+.page-dashboard .dashboard-content .stats-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+.page-dashboard .dashboard-content .stats-cards .stat-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+.page-dashboard .dashboard-content .stats-cards .stat-card .stat-number {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #3498db;
+}
+.page-dashboard .dashboard-content .stats-cards .stat-card .stat-label {
+  color: #666;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+}

@@ -1,1 +1,260 @@
-!function(){"use strict";const e={form:null,init:function(){this.form=document.querySelector(".login-form"),this.form&&this.bindEvents()},bindEvents:function(){this.form.addEventListener("submit",this.handleLogin.bind(this)),this.form.querySelectorAll("input").forEach(e=>{e.addEventListener("blur",this.validateField.bind(this)),e.addEventListener("input",this.clearErrors.bind(this))});const e=document.querySelector(".password-toggle");e&&e.addEventListener("click",this.togglePassword.bind(this));const t=document.querySelector('[name="remember_me"]');t&&(this.loadRememberedData(),t.addEventListener("change",this.handleRememberMe.bind(this)))},handleLogin:function(e){if(e.preventDefault(),!this.validateForm())return;const t=new FormData(this.form),r={username:t.get("username"),password:t.get("password"),remember_me:"on"===t.get("remember_me")};this.setLoadingState(!0),this.submitLogin(r)},submitLogin:function(e){if("undefined"!=typeof duinavAjax){const t=new FormData;t.append("action","duinav_ajax_handler"),t.append("action_type","login_validation"),t.append("username",e.username),t.append("password",e.password),t.append("remember_me",e.remember_me),t.append("nonce",duinavAjax.nonce),fetch(duinavAjax.ajaxurl,{method:"POST",body:t}).then(e=>e.json()).then(e=>{e.success?this.handleLoginSuccess(e):this.handleLoginError(e.message||"Login failed")}).catch(e=>{console.error("Login error:",e),this.handleLoginError("Network error occurred")}).finally(()=>{this.setLoadingState(!1)})}else setTimeout(()=>{this.setLoadingState(!1),this.showMessage("AJAX not configured","error")},1e3)},handleLoginSuccess:function(e){this.showMessage("Login successful! Redirecting...","success"),document.querySelector('[name="remember_me"]').checked&&this.saveRememberData(),setTimeout(()=>{window.location.href=e.redirect_url||"/dashboard"},1500)},handleLoginError:function(e){this.showMessage(e,"error");const t=document.querySelector('[name="password"]');t&&(t.value="",t.focus())},validateForm:function(){let e=!0;return this.form.querySelectorAll("input[required]").forEach(t=>{this.validateField({target:t})||(e=!1)}),e},validateField:function(e){const t=e.target,r=t.value.trim();let o=!0;return this.clearFieldError(t),t.hasAttribute("required")&&!r&&(this.showFieldError(t,"This field is required"),o=!1),"email"===t.type&&r&&(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r)||(this.showFieldError(t,"Please enter a valid email address"),o=!1)),"password"===t.type&&r&&r.length<6&&(this.showFieldError(t,"Password must be at least 6 characters"),o=!1),o},showFieldError:function(e,t){e.classList.add("error");let r=e.parentNode.querySelector(".field-error");r||(r=document.createElement("div"),r.className="field-error",e.parentNode.appendChild(r)),r.textContent=t},clearFieldError:function(e){e.classList.remove("error");const t=e.parentNode.querySelector(".field-error");t&&t.remove()},clearErrors:function(e){this.clearFieldError(e.target)},setLoadingState:function(e){const t=this.form.querySelector(".login-button"),r=this.form.querySelectorAll("input");e?(t.disabled=!0,t.textContent="Logging in...",r.forEach(e=>e.disabled=!0)):(t.disabled=!1,t.textContent="Log In",r.forEach(e=>e.disabled=!1))},showMessage:function(e,t="info"){const r=document.querySelector(".login-message");r&&r.remove();const o=document.createElement("div");o.className=`login-message ${t}`,o.textContent=e,this.form.parentNode.insertBefore(o,this.form),"success"!==t&&setTimeout(()=>{o.parentNode&&o.remove()},5e3)},togglePassword:function(){const e=document.querySelector('[name="password"]'),t=document.querySelector(".password-toggle");"password"===e.type?(e.type="text",t.textContent="Hide"):(e.type="password",t.textContent="Show")},saveRememberData:function(){const e=document.querySelector('[name="username"]').value;localStorage.setItem("rememberedUsername",e)},loadRememberedData:function(){const e=localStorage.getItem("rememberedUsername");if(e){const t=document.querySelector('[name="username"]'),r=document.querySelector('[name="remember_me"]');t&&(t.value=e),r&&(r.checked=!0)}},handleRememberMe:function(e){e.target.checked||localStorage.removeItem("rememberedUsername")}};document.addEventListener("DOMContentLoaded",function(){document.body.classList.contains("page-login")&&e.init()}),window.LoginPage=e}();
+/******/ (() => { // webpackBootstrap
+/*!*************************************!*\
+  !*** ./resources/js/pages/login.js ***!
+  \*************************************/
+// Login page functionality 
+(function () {
+  'use strict';
+
+  const LoginPage = {
+    form: null,
+    init: function () {
+      this.form = document.querySelector('.login-form');
+      if (this.form) {
+        this.bindEvents();
+      }
+    },
+    bindEvents: function () {
+      // Form submission
+      this.form.addEventListener('submit', this.handleLogin.bind(this));
+
+      // Field validation on blur
+      const inputs = this.form.querySelectorAll('input');
+      inputs.forEach(input => {
+        input.addEventListener('blur', this.validateField.bind(this));
+        input.addEventListener('input', this.clearErrors.bind(this));
+      });
+
+      // Show/hide password toggle
+      const passwordToggle = document.querySelector('.password-toggle');
+      if (passwordToggle) {
+        passwordToggle.addEventListener('click', this.togglePassword.bind(this));
+      }
+
+      // Remember me functionality
+      const rememberCheckbox = document.querySelector('[name="remember_me"]');
+      if (rememberCheckbox) {
+        this.loadRememberedData();
+        rememberCheckbox.addEventListener('change', this.handleRememberMe.bind(this));
+      }
+    },
+    handleLogin: function (e) {
+      e.preventDefault();
+      if (!this.validateForm()) {
+        return;
+      }
+      const formData = new FormData(this.form);
+      const loginData = {
+        username: formData.get('username'),
+        password: formData.get('password'),
+        remember_me: formData.get('remember_me') === 'on'
+      };
+
+      // Show loading state
+      this.setLoadingState(true);
+
+      // Make login request
+      this.submitLogin(loginData);
+    },
+    submitLogin: function (loginData) {
+      if (typeof duinavAjax !== 'undefined') {
+        const formData = new FormData();
+        formData.append('action', 'duinav_ajax_handler');
+        formData.append('action_type', 'login_validation');
+        formData.append('username', loginData.username);
+        formData.append('password', loginData.password);
+        formData.append('remember_me', loginData.remember_me);
+        formData.append('nonce', duinavAjax.nonce);
+        fetch(duinavAjax.ajaxurl, {
+          method: 'POST',
+          body: formData
+        }).then(response => response.json()).then(data => {
+          if (data.success) {
+            this.handleLoginSuccess(data);
+          } else {
+            this.handleLoginError(data.message || 'Login failed');
+          }
+        }).catch(error => {
+          console.error('Login error:', error);
+          this.handleLoginError('Network error occurred');
+        }).finally(() => {
+          this.setLoadingState(false);
+        });
+      } else {
+        // Fallback for when AJAX is not available
+        setTimeout(() => {
+          this.setLoadingState(false);
+          this.showMessage('AJAX not configured', 'error');
+        }, 1000);
+      }
+    },
+    handleLoginSuccess: function (data) {
+      this.showMessage('Login successful! Redirecting...', 'success');
+
+      // Save remember me data if needed
+      if (document.querySelector('[name="remember_me"]').checked) {
+        this.saveRememberData();
+      }
+
+      // Redirect after a short delay
+      setTimeout(() => {
+        window.location.href = data.redirect_url || '/dashboard';
+      }, 1500);
+    },
+    handleLoginError: function (message) {
+      this.showMessage(message, 'error');
+
+      // Clear password field
+      const passwordField = document.querySelector('[name="password"]');
+      if (passwordField) {
+        passwordField.value = '';
+        passwordField.focus();
+      }
+    },
+    validateForm: function () {
+      let isValid = true;
+      const requiredFields = this.form.querySelectorAll('input[required]');
+      requiredFields.forEach(field => {
+        if (!this.validateField({
+          target: field
+        })) {
+          isValid = false;
+        }
+      });
+      return isValid;
+    },
+    validateField: function (e) {
+      const field = e.target;
+      const value = field.value.trim();
+      let isValid = true;
+
+      // Remove existing error states
+      this.clearFieldError(field);
+
+      // Required field validation
+      if (field.hasAttribute('required') && !value) {
+        this.showFieldError(field, 'This field is required');
+        isValid = false;
+      }
+
+      // Email validation
+      if (field.type === 'email' && value) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+          this.showFieldError(field, 'Please enter a valid email address');
+          isValid = false;
+        }
+      }
+
+      // Password validation
+      if (field.type === 'password' && value && value.length < 6) {
+        this.showFieldError(field, 'Password must be at least 6 characters');
+        isValid = false;
+      }
+      return isValid;
+    },
+    showFieldError: function (field, message) {
+      field.classList.add('error');
+      let errorElement = field.parentNode.querySelector('.field-error');
+      if (!errorElement) {
+        errorElement = document.createElement('div');
+        errorElement.className = 'field-error';
+        field.parentNode.appendChild(errorElement);
+      }
+      errorElement.textContent = message;
+    },
+    clearFieldError: function (field) {
+      field.classList.remove('error');
+      const errorElement = field.parentNode.querySelector('.field-error');
+      if (errorElement) {
+        errorElement.remove();
+      }
+    },
+    clearErrors: function (e) {
+      this.clearFieldError(e.target);
+    },
+    setLoadingState: function (loading) {
+      const submitButton = this.form.querySelector('.login-button');
+      const inputs = this.form.querySelectorAll('input');
+      if (loading) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Logging in...';
+        inputs.forEach(input => input.disabled = true);
+      } else {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Log In';
+        inputs.forEach(input => input.disabled = false);
+      }
+    },
+    showMessage: function (message, type = 'info') {
+      // Remove existing messages
+      const existingMessage = document.querySelector('.login-message');
+      if (existingMessage) {
+        existingMessage.remove();
+      }
+
+      // Create new message
+      const messageElement = document.createElement('div');
+      messageElement.className = `login-message ${type}`;
+      messageElement.textContent = message;
+
+      // Insert before form
+      this.form.parentNode.insertBefore(messageElement, this.form);
+
+      // Auto-remove after 5 seconds for non-success messages
+      if (type !== 'success') {
+        setTimeout(() => {
+          if (messageElement.parentNode) {
+            messageElement.remove();
+          }
+        }, 5000);
+      }
+    },
+    togglePassword: function () {
+      const passwordField = document.querySelector('[name="password"]');
+      const toggleButton = document.querySelector('.password-toggle');
+      if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleButton.textContent = 'Hide';
+      } else {
+        passwordField.type = 'password';
+        toggleButton.textContent = 'Show';
+      }
+    },
+    saveRememberData: function () {
+      const username = document.querySelector('[name="username"]').value;
+      localStorage.setItem('rememberedUsername', username);
+    },
+    loadRememberedData: function () {
+      const rememberedUsername = localStorage.getItem('rememberedUsername');
+      if (rememberedUsername) {
+        const usernameField = document.querySelector('[name="username"]');
+        const rememberCheckbox = document.querySelector('[name="remember_me"]');
+        if (usernameField) {
+          usernameField.value = rememberedUsername;
+        }
+        if (rememberCheckbox) {
+          rememberCheckbox.checked = true;
+        }
+      }
+    },
+    handleRememberMe: function (e) {
+      if (!e.target.checked) {
+        localStorage.removeItem('rememberedUsername');
+      }
+    }
+  };
+
+  // Initialize when DOM is ready and we're on the login page
+  document.addEventListener('DOMContentLoaded', function () {
+    if (document.body.classList.contains('page-login')) {
+      LoginPage.init();
+    }
+  });
+
+  // Export for external use
+  window.LoginPage = LoginPage;
+})();
+/******/ })()
+;
+//# sourceMappingURL=login.js.map

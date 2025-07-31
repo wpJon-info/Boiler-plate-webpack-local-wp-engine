@@ -43,9 +43,9 @@ get_header();
                 </div>
 
                 <div class="hero-cta">
-                    <button class="btn-primary cta-button" onclick="scrollToEnroll()">
+                    <a href="<?php echo esc_url( home_url( '/signup' ) ); ?>" class="btn-primary cta-button">
                         <?php esc_html_e( 'Start Your Recovery Today', 'duinav' ); ?>
-                    </button>
+                    </a>
                     <div class="price-info">
                         <span class="price-original">$497</span>
                         <span class="price-current">$297</span>
@@ -261,4 +261,3 @@ get_header();
 
 <?php
 get_footer();
-?>

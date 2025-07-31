@@ -135,16 +135,16 @@ function duinav_widgets_init() {
 add_action( 'widgets_init', 'duinav_widgets_init' );
 
 /**
- * Enqueue scripts and styles with modern build process
+ * Enqueue scripts and styles with modern build process - FIXED PATHS
  */
 function duinav_scripts() {
-	// Load main compiled CSS from build process
-	$css_asset_file = get_theme_file_path( 'public/css/style.asset.php' );
+	// Load main compiled CSS - CORRECTED FILE NAMES
+	$css_asset_file = get_theme_file_path( 'public/style-style.asset.php' );
 	if (file_exists($css_asset_file)) {
 		$css_asset = include $css_asset_file;
 		wp_enqueue_style( 
 			'duinav-style', 
-			get_theme_file_uri( 'public/css/style-style.css' ),
+			get_theme_file_uri( 'public/style-style.css' ), // This matches your actual file
 			$css_asset['dependencies'],
 			$css_asset['version']
 		);
@@ -153,8 +153,16 @@ function duinav_scripts() {
 		wp_enqueue_style( 'duinav-style', get_stylesheet_uri(), array(), _S_VERSION );
 	}
 	
-	// Handle RTL styles
-	wp_style_add_data( 'duinav-style', 'rtl', 'replace' );
+	// Handle RTL styles - CORRECTED FILE NAME
+	if (file_exists(get_theme_file_path('public/style-style-rtl.css'))) {
+		wp_enqueue_style( 
+			'duinav-style-rtl', 
+			get_theme_file_uri( 'public/style-style-rtl.css' ),
+			array('duinav-style'),
+			_S_VERSION
+		);
+		wp_style_add_data( 'duinav-style-rtl', 'rtl', 'replace' );
+	}
 	
 	// Load main compiled JavaScript from build process
 	$js_asset_file = get_theme_file_path( 'public/js/theme.asset.php' );
@@ -234,18 +242,18 @@ function duinav_enqueue_page_specific_assets() {
 }
 
 /**
- * Helper function to enqueue page-specific CSS and JS
+ * Helper function to enqueue page-specific CSS and JS - UPDATED PATHS
  * 
  * @param string $page_name The page name (home, dashboard, login, signup)
  */
 function duinav_enqueue_page_asset( $page_name ) {
-	// Enqueue page-specific CSS
-	$css_asset_file = get_theme_file_path( "public/css/pages/{$page_name}.asset.php" );
+	// Enqueue page-specific CSS - UPDATED PATHS
+	$css_asset_file = get_theme_file_path( "public/pages/{$page_name}.asset.php" );
 	if ( file_exists( $css_asset_file ) ) {
 		$css_asset = include $css_asset_file;
 		wp_enqueue_style( 
 			"duinav-{$page_name}-style", 
-			get_theme_file_uri( "public/css/pages/{$page_name}.css" ),
+			get_theme_file_uri( "public/pages/{$page_name}.css" ),
 			array_merge( array( 'duinav-style' ), $css_asset['dependencies'] ),
 			$css_asset['version']
 		);
@@ -275,7 +283,7 @@ function duinav_enqueue_page_asset( $page_name ) {
 }
 
 /**
- * Enqueue block editor assets
+ * Enqueue block editor assets - CORRECTED PATHS
  */
 function duinav_editor_assets() {
 	// Editor JavaScript
@@ -291,13 +299,13 @@ function duinav_editor_assets() {
 		);
 	}
 	
-	// Editor CSS
-	$css_asset_file = get_theme_file_path( 'public/css/editor.asset.php' );
+	// Editor CSS - CORRECTED FILE NAME
+	$css_asset_file = get_theme_file_path( 'public/editor.asset.php' );
 	if (file_exists($css_asset_file)) {
 		$css_asset = include $css_asset_file;
 		wp_enqueue_style(
 			'duinav-editor-style',
-			get_theme_file_uri( 'public/css/editor.css' ),
+			get_theme_file_uri( 'public/editor.css' ), // Changed from editor-editor.css
 			$css_asset['dependencies'],
 			$css_asset['version']
 		);
@@ -306,12 +314,12 @@ function duinav_editor_assets() {
 add_action( 'enqueue_block_editor_assets', 'duinav_editor_assets' );
 
 /**
- * Add editor styles
+ * Add editor styles - CORRECTED FILE NAME
  */
 function duinav_add_editor_styles() {
-	$editor_css = get_theme_file_path( 'public/css/editor.css' );
+	$editor_css = get_theme_file_path( 'public/editor.css' ); // Changed from editor-editor.css
 	if (file_exists($editor_css)) {
-		add_editor_style( 'public/css/editor.css' );
+		add_editor_style( 'public/editor.css' );
 	}
 }
 add_action( 'after_setup_theme', 'duinav_add_editor_styles' );
@@ -406,4 +414,116 @@ require get_template_directory() . '/inc/customizer.php';
  */
 if ( defined( 'JETPACK__VERSION' ) ) {
 	require get_template_directory() . '/inc/jetpack.php';
+}
+
+// ===============================
+// USER REGISTRATION FUNCTIONALITY
+// ===============================
+
+// Create custom user roles
+function create_user_a_and_user_b_roles() {
+    if (!get_role('user_a')) {
+        add_role('user_a', 'User A', array('read' => true, 'edit_posts' => false, 'upload_files' => false));
+    }
+    
+    if (!get_role('user_b')) {
+        add_role('user_b', 'User B', array('read' => true, 'edit_posts' => false, 'upload_files' => false));
+    }
+}
+add_action('after_switch_theme', 'create_user_a_and_user_b_roles');
+add_action('init', 'create_user_a_and_user_b_roles');
+
+// Clean up roles when theme is switched
+function remove_user_a_and_user_b_roles() {
+    remove_role('user_a');
+    remove_role('user_b');
+}
+add_action('switch_theme', 'remove_user_a_and_user_b_roles');
+
+// Handle registration form before any output
+add_action('init', 'process_custom_registration');
+
+function process_custom_registration() {
+    if (isset($_POST['register_user'])) {
+        handle_user_registration();
+    }
+}
+
+// Handle user registration form submission
+function handle_user_registration() {
+    // Verify nonce
+    if (!wp_verify_nonce($_POST['registration_nonce'], 'custom_registration')) {
+        wp_redirect(add_query_arg('error', urlencode('Security check failed.'), wp_get_referer()));
+        exit;
+    }
+    
+    // Sanitize and validate input
+    $firstname = sanitize_text_field($_POST['firstname']);
+    $email = sanitize_email($_POST['email']);
+    $username = sanitize_user($_POST['username']);
+    $password = $_POST['password'];
+    
+    $is_user_a = isset($_POST['is_user_a']);
+    $is_user_b = isset($_POST['is_user_b']);
+    
+    // Validation
+    if (empty($firstname) || empty($email) || empty($username) || empty($password)) {
+        wp_redirect(add_query_arg('error', urlencode('All fields are required.'), wp_get_referer()));
+        exit;
+    }
+    
+    if (!$is_user_a && !$is_user_b) {
+        wp_redirect(add_query_arg('error', urlencode('Please select either User A or User B.'), wp_get_referer()));
+        exit;
+    }
+    
+    if ($is_user_a && $is_user_b) {
+        wp_redirect(add_query_arg('error', urlencode('Please select only one user type.'), wp_get_referer()));
+        exit;
+    }
+    
+    if (username_exists($username) || email_exists($email)) {
+        wp_redirect(add_query_arg('error', urlencode('Username or email already exists.'), wp_get_referer()));
+        exit;
+    }
+    
+    // Create user
+    $user_type = $is_user_a ? 'user_a' : 'user_b';
+    $user_id = wp_create_user($username, $password, $email);
+    
+    if (is_wp_error($user_id)) {
+        wp_redirect(add_query_arg('error', urlencode('Error: ' . $user_id->get_error_message()), wp_get_referer()));
+        exit;
+    }
+    
+    // Set user role
+    $user = new WP_User($user_id);
+    $user->set_role($user_type);
+    
+    // Update user meta
+    update_user_meta($user_id, 'first_name', $firstname);
+    update_user_meta($user_id, 'user_type', $user_type);
+    
+    // Auto-login and redirect
+    wp_set_current_user($user_id);
+    wp_set_auth_cookie($user_id);
+    wp_redirect(home_url('/dashboard'));
+    exit;
+}
+
+// Helper functions
+function is_user_a($user_id = null) {
+    if (!$user_id) $user_id = get_current_user_id();
+    if (!$user_id) return false;
+    
+    $user = get_userdata($user_id);
+    return $user && in_array('user_a', $user->roles);
+}
+
+function is_user_b($user_id = null) {
+    if (!$user_id) $user_id = get_current_user_id();
+    if (!$user_id) return false;
+    
+    $user = get_userdata($user_id);
+    return $user && in_array('user_b', $user->roles);
 }

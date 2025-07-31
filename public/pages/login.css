@@ -1,0 +1,79 @@
+/*!*********************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[4].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[4].use[2]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[4].use[3]!./resources/scss/pages/_login.scss ***!
+  \*********************************************************************************************************************************************************************************************************************************************************/
+.page-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #3498db, #2ecc71);
+}
+.page-login .login-container {
+  background: white;
+  padding: 3rem;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 400px;
+}
+.page-login .login-container .login-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+.page-login .login-container .login-header h1 {
+  color: #333;
+  font-family: "Georgia", serif;
+  margin-bottom: 0.5rem;
+}
+.page-login .login-container .login-header .login-subtitle {
+  color: #666;
+}
+.page-login .login-container .login-form .form-group {
+  margin-bottom: 1.5rem;
+}
+.page-login .login-container .login-form .form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #333;
+  font-weight: 500;
+}
+.page-login .login-container .login-form .form-group input {
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  font-size: 16px;
+}
+.page-login .login-container .login-form .form-group input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+.page-login .login-container .login-form .login-button {
+  background: #3498db;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.125rem;
+}
+.page-login .login-container .login-form .login-button:hover {
+  background: rgb(33.1380753138, 125.1882845188, 186.8619246862);
+}
+.page-login .login-container .login-form .forgot-password {
+  text-align: center;
+  margin-top: 1rem;
+}
+.page-login .login-container .login-form .forgot-password a {
+  color: #3498db;
+  text-decoration: none;
+}
+.page-login .login-container .login-form .forgot-password a:hover {
+  text-decoration: underline;
+}
+
+/*# sourceMappingURL=login.css.map*/
