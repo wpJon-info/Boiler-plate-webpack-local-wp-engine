@@ -527,3 +527,99 @@ function is_user_b($user_id = null) {
     $user = get_userdata($user_id);
     return $user && in_array('user_b', $user->roles);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ===============================
+// USER LOGIN FUNCTIONALITY
+// ===============================
+
+// Handle login form before any output (add this near your registration handler)
+add_action('init', 'process_custom_login');
+
+function process_custom_login() {
+    if (isset($_POST['login_user'])) {
+        handle_user_login();
+    }
+}
+
+// Handle user login form submission
+function handle_user_login() {
+    // Verify nonce
+    if (!wp_verify_nonce($_POST['login_nonce'], 'custom_login')) {
+        wp_redirect(add_query_arg('error', urlencode('Security check failed.'), wp_get_referer()));
+        exit;
+    }
+    
+    // Sanitize input
+    $username_email = sanitize_text_field($_POST['username_email']);
+    $password = $_POST['password'];
+    $remember_me = isset($_POST['remember_me']);
+    
+    // Validation
+    if (empty($username_email) || empty($password)) {
+        wp_redirect(add_query_arg('error', urlencode('Please fill in all fields.'), wp_get_referer()));
+        exit;
+    }
+    
+    // Use wp_signon() instead of manual authentication
+    $login_data = array(
+        'user_login'    => $username_email,
+        'user_password' => $password,
+        'remember'      => $remember_me
+    );
+    
+    $user_verify = wp_signon($login_data, false);
+    
+    if (is_wp_error($user_verify)) {
+        wp_redirect(add_query_arg('error', urlencode('Invalid username/email or password.'), wp_get_referer()));
+        exit;
+    }
+    
+    // Set current user explicitly (required per WordPress docs)
+    wp_set_current_user($user_verify->ID);
+    
+    // Debug: Log successful login
+    error_log('Login successful for user ID: ' . $user_verify->ID . ', redirecting to: ' . home_url('/dashboard'));
+    
+    // Redirect to dashboard (same as signup)
+    wp_redirect(home_url('/dashboard'));
+    exit;
+}
+
+// Optional: Add logout functionality
+function handle_custom_logout() {
+    if (isset($_GET['action']) && $_GET['action'] === 'logout' && isset($_GET['_wpnonce'])) {
+        if (wp_verify_nonce($_GET['_wpnonce'], 'logout')) {
+            wp_logout();
+            wp_redirect(home_url('/login?success=' . urlencode('You have been logged out successfully.')));
+            exit;
+        }
+    }
+}
+add_action('init', 'handle_custom_logout');
+
+// Helper function to generate logout URL
+function get_custom_logout_url() {
+    return wp_nonce_url(add_query_arg('action', 'logout', home_url()), 'logout');
+}
+
+// Optional: Redirect logged-in users away from login page
+function redirect_logged_in_users_from_login() {
+    if (is_user_logged_in() && (is_page_template('page-login.php') || is_page('login'))) {
+        wp_redirect(home_url('/dashboard'));
+        exit;
+    }
+}
+add_action('template_redirect', 'redirect_logged_in_users_from_login');

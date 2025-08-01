@@ -1,80 +1,247 @@
-@import '../variables';
-@import '../mixins';
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
 
-.page-login {
-  @include flex-center;
-  min-height: 100vh;
-  background: linear-gradient(135deg, $primary-color, $secondary-color);
-  
-  .login-container {
-    background: white;
-    padding: $spacing-xl;
-    border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+.login-form {
+    max-width: 450px;
     width: 100%;
-    max-width: 400px;
-    
-    .login-header {
-      text-align: center;
-      margin-bottom: $spacing-xl;
-      
-      h1 {
-        color: $text-color;
-        font-family: $font-family-heading;
-        margin-bottom: $spacing-sm;
-      }
-      
-      .login-subtitle {
-        color: #666;
-      }
+    background: white;
+    padding: 50px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+
+    @media (max-width: 768px) {
+        padding: 30px 25px;
+        margin: 20px;
     }
-    
-    .login-form {
-      .form-group {
-        margin-bottom: $spacing-lg;
-        
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.form-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+
+    @media (max-width: 768px) {
+        font-size: 1.5rem;
+    }
+}
+
+.form-subtitle {
+    color: #666;
+    font-size: 1rem;
+}
+
+.login-form-inner {
+    .form-group {
+        margin-bottom: 25px;
+
         label {
-          display: block;
-          margin-bottom: $spacing-sm;
-          color: $text-color;
-          font-weight: 500;
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
         }
-        
-        input {
-          width: 100%;
-          padding: $spacing-md;
-          border: 1px solid $border-color;
-          border-radius: 4px;
-          font-size: $font-size-base;
-          
-          &:focus {
-            outline: none;
-            border-color: $primary-color;
-            box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
-          }
-        }
-      }
-      
-      .login-button {
-        @include button-style($primary-color);
-        width: 100%;
-        padding: $spacing-md;
-        font-size: 1.125rem;
-      }
-      
-      .forgot-password {
-        text-align: center;
-        margin-top: $spacing-md;
-        
-        a {
-          color: $primary-color;
-          text-decoration: none;
-          
-          &:hover {
-            text-decoration: underline;
-          }
-        }
-      }
     }
-  }
+
+    .form-input {
+        width: 100%;
+        padding: 15px 18px;
+        border: 2px solid #e1e5e9;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #fafbfc;
+        box-sizing: border-box;
+
+        &:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+    }
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 30px 0;
+
+    @media (max-width: 480px) {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 0.95rem;
+    color: #555;
+    user-select: none;
+
+    input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .checkmark {
+        width: 18px;
+        height: 18px;
+        border: 2px solid #ddd;
+        border-radius: 4px;
+        margin-right: 10px;
+        position: relative;
+        transition: all 0.3s ease;
+        background: white;
+
+        &::after {
+            content: "";
+            position: absolute;
+            display: none;
+            left: 5px;
+            top: 2px;
+            width: 4px;
+            height: 8px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+    }
+
+    input[type="checkbox"]:checked ~ .checkmark {
+        background: #667eea;
+        border-color: #667eea;
+
+        &::after {
+            display: block;
+        }
+    }
+
+    &:hover .checkmark {
+        border-color: #667eea;
+    }
+}
+
+.forgot-password {
+    color: #667eea;
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.3s ease;
+
+    &:hover {
+        color: #5a67d8;
+        text-decoration: underline;
+    }
+}
+
+.submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 18px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    &:active {
+        transform: translateY(0);
+    }
+}
+
+.form-footer {
+    text-align: center;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid #eee;
+}
+
+.signup-link {
+    color: #666;
+    font-size: 0.95rem;
+    margin: 0;
+
+    a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+
+        &:hover {
+            color: #5a67d8;
+            text-decoration: underline;
+        }
+    }
+}
+
+// Message styles (consistent with signup)
+.message {
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: 500;
+
+    &.success {
+        background: #d1f2eb;
+        color: #0d6446;
+        border: 2px solid #7dcea0;
+    }
+
+    &.error {
+        background: #fadbd8;
+        color: #922b21;
+        border: 2px solid #ec7063;
+    }
+}
+.submit-btn {
+    &.loading {
+        position: relative;
+        color: transparent;
+
+        &::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
+    }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
