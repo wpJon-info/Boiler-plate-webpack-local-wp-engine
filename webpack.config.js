@@ -21,16 +21,18 @@ module.exports = {
     'js/pages/dashboard': path.resolve( process.cwd(), 'resources/js/pages', 'dashboard.js' ),
     'js/pages/login': path.resolve( process.cwd(), 'resources/js/pages', 'login.js' ),
     'js/pages/signup': path.resolve( process.cwd(), 'resources/js/pages', 'signup.js' ),
+    'js/pages/video-lessons': path.resolve( process.cwd(), 'resources/js/pages', 'video-lessons.js' ),
     
-    // Main stylesheets - FIXED: Changed from 'css/style' to 'style'
-    'style': path.resolve( process.cwd(), 'resources/scss', 'style.scss' ),
+    // Main stylesheets - FIXED: Match functions.php expectations
+    'style-style': path.resolve( process.cwd(), 'resources/scss', 'style.scss' ),
     'editor': path.resolve( process.cwd(), 'resources/scss', 'editor.scss' ),
     
-    // Page-specific stylesheets - FIXED: Simplified naming
+    // Page-specific stylesheets - FIXED: Match functions.php expectations
     'pages/home': path.resolve( process.cwd(), 'resources/scss/pages', '_home.scss' ),
     'pages/dashboard': path.resolve( process.cwd(), 'resources/scss/pages', '_dashboard.scss' ),
     'pages/login': path.resolve( process.cwd(), 'resources/scss/pages', '_login.scss' ),
     'pages/signup': path.resolve( process.cwd(), 'resources/scss/pages', '_signup.scss' ),
+    'pages/video-lessons': path.resolve( process.cwd(), 'resources/scss/pages', '_video-lessons.scss' ),
   },
   plugins: [
     // Include WP's plugin config.

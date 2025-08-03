@@ -8,7 +8,7 @@
   align-items: center;
   min-height: 100vh;
   padding: 20px;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -18,7 +18,7 @@
   background: white;
   padding: 50px;
   border-radius: 20px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
 }
 @media (max-width: 768px) {
   .signup-form {
@@ -71,9 +71,9 @@
 }
 .registration-form .form-input:focus {
   outline: none;
-  border-color: #4285f4;
+  border-color: #667eea;
   background: white;
-  box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
 .user-type-selection {
@@ -127,22 +127,22 @@
   position: relative;
 }
 .checkbox-option .checkbox-card:hover {
-  border-color: #4285f4;
+  border-color: #667eea;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(66, 133, 244, 0.15);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
 }
 .checkbox-option input[type=checkbox]:checked + .checkbox-card {
-  border-color: #4285f4;
-  background: #f0f4ff;
+  border-color: #667eea;
+  background: #f4f6ff;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(66, 133, 244, 0.2);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
 }
 .checkbox-option input[type=checkbox]:checked + .checkbox-card::after {
   content: "✓";
   position: absolute;
   top: 10px;
   right: 15px;
-  background: #4285f4;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   width: 24px;
   height: 24px;
@@ -168,7 +168,7 @@
 
 .submit-btn {
   width: 100%;
-  background: #4285f4;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   padding: 18px;
   border: none;
@@ -180,9 +180,52 @@
   margin-top: 20px;
 }
 .submit-btn:hover {
-  background: #3367d6;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(66, 133, 244, 0.3);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+.submit-btn:active {
+  transform: translateY(0);
+}
+.submit-btn.loading {
+  position: relative;
+  color: transparent;
+}
+.submit-btn.loading::after {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  top: 50%;
+  left: 50%;
+  margin-left: -10px;
+  margin-top: -10px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  border-top-color: transparent;
+  animation: spin 1s ease-in-out infinite;
+}
+
+.form-footer {
+  text-align: center;
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid #eee;
+}
+
+.signup-link {
+  color: #666;
+  font-size: 0.95rem;
+  margin: 0;
+}
+.signup-link a {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+.signup-link a:hover {
+  color: #5a67d8;
+  text-decoration: underline;
 }
 
 .message {
@@ -200,6 +243,12 @@
   background: #fadbd8;
   color: #922b21;
   border: 2px solid #ec7063;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /*# sourceMappingURL=signup.css.map*/

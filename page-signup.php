@@ -70,6 +70,13 @@ get_header();
                 Create Account
             </button>
         </form>
+
+        <div class="form-footer">
+            <p class="signup-link">
+                Have an account? 
+                <a href="<?php echo get_permalink(get_page_by_path('login')); ?>">Log In here</a>
+            </p>
+        </div>
     </div>
 </div>
 

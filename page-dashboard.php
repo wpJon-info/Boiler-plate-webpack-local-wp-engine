@@ -1,7 +1,7 @@
 <?php
 /**
  * Template Name: Dashboard
- * The dashboard page template
+ * The dashboard page template with clickable checkboxes
  *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
@@ -15,17 +15,16 @@ if (!is_user_logged_in()) {
 }
 
 $current_user = wp_get_current_user();
-$user_progress = get_user_meta(get_current_user_id(), 'course_progress', true);
-if (!$user_progress) {
-    $user_progress = array(
-        'completed_modules' => 4,
-        'total_modules' => 8,
-        'percentage' => 50
-    );
-}
+$user_id = get_current_user_id();
+
+// Get user's progress
+$user_progress = duinav_get_user_progress($user_id);
 
 get_header();
 ?>
+
+
+
 
 <main id="primary" class="site-main dashboard-page">
     <!-- Header -->
@@ -42,10 +41,10 @@ get_header();
             </div>
             <div class="user-menu">
                 <div class="user-progress">
-                    <div class="progress-ring" data-percentage="<?php echo $user_progress['percentage']; ?>">
-                        <span><?php echo $user_progress['percentage']; ?>%</span>
+                    <div class="progress-ring" data-percentage="<?php echo $user_progress['overall']['percentage']; ?>">
+                        <span><?php echo $user_progress['overall']['percentage']; ?>%</span>
                     </div>
-                    <span><?php echo $user_progress['completed_modules']; ?> of <?php echo $user_progress['total_modules']; ?> modules completed</span>
+                    <span class="module-count-text"><?php echo $user_progress['overall']['completed_modules']; ?> of <?php echo $user_progress['overall']['total_modules']; ?> modules completed</span>
                 </div>
                 <div class="user-avatar-container">
                     <div class="user-avatar" id="userAvatarButton">
@@ -78,16 +77,16 @@ get_header();
             <div class="sidebar-section">
                 <h3 class="sidebar-title"><?php esc_html_e('Your Progress', 'duinav'); ?></h3>
                 <div class="progress-overview">
-                    <div class="progress-circle" data-percentage="<?php echo $user_progress['percentage']; ?>">
-                        <span><?php echo $user_progress['percentage']; ?>%</span>
+                    <div class="progress-circle" data-percentage="<?php echo $user_progress['overall']['percentage']; ?>">
+                        <span><?php echo $user_progress['overall']['percentage']; ?>%</span>
                     </div>
                     <div class="progress-stats">
                         <div class="stat">
-                            <div class="stat-number"><?php echo $user_progress['completed_modules']; ?></div>
+                            <div class="stat-number"><?php echo $user_progress['overall']['completed_modules']; ?></div>
                             <div class="stat-label"><?php esc_html_e('Completed', 'duinav'); ?></div>
                         </div>
                         <div class="stat">
-                            <div class="stat-number"><?php echo $user_progress['total_modules'] - $user_progress['completed_modules']; ?></div>
+                            <div class="stat-number"><?php echo $user_progress['overall']['total_modules'] - $user_progress['overall']['completed_modules']; ?></div>
                             <div class="stat-label"><?php esc_html_e('Remaining', 'duinav'); ?></div>
                         </div>
                     </div>
@@ -130,128 +129,45 @@ get_header();
             <div class="content-body">
                 <div class="modules-list">
                     <?php
-                    $modules = array(
-                        array(
-                            'id' => 1,
-                            'title' => 'Personalized Assessment & Action Plan',
-                            'description' => 'Complete questionnaire and receive your customized roadmap',
-                            'status' => 'completed',
-                            'progress' => 100,
-                            'lessons_completed' => 3,
-                            'total_lessons' => 3,
-                            'lessons' => array(
-                                array('title' => 'Complete Initial Assessment', 'duration' => '15 min', 'completed' => true),
-                                array('title' => 'Review Your Personalized Plan', 'duration' => '10 min', 'completed' => true),
-                                array('title' => 'Download Action Checklist', 'duration' => '5 min', 'completed' => true)
-                            )
-                        ),
-                        array(
-                            'id' => 2,
-                            'title' => 'Emergency "Getting Started" Checklist',
-                            'description' => 'Critical first 10 days to protect your driving privileges',
-                            'status' => 'completed',
-                            'progress' => 100,
-                            'lessons_completed' => 4,
-                            'total_lessons' => 4,
-                            'lessons' => array()
-                        ),
-                        array(
-                            'id' => 3,
-                            'title' => 'Vetted Resource Directory',
-                            'description' => 'Pre-approved DUI schools, IID providers, and applications',
-                            'status' => 'completed',
-                            'progress' => 100,
-                            'lessons_completed' => 2,
-                            'total_lessons' => 2,
-                            'lessons' => array()
-                        ),
-                        array(
-                            'id' => 4,
-                            'title' => 'Sanctions & Reinstatement Masterclass',
-                            'description' => 'Understanding fines, penalties, and license reinstatement',
-                            'status' => 'completed',
-                            'progress' => 100,
-                            'lessons_completed' => 5,
-                            'total_lessons' => 5,
-                            'lessons' => array()
-                        ),
-                        array(
-                            'id' => 5,
-                            'title' => 'Ignition Interlock Device (IID) Complete Guide',
-                            'description' => 'Everything you need to know about IID requirements and installation',
-                            'status' => 'current',
-                            'progress' => 60,
-                            'lessons_completed' => 3,
-                            'total_lessons' => 5,
-                            'lessons' => array(
-                                array('title' => 'Understanding IID Requirements', 'duration' => '20 min', 'completed' => true),
-                                array('title' => 'Choosing the Right Provider', 'duration' => '15 min', 'completed' => true),
-                                array('title' => 'Installation Process', 'duration' => '12 min', 'completed' => true),
-                                array('title' => 'Maintenance & Calibration', 'duration' => '18 min', 'completed' => false),
-                                array('title' => 'Removal Process', 'duration' => '10 min', 'completed' => false)
-                            )
-                        ),
-                        array(
-                            'id' => 6,
-                            'title' => 'DETER Program Deep Dive',
-                            'description' => 'Wet reckless plea bargain program eligibility and process',
-                            'status' => 'locked',
-                            'progress' => 0,
-                            'lessons_completed' => 0,
-                            'total_lessons' => 4,
-                            'lessons' => array()
-                        ),
-                        array(
-                            'id' => 7,
-                            'title' => 'Interactive Forms & Court Prep',
-                            'description' => 'Downloadable resources and court preparation materials',
-                            'status' => 'locked',
-                            'progress' => 0,
-                            'lessons_completed' => 0,
-                            'total_lessons' => 6,
-                            'lessons' => array()
-                        ),
-                        array(
-                            'id' => 8,
-                            'title' => 'Attorney Selection & Legal Strategy',
-                            'description' => 'Finding the right attorney and working effectively with counsel',
-                            'status' => 'locked',
-                            'progress' => 0,
-                            'lessons_completed' => 0,
-                            'total_lessons' => 3,
-                            'lessons' => array()
-                        )
-                    );
-
-                    foreach ($modules as $module): ?>
-                        <div class="module-item <?php echo $module['status']; ?>" data-module-id="<?php echo $module['id']; ?>">
+                    $modules_structure = duinav_get_modules_structure();
+                    
+                    foreach ($modules_structure as $module_id => $module): 
+                        // Get module progress data
+                        $module_progress = isset($user_progress['modules'][$module_id]) ? $user_progress['modules'][$module_id] : array(
+                            'percentage' => 0,
+                            'completed_lessons' => 0,
+                            'total_lessons' => count($module['lessons']),
+                            'status' => duinav_get_module_status($module_id, $user_id)
+                        );
+                        ?>
+                        <div class="module-item <?php echo $module_progress['status']; ?>" data-module-id="<?php echo $module_id; ?>" data-progress="<?php echo $module_progress['percentage']; ?>" data-completed-lessons="<?php echo $module_progress['completed_lessons']; ?>" data-total-lessons="<?php echo $module_progress['total_lessons']; ?>">
                             <div class="module-header">
                                 <div class="module-icon">
-                                    <?php if ($module['status'] === 'completed'): ?>
+                                    <?php if ($module_progress['status'] === 'completed'): ?>
                                         ✓
-                                    <?php elseif ($module['status'] === 'locked'): ?>
+                                    <?php elseif ($module_progress['status'] === 'locked'): ?>
                                         🔒
                                     <?php else: ?>
-                                        <?php echo $module['id']; ?>
+                                        <?php echo $module_id; ?>
                                     <?php endif; ?>
                                 </div>
                                 <div class="module-info">
-                                    <h3><?php esc_html_e('Module ' . $module['id'] . ': ' . $module['title'], 'duinav'); ?></h3>
-                                    <p><?php echo esc_html($module['description']); ?></p>
+                                    <h3><?php echo esc_html('Module ' . $module_id . ': ' . $module['title']); ?></h3>
+                                    <p><?php echo esc_html($module['description'] ?? 'Module description'); ?></p>
                                 </div>
                                 <div class="module-progress">
                                     <div class="progress-bar">
-                                        <div class="progress-fill" style="width: <?php echo $module['progress']; ?>%"></div>
+                                        <div class="progress-fill" style="width: <?php echo $module_progress['percentage']; ?>%"></div>
                                     </div>
-                                    <span><?php echo $module['lessons_completed']; ?>/<?php echo $module['total_lessons']; ?></span>
+                                    <span><?php echo $module_progress['completed_lessons']; ?>/<?php echo $module_progress['total_lessons']; ?></span>
                                 </div>
-                                <div class="module-status status-<?php echo $module['status']; ?>">
-                                    <?php if ($module['status'] === 'completed'): ?>
+                                <div class="module-status status-<?php echo $module_progress['status']; ?>">
+                                    <?php if ($module_progress['status'] === 'completed'): ?>
                                         <?php esc_html_e('Completed', 'duinav'); ?>
-                                    <?php elseif ($module['status'] === 'current'): ?>
+                                    <?php elseif ($module_progress['status'] === 'current'): ?>
                                         <?php esc_html_e('In Progress', 'duinav'); ?>
                                     <?php else: ?>
-                                        <?php esc_html_e('Locked', 'duinav'); ?>
+                                        <?php esc_html_e('Available', 'duinav'); ?>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -259,14 +175,30 @@ get_header();
                             <?php if (!empty($module['lessons'])): ?>
                                 <div class="module-details">
                                     <ul class="lessons-list">
-                                        <?php foreach ($module['lessons'] as $index => $lesson): ?>
-                                            <li class="lesson-item">
-                                                <div class="lesson-check <?php echo $lesson['completed'] ? 'completed' : ''; ?>">
-                                                    <?php echo $lesson['completed'] ? '✓' : ($index + 1); ?>
+                                        <?php foreach ($module['lessons'] as $lesson_id => $lesson_title): 
+                                            $is_completed = duinav_is_lesson_completed($module_id, $lesson_id, $user_id);
+                                            ?>
+                                            <li class="lesson-item <?php echo $is_completed ? 'completed' : ''; ?>" data-lesson-id="<?php echo $lesson_id; ?>">
+                                                <div class="lesson-checkbox-container">
+                                                    <input type="checkbox" 
+                                                           id="lesson-<?php echo $module_id; ?>-<?php echo $lesson_id; ?>" 
+                                                           class="lesson-checkbox" 
+                                                           <?php checked($is_completed); ?>
+                                                           data-module-id="<?php echo $module_id; ?>" 
+                                                           data-lesson-id="<?php echo $lesson_id; ?>">
+                                                    <label for="lesson-<?php echo $module_id; ?>-<?php echo $lesson_id; ?>" class="lesson-check <?php echo $is_completed ? 'completed' : ''; ?>">
+                                                        <?php echo $is_completed ? '✓' : ($lesson_id + 1); ?>
+                                                    </label>
                                                 </div>
                                                 <div class="lesson-info">
-                                                    <div class="lesson-title"><?php echo esc_html($lesson['title']); ?></div>
-                                                    <div class="lesson-duration"><?php echo esc_html($lesson['duration']); ?></div>
+                                                    <div class="lesson-title"><?php echo esc_html($lesson_title); ?></div>
+                                                    <div class="lesson-duration">
+                                                        <?php 
+                                                        // Add durations for each lesson (you can customize these)
+                                                        $durations = array('15 min', '12 min', '10 min', '8 min', '20 min', '18 min', '16 min', '14 min');
+                                                        echo esc_html($durations[$lesson_id % count($durations)]);
+                                                        ?>
+                                                    </div>
                                                 </div>
                                             </li>
                                         <?php endforeach; ?>
@@ -280,7 +212,7 @@ get_header();
                 <!-- Next Steps -->
                 <div class="next-steps">
                     <h3>🎯 <?php esc_html_e('Your Next Step', 'duinav'); ?></h3>
-                    <p><?php esc_html_e('Complete Module 5 to unlock the DETER Program Deep Dive and learn about potential plea bargain opportunities.', 'duinav'); ?></p>
+                    <p><?php esc_html_e('Continue with your current module to unlock more content and advance in your DUI recovery journey.', 'duinav'); ?></p>
                     <a href="#" class="btn-continue"><?php esc_html_e('Continue Learning', 'duinav'); ?> →</a>
                 </div>
             </div>

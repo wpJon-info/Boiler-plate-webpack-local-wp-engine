@@ -93,14 +93,20 @@
 			}
 			?>
 
+			<!-- UPDATED: Header CTA with both buttons -->
 			<div class="header-cta">
 				<?php if ( is_user_logged_in() ) : ?>
+					<!-- Logged-in users see Dashboard button -->
 					<a href="<?php echo esc_url( home_url( '/dashboard' ) ); ?>" class="nav-cta">
 						<?php esc_html_e( 'Dashboard', 'duinav' ); ?>
 					</a>
 				<?php else : ?>
+					<!-- Logged-out users see both Get Started and Log In buttons -->
 					<a href="<?php echo esc_url( home_url( '/signup' ) ); ?>" class="nav-cta">
 						<?php esc_html_e( 'Get Started', 'duinav' ); ?>
+					</a>
+					<a href="<?php echo esc_url( home_url( '/login' ) ); ?>" class="nav-login">
+						<?php esc_html_e( 'Log In', 'duinav' ); ?>
 					</a>
 				<?php endif; ?>
 			</div>
