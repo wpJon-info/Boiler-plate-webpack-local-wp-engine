@@ -92,6 +92,14 @@ function duinav_enqueue_page_specific_assets() {
         }
     }
     
+    // Leads page assets - NEW
+    if (is_page_template('page-leads.php') || 
+        is_page('leads') || 
+        (is_page() && get_post_field('post_name') === 'leads')) {
+        
+        duinav_enqueue_page_asset('leads');
+    }
+    
     // Other page assets...
     if (is_front_page() || is_home()) {
         duinav_enqueue_page_asset('home');
@@ -139,18 +147,21 @@ function duinav_enqueue_page_asset($page_name) {
         wp_enqueue_script(
             "duinav-{$page_name}-script",
             get_theme_file_uri("public/js/pages/{$page_name}.js"),
-            array_merge(array('jquery'), $js_asset['dependencies']),
+            array(), // Removed jQuery dependency since we're using vanilla JS
             $js_asset['version'],
             true
         );
         
-        // FIXED: Always add localized data for page scripts
-        wp_localize_script("duinav-{$page_name}-script", "duinav" . ucfirst($page_name) . "Data", array(
-            'pageName' => $page_name,
-            'ajaxurl' => admin_url('admin-ajax.php'),
-            'nonce' => wp_create_nonce('duinav_ajax_nonce'),
-            'userId' => get_current_user_id(),
-            'userProgress' => duinav_get_user_progress(get_current_user_id())
-        ));
+        // Only add localized data for non-leads pages (simplified approach)
+        if ($page_name !== 'leads') {
+            wp_localize_script("duinav-{$page_name}-script", "duinav" . ucfirst($page_name) . "Data", array(
+                'pageName' => $page_name,
+                'ajaxurl' => admin_url('admin-ajax.php'),
+                'nonce' => wp_create_nonce('duinav_ajax_nonce'),
+                'userId' => get_current_user_id(),
+                'userProgress' => function_exists('duinav_get_user_progress') ? duinav_get_user_progress(get_current_user_id()) : array()
+            ));
+        }
+        // Leads page gets no wp_localize_script - pure static demo
     }
 }
