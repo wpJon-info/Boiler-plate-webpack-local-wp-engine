@@ -61,11 +61,17 @@ duinav_require('features/user-roles.php');
 duinav_require('features/user-progress.php');
 
 // ===================================
-// COURSE/LESSON FUNCTIONALITY
+// LMS CUSTOM POST TYPES & FUNCTIONALITY
 // ===================================
 
-// Course and lesson structure
-duinav_require('features/course-structure.php');
+// LMS Custom Post Types
+duinav_require('lms/cpt-registration.php');
+
+// LMS ACF Field Groups
+duinav_require('lms/acf-fields.php');
+
+// LMS Data Functions
+duinav_require('lms/data-functions.php');
 
 // ===================================
 // API & AJAX HANDLERS

@@ -1,5 +1,5 @@
 /**
- * Dashboard Page JavaScript
+ * Dashboard Page JavaScript - Updated for CPT Integration
  */
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -16,22 +16,23 @@ function initializeDashboard() {
     setupQuickActions();
     setupContinueLearning();
     setupUserDropdown();
-    setupLessonCheckboxes(); // New functionality
+    setupLessonCheckboxes();
     
-    // Add any additional initialization here
-    console.log('Dashboard initialized successfully');
+    console.log('Dashboard initialized successfully with CPT integration');
 }
 
 /**
- * Module expanding/collapsing functionality - FIXED (No Locking)
+ * Module expanding/collapsing functionality
  */
 function setupModuleToggling() {
     const moduleItems = document.querySelectorAll('.module-item');
     
     moduleItems.forEach(moduleElement => {
         moduleElement.addEventListener('click', function(e) {
-            // Prevent toggling if clicking on a lesson item or checkbox
-            if (e.target.closest('.lesson-item') || e.target.closest('.lesson-checkbox')) {
+            // Prevent toggling if clicking on a lesson item, checkbox, or if module is locked
+            if (e.target.closest('.lesson-item') || 
+                e.target.closest('.lesson-checkbox') || 
+                this.classList.contains('locked')) {
                 return;
             }
             
@@ -41,7 +42,6 @@ function setupModuleToggling() {
 }
 
 function toggleModule(moduleElement) {
-    // ALL MODULES CAN BE EXPANDED - NO LOCKING CHECK
     // Close all other expanded modules
     document.querySelectorAll('.module-item.expanded').forEach(item => {
         if (item !== moduleElement) {
@@ -83,7 +83,7 @@ function updateProgressRing(element, percentage) {
 }
 
 /**
- * Setup lesson checkbox functionality - UPDATED
+ * Setup lesson checkbox functionality - Updated for CPT structure
  */
 function setupLessonCheckboxes() {
     document.querySelectorAll('.lesson-checkbox').forEach(checkbox => {
@@ -95,6 +95,9 @@ function setupLessonCheckboxes() {
             const moduleId = parseInt(moduleItem.dataset.moduleId);
             const lessonId = parseInt(this.dataset.lessonId);
             
+            // Show loading state
+            moduleItem.classList.add('updating');
+            
             // Update lesson visual state
             updateLessonState(lessonItem, this.checked);
             
@@ -105,7 +108,11 @@ function setupLessonCheckboxes() {
             updateOverallProgress();
             
             // Save to database
-            saveProgressToDatabase(moduleId, lessonId, this.checked);
+            saveProgressToDatabase(moduleId, lessonId, this.checked)
+                .finally(() => {
+                    // Remove loading state
+                    moduleItem.classList.remove('updating');
+                });
         });
     });
 }
@@ -164,16 +171,21 @@ function updateModuleProgress(moduleItem) {
 }
 
 /**
- * Update module status (completed/current) - SIMPLIFIED (No Locking)
+ * Update module status (completed/current/available)
  */
 function updateModuleStatus(moduleItem, percentage, completedCount, totalLessons) {
     const statusElement = moduleItem.querySelector('.module-status');
     const moduleIcon = moduleItem.querySelector('.module-icon');
     const moduleId = parseInt(moduleItem.dataset.moduleId);
     
+    // Don't update if module is locked or coming soon
+    if (moduleItem.classList.contains('locked') || moduleItem.classList.contains('coming_soon')) {
+        return;
+    }
+    
     // Remove existing status classes
-    moduleItem.classList.remove('completed', 'current', 'locked');
-    statusElement.classList.remove('status-completed', 'status-current', 'status-locked');
+    moduleItem.classList.remove('completed', 'current', 'available');
+    statusElement.classList.remove('status-completed', 'status-current', 'status-available');
     
     if (percentage === 100) {
         // Module completed
@@ -187,14 +199,20 @@ function updateModuleStatus(moduleItem, percentage, completedCount, totalLessons
         moduleItem.classList.add('current');
         statusElement.classList.add('status-current');
         statusElement.textContent = 'In Progress';
-        moduleIcon.textContent = moduleId;
+        // Keep original icon or module number
+        if (!moduleIcon.textContent.includes('✓') && !moduleIcon.textContent.includes('🔒')) {
+            moduleIcon.textContent = moduleId;
+        }
         
     } else {
         // Module available but not started
-        moduleItem.classList.add('current');
-        statusElement.classList.add('status-current');
+        moduleItem.classList.add('available');
+        statusElement.classList.add('status-available');
         statusElement.textContent = 'Available';
-        moduleIcon.textContent = moduleId;
+        // Keep original icon or module number
+        if (!moduleIcon.textContent.includes('✓') && !moduleIcon.textContent.includes('🔒')) {
+            moduleIcon.textContent = moduleId;
+        }
     }
 }
 
@@ -232,6 +250,9 @@ function updateOverallProgress() {
     
     // Update sidebar stats
     updateSidebarStats(completedModules, totalModules);
+    
+    // Update next steps if all lessons are completed
+    updateNextSteps(completedLessons, totalLessons);
 }
 
 /**
@@ -254,10 +275,10 @@ function updateProgressRingElements(percentage) {
 }
 
 /**
- * Update module count displays - FIXED SELECTOR
+ * Update module count displays
  */
 function updateModuleCountDisplays(completedModules, totalModules) {
-    // Update header module count - USE SPECIFIC CLASS
+    // Update header module count
     const headerModuleCount = document.querySelector('.dashboard-header .module-count-text');
     if (headerModuleCount) {
         headerModuleCount.textContent = `${completedModules} of ${totalModules} modules completed`;
@@ -284,12 +305,35 @@ function updateSidebarStats(completedModules, totalModules) {
 }
 
 /**
- * Save progress to database via AJAX
+ * Update next steps section based on progress
+ */
+function updateNextSteps(completedLessons, totalLessons) {
+    const nextStepsSection = document.querySelector('.next-steps');
+    const continueBtn = nextStepsSection?.querySelector('.btn-continue');
+    const nextStepsText = nextStepsSection?.querySelector('p');
+    
+    if (!nextStepsSection) return;
+    
+    if (completedLessons === totalLessons && totalLessons > 0) {
+        // All lessons completed
+        if (nextStepsText) {
+            nextStepsText.textContent = 'Congratulations! You have completed all available lessons. Check back for new content.';
+        }
+        if (continueBtn) {
+            continueBtn.textContent = 'All Lessons Complete ✓';
+            continueBtn.classList.add('disabled');
+            continueBtn.removeAttribute('href');
+        }
+    }
+}
+
+/**
+ * Save progress to database via AJAX - Updated for better error handling
  */
 function saveProgressToDatabase(moduleId, lessonId, isCompleted) {
     if (typeof duinavDashboardData === 'undefined') {
         console.warn('Dashboard data not available for AJAX');
-        return;
+        return Promise.reject('Dashboard data not available');
     }
     
     const data = {
@@ -301,7 +345,7 @@ function saveProgressToDatabase(moduleId, lessonId, isCompleted) {
         nonce: duinavDashboardData.nonce
     };
     
-    fetch(duinavDashboardData.ajaxurl, {
+    return fetch(duinavDashboardData.ajaxurl, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -312,17 +356,57 @@ function saveProgressToDatabase(moduleId, lessonId, isCompleted) {
     .then(data => {
         if (data.success) {
             console.log('Progress saved successfully');
+            showNotification('Progress saved successfully', 'success');
+            return data;
         } else {
             console.error('Error saving progress:', data.message);
+            showNotification('Error saving progress: ' + (data.message || 'Unknown error'), 'error');
+            throw new Error(data.message || 'Unknown error');
         }
     })
     .catch(error => {
         console.error('Network error saving progress:', error);
+        showNotification('Network error saving progress', 'error');
+        throw error;
     });
 }
 
 /**
- * Lesson navigation functionality
+ * Show notification to user
+ */
+function showNotification(message, type = 'info') {
+    // Remove any existing notifications
+    const existingNotification = document.querySelector('.notification');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
+    
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+    }, 100);
+    
+    // Hide notification after 3 seconds
+    setTimeout(() => {
+        notification.style.transform = 'translateX(400px)';
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 300);
+    }, 3000);
+}
+
+/**
+ * Lesson navigation functionality - Updated for CPT URLs
  */
 function setupLessonNavigation() {
     document.querySelectorAll('.lesson-item').forEach(lesson => {
@@ -334,15 +418,15 @@ function setupLessonNavigation() {
             
             e.stopPropagation(); // Prevent module toggle
             
-            const lessonCheck = this.querySelector('.lesson-check');
-            const lessonTitle = this.querySelector('.lesson-title');
+            const lessonUrl = this.dataset.lessonUrl;
+            const lessonTitle = this.querySelector('.lesson-title')?.textContent;
             
-            if (!lessonCheck.classList.contains('completed')) {
-                // Navigate to lesson content or handle lesson click
-                console.log('Navigate to lesson:', lessonTitle.textContent);
-                
-                // You can add actual navigation logic here
-                // For example: window.location.href = '/lesson/' + lessonId;
+            if (lessonUrl) {
+                // Navigate to the lesson page
+                window.location.href = lessonUrl;
+            } else {
+                console.log('Navigate to lesson:', lessonTitle);
+                showNotification('Lesson content not available yet', 'info');
             }
         });
     });
@@ -373,18 +457,23 @@ function setupQuickActions() {
                     break;
                 case '📋 Assessment Results':
                     // Navigate to assessment results
+                    showNotification('Assessment results coming soon', 'info');
                     break;
                 case '📁 My Documents':
                     // Navigate to documents
+                    showNotification('Documents section coming soon', 'info');
                     break;
                 case '🔗 Resource Links':
                     // Navigate to resources
+                    showNotification('Resource links coming soon', 'info');
                     break;
                 case '📞 Attorney Directory':
                     // Navigate to attorney directory
+                    showNotification('Attorney directory coming soon', 'info');
                     break;
                 case '❓ Get Help':
                     // Navigate to help
+                    showNotification('Help section coming soon', 'info');
                     break;
             }
         });
@@ -392,26 +481,66 @@ function setupQuickActions() {
 }
 
 /**
- * Handle continue learning button
+ * Handle continue learning button - Updated for CPT structure
  */
 function setupContinueLearning() {
     const continueBtn = document.querySelector('.btn-continue');
-    if (continueBtn) {
+    if (continueBtn && !continueBtn.classList.contains('disabled')) {
         continueBtn.addEventListener('click', function(e) {
+            // If it has a href, let it navigate normally
+            if (this.getAttribute('href') && this.getAttribute('href') !== '#') {
+                return; // Let the link work normally
+            }
+            
             e.preventDefault();
             
-            // Find the current module and navigate to it
-            const currentModule = document.querySelector('.module-item.current');
-            if (currentModule) {
-                currentModule.scrollIntoView({ behavior: 'smooth' });
-                
-                // Expand the module if it has lessons
-                if (currentModule.querySelector('.module-details')) {
-                    currentModule.classList.add('expanded');
+            // Find the first incomplete lesson
+            const incompleteLesson = findNextIncompleteLesson();
+            
+            if (incompleteLesson) {
+                // Scroll to and expand the module
+                const moduleElement = incompleteLesson.closest('.module-item');
+                if (moduleElement) {
+                    moduleElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    moduleElement.classList.add('expanded');
+                    
+                    // Highlight the lesson briefly
+                    setTimeout(() => {
+                        incompleteLesson.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
+                        setTimeout(() => {
+                            incompleteLesson.style.backgroundColor = '';
+                        }, 2000);
+                    }, 500);
                 }
+            } else {
+                showNotification('All lessons completed!', 'success');
             }
         });
     }
+}
+
+/**
+ * Find the next incomplete lesson
+ */
+function findNextIncompleteLesson() {
+    const modules = document.querySelectorAll('.module-item');
+    
+    for (let module of modules) {
+        // Skip locked modules
+        if (module.classList.contains('locked')) {
+            continue;
+        }
+        
+        const lessons = module.querySelectorAll('.lesson-item');
+        for (let lesson of lessons) {
+            const checkbox = lesson.querySelector('.lesson-checkbox');
+            if (checkbox && !checkbox.checked) {
+                return lesson;
+            }
+        }
+    }
+    
+    return null;
 }
 
 /**
@@ -443,3 +572,29 @@ function setupUserDropdown() {
         }
     });
 }
+
+/**
+ * Handle module-specific features based on status
+ */
+function handleModuleStatus() {
+    document.querySelectorAll('.module-item').forEach(module => {
+        if (module.classList.contains('locked') || module.classList.contains('coming_soon')) {
+            // Disable interaction for locked/coming soon modules
+            module.style.cursor = 'not-allowed';
+            
+            // Add click handler to show info
+            module.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const status = this.classList.contains('locked') ? 'locked' : 'coming soon';
+                showNotification(`This module is ${status}`, 'info');
+            });
+        }
+    });
+}
+
+// Initialize module status handling
+document.addEventListener('DOMContentLoaded', function() {
+    handleModuleStatus();
+});

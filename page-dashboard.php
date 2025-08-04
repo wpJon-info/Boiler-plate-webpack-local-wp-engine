@@ -1,7 +1,7 @@
 <?php
 /**
- * Template Name: Dashboard
- * The dashboard page template with clickable checkboxes
+ * Template Name: Dashboard (Updated for CPTs)
+ * The dashboard page template with CPT integration
  *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
@@ -17,14 +17,11 @@ if (!is_user_logged_in()) {
 $current_user = wp_get_current_user();
 $user_id = get_current_user_id();
 
-// Get user's progress
+// Get user's progress from CPT data
 $user_progress = duinav_get_user_progress($user_id);
 
 get_header();
 ?>
-
-
-
 
 <main id="primary" class="site-main dashboard-page">
     <!-- Header -->
@@ -131,94 +128,156 @@ get_header();
                     <?php
                     $modules_structure = duinav_get_modules_structure();
                     
-                    foreach ($modules_structure as $module_id => $module): 
-                        // Get module progress data
-                        $module_progress = isset($user_progress['modules'][$module_id]) ? $user_progress['modules'][$module_id] : array(
-                            'percentage' => 0,
-                            'completed_lessons' => 0,
-                            'total_lessons' => count($module['lessons']),
-                            'status' => duinav_get_module_status($module_id, $user_id)
-                        );
+                    if (empty($modules_structure)):
                         ?>
-                        <div class="module-item <?php echo $module_progress['status']; ?>" data-module-id="<?php echo $module_id; ?>" data-progress="<?php echo $module_progress['percentage']; ?>" data-completed-lessons="<?php echo $module_progress['completed_lessons']; ?>" data-total-lessons="<?php echo $module_progress['total_lessons']; ?>">
-                            <div class="module-header">
-                                <div class="module-icon">
-                                    <?php if ($module_progress['status'] === 'completed'): ?>
-                                        ✓
-                                    <?php elseif ($module_progress['status'] === 'locked'): ?>
-                                        🔒
-                                    <?php else: ?>
-                                        <?php echo $module_id; ?>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="module-info">
-                                    <h3><?php echo esc_html('Module ' . $module_id . ': ' . $module['title']); ?></h3>
-                                    <p><?php echo esc_html($module['description'] ?? 'Module description'); ?></p>
-                                </div>
-                                <div class="module-progress">
-                                    <div class="progress-bar">
-                                        <div class="progress-fill" style="width: <?php echo $module_progress['percentage']; ?>%"></div>
-                                    </div>
-                                    <span><?php echo $module_progress['completed_lessons']; ?>/<?php echo $module_progress['total_lessons']; ?></span>
-                                </div>
-                                <div class="module-status status-<?php echo $module_progress['status']; ?>">
-                                    <?php if ($module_progress['status'] === 'completed'): ?>
-                                        <?php esc_html_e('Completed', 'duinav'); ?>
-                                    <?php elseif ($module_progress['status'] === 'current'): ?>
-                                        <?php esc_html_e('In Progress', 'duinav'); ?>
-                                    <?php else: ?>
-                                        <?php esc_html_e('Available', 'duinav'); ?>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                            
-                            <?php if (!empty($module['lessons'])): ?>
-                                <div class="module-details">
-                                    <ul class="lessons-list">
-                                        <?php foreach ($module['lessons'] as $lesson_id => $lesson_title): 
-                                            $is_completed = duinav_is_lesson_completed($module_id, $lesson_id, $user_id);
-                                            ?>
-                                            <li class="lesson-item <?php echo $is_completed ? 'completed' : ''; ?>" data-lesson-id="<?php echo $lesson_id; ?>">
-                                                <div class="lesson-checkbox-container">
-                                                    <input type="checkbox" 
-                                                           id="lesson-<?php echo $module_id; ?>-<?php echo $lesson_id; ?>" 
-                                                           class="lesson-checkbox" 
-                                                           <?php checked($is_completed); ?>
-                                                           data-module-id="<?php echo $module_id; ?>" 
-                                                           data-lesson-id="<?php echo $lesson_id; ?>">
-                                                    <label for="lesson-<?php echo $module_id; ?>-<?php echo $lesson_id; ?>" class="lesson-check <?php echo $is_completed ? 'completed' : ''; ?>">
-                                                        <?php echo $is_completed ? '✓' : ($lesson_id + 1); ?>
-                                                    </label>
-                                                </div>
-                                                <div class="lesson-info">
-                                                    <div class="lesson-title"><?php echo esc_html($lesson_title); ?></div>
-                                                    <div class="lesson-duration">
-                                                        <?php 
-                                                        // Add durations for each lesson (you can customize these)
-                                                        $durations = array('15 min', '12 min', '10 min', '8 min', '20 min', '18 min', '16 min', '14 min');
-                                                        echo esc_html($durations[$lesson_id % count($durations)]);
-                                                        ?>
-                                                    </div>
-                                                </div>
-                                            </li>
-                                        <?php endforeach; ?>
-                                    </ul>
-                                </div>
+                        <div class="no-modules-message">
+                            <h3><?php esc_html_e('No Modules Available', 'duinav'); ?></h3>
+                            <p><?php esc_html_e('Modules will appear here once they are published. Please check back later.', 'duinav'); ?></p>
+                            <?php if (current_user_can('edit_posts')): ?>
+                                <a href="<?php echo admin_url('post-new.php?post_type=duinav_module'); ?>" class="btn-primary">
+                                    <?php esc_html_e('Add First Module', 'duinav'); ?>
+                                </a>
                             <?php endif; ?>
                         </div>
-                    <?php endforeach; ?>
+                        <?php
+                    else:
+                        foreach ($modules_structure as $module_id => $module): 
+                            // Get module progress data
+                            $module_progress = isset($user_progress['modules'][$module_id]) ? $user_progress['modules'][$module_id] : array(
+                                'percentage' => 0,
+                                'completed_lessons' => 0,
+                                'total_lessons' => count($module['lessons']),
+                                'status' => 'available'
+                            );
+                            ?>
+                            <div class="module-item <?php echo esc_attr($module_progress['status']); ?>" 
+                                 data-module-id="<?php echo esc_attr($module_id); ?>" 
+                                 data-progress="<?php echo esc_attr($module_progress['percentage']); ?>" 
+                                 data-completed-lessons="<?php echo esc_attr($module_progress['completed_lessons']); ?>" 
+                                 data-total-lessons="<?php echo esc_attr($module_progress['total_lessons']); ?>">
+                                
+                                <div class="module-header">
+                                    <div class="module-icon">
+                                        <?php if ($module_progress['status'] === 'completed'): ?>
+                                            ✓
+                                        <?php elseif ($module_progress['status'] === 'locked'): ?>
+                                            🔒
+                                        <?php elseif (!empty($module['icon'])): ?>
+                                            <?php echo esc_html($module['icon']); ?>
+                                        <?php else: ?>
+                                            <?php echo esc_html($module_id); ?>
+                                        <?php endif; ?>
+                                    </div>
+                                    
+                                    <div class="module-info">
+                                        <h3><?php echo esc_html('Module ' . $module_id . ': ' . $module['title']); ?></h3>
+                                        <p><?php echo esc_html($module['description']); ?></p>
+                                    </div>
+                                    
+                                    <div class="module-progress">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: <?php echo esc_attr($module_progress['percentage']); ?>%"></div>
+                                        </div>
+                                        <span><?php echo esc_html($module_progress['completed_lessons'] . '/' . $module_progress['total_lessons']); ?></span>
+                                    </div>
+                                    
+                                    <div class="module-status status-<?php echo esc_attr($module_progress['status']); ?>">
+                                        <?php 
+                                        switch ($module_progress['status']) {
+                                            case 'completed':
+                                                esc_html_e('Completed', 'duinav');
+                                                break;
+                                            case 'current':
+                                                esc_html_e('In Progress', 'duinav');
+                                                break;
+                                            case 'locked':
+                                                esc_html_e('Locked', 'duinav');
+                                                break;
+                                            case 'coming_soon':
+                                                esc_html_e('Coming Soon', 'duinav');
+                                                break;
+                                            default:
+                                                esc_html_e('Available', 'duinav');
+                                                break;
+                                        }
+                                        ?>
+                                    </div>
+                                </div>
+                                
+                                <?php if (!empty($module['lessons']) && $module_progress['status'] !== 'locked'): ?>
+                                    <div class="module-details">
+                                        <ul class="lessons-list">
+                                            <?php foreach ($module['lessons'] as $lesson_id => $lesson_title): 
+                                                $is_completed = duinav_is_lesson_completed($module_id, $lesson_id, $user_id);
+                                                $lesson_url = duinav_get_lesson_url($module_id, $lesson_id);
+                                                
+                                                // Get lesson post for additional data
+                                                $lesson_post = duinav_get_lesson_post($module_id, $lesson_id);
+                                                $lesson_duration = $lesson_post ? get_field('lesson_duration', $lesson_post->ID) : '15 min';
+                                                ?>
+                                                <li class="lesson-item <?php echo $is_completed ? 'completed' : ''; ?>" 
+                                                    data-lesson-id="<?php echo esc_attr($lesson_id); ?>"
+                                                    data-lesson-url="<?php echo esc_attr($lesson_url); ?>">
+                                                    
+                                                    <div class="lesson-checkbox-container">
+                                                        <input type="checkbox" 
+                                                               id="lesson-<?php echo esc_attr($module_id . '-' . $lesson_id); ?>" 
+                                                               class="lesson-checkbox" 
+                                                               <?php checked($is_completed); ?>
+                                                               data-module-id="<?php echo esc_attr($module_id); ?>" 
+                                                               data-lesson-id="<?php echo esc_attr($lesson_id); ?>">
+                                                        <label for="lesson-<?php echo esc_attr($module_id . '-' . $lesson_id); ?>" 
+                                                               class="lesson-check <?php echo $is_completed ? 'completed' : ''; ?>">
+                                                            <?php echo $is_completed ? '✓' : ($lesson_id + 1); ?>
+                                                        </label>
+                                                    </div>
+                                                    
+                                                    <div class="lesson-info">
+                                                        <div class="lesson-title"><?php echo esc_html($lesson_title); ?></div>
+                                                        <div class="lesson-duration"><?php echo esc_html($lesson_duration ?: '15 min'); ?></div>
+                                                    </div>
+                                                </li>
+                                            <?php endforeach; ?>
+                                        </ul>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Next Steps -->
                 <div class="next-steps">
                     <h3>🎯 <?php esc_html_e('Your Next Step', 'duinav'); ?></h3>
-                    <p><?php esc_html_e('Continue with your current module to unlock more content and advance in your DUI recovery journey.', 'duinav'); ?></p>
-                    <a href="#" class="btn-continue"><?php esc_html_e('Continue Learning', 'duinav'); ?> →</a>
+                    <?php 
+                    $next_lesson = duinav_get_next_lesson($user_id);
+                    if ($next_lesson): 
+                        ?>
+                        <p><?php printf(
+                            esc_html__('Continue with "%s" in %s to advance in your DUI recovery journey.', 'duinav'),
+                            esc_html($next_lesson['lesson_title']),
+                            esc_html($next_lesson['module_title'])
+                        ); ?></p>
+                        <a href="<?php echo esc_url($next_lesson['url']); ?>" class="btn-continue">
+                            <?php esc_html_e('Continue Learning', 'duinav'); ?> →
+                        </a>
+                        <?php 
+                    else: 
+                        ?>
+                        <p><?php esc_html_e('Congratulations! You have completed all available lessons. Check back for new content.', 'duinav'); ?></p>
+                        <a href="#" class="btn-continue" disabled>
+                            <?php esc_html_e('All Lessons Complete', 'duinav'); ?> ✓
+                        </a>
+                        <?php 
+                    endif; 
+                    ?>
                 </div>
             </div>
         </main>
     </div>
 </main>
+
+
 
 <?php
 get_footer();

@@ -45,7 +45,7 @@ function duinav_scripts() {
             true
         );
         
-        // FIXED: Always localize script with AJAX data
+        // Always localize script with AJAX data
         wp_localize_script('duinav-theme-script', 'duinavDashboardData', array(
             'ajaxurl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('duinav_ajax_nonce'),
@@ -73,26 +73,36 @@ add_action('wp_enqueue_scripts', 'duinav_scripts');
 function duinav_enqueue_page_specific_assets() {
     $theme_dir = get_template_directory();
     
-    // Dashboard page assets - FIXED
+    // Dashboard page assets
     if (is_page_template('page-dashboard.php') || 
         is_page('dashboard') || 
         (is_page() && get_post_field('post_name') === 'dashboard')) {
         
         duinav_enqueue_page_asset('dashboard');
         
-        // FIXED: Ensure dashboard gets AJAX data even if no separate JS file
+        // Ensure dashboard gets AJAX data even if no separate JS file
         if (!wp_script_is('duinav-theme-script', 'enqueued')) {
             wp_enqueue_script('duinav-dashboard-ajax', get_template_directory_uri() . '/js/navigation.js', array('jquery'), _S_VERSION, true);
             wp_localize_script('duinav-dashboard-ajax', 'duinavDashboardData', array(
                 'ajaxurl' => admin_url('admin-ajax.php'),
                 'nonce' => wp_create_nonce('duinav_ajax_nonce'),
                 'userId' => get_current_user_id(),
-                'userProgress' => duinav_get_user_progress(get_current_user_id())
+                'userProgress' => function_exists('duinav_get_user_progress') ? duinav_get_user_progress(get_current_user_id()) : array()
             ));
         }
     }
     
-    // Leads page assets - NEW
+    // Lesson page assets (for your single-lesson.php template)
+    if (is_singular('duinav_lesson')) {
+        duinav_enqueue_page_asset('video-lessons');
+    }
+    
+    // Legacy lesson support (if you have old lesson posts)
+    if (is_singular('lesson')) {
+        duinav_enqueue_page_asset('video-lessons');
+    }
+    
+    // Leads page assets
     if (is_page_template('page-leads.php') || 
         is_page('leads') || 
         (is_page() && get_post_field('post_name') === 'leads')) {
@@ -100,13 +110,9 @@ function duinav_enqueue_page_specific_assets() {
         duinav_enqueue_page_asset('leads');
     }
     
-    // Other page assets...
+    // Other page assets
     if (is_front_page() || is_home()) {
         duinav_enqueue_page_asset('home');
-    }
-
-    if (is_singular('lesson')) {
-        duinav_enqueue_page_asset('video-lessons');
     }
     
     if (is_page_template('page-login.php') || is_page('login')) {
@@ -147,19 +153,25 @@ function duinav_enqueue_page_asset($page_name) {
         wp_enqueue_script(
             "duinav-{$page_name}-script",
             get_theme_file_uri("public/js/pages/{$page_name}.js"),
-            array(), // Removed jQuery dependency since we're using vanilla JS
+            array(), // Using vanilla JS - no jQuery dependency
             $js_asset['version'],
             true
         );
         
-        // Only add localized data for non-leads pages (simplified approach)
+        // Add localized data for interactive pages (skip leads for static demo)
         if ($page_name !== 'leads') {
+            // Get user progress data safely
+            $user_progress = array();
+            if (function_exists('duinav_get_user_progress') && is_user_logged_in()) {
+                $user_progress = duinav_get_user_progress(get_current_user_id());
+            }
+            
             wp_localize_script("duinav-{$page_name}-script", "duinav" . ucfirst($page_name) . "Data", array(
                 'pageName' => $page_name,
                 'ajaxurl' => admin_url('admin-ajax.php'),
                 'nonce' => wp_create_nonce('duinav_ajax_nonce'),
                 'userId' => get_current_user_id(),
-                'userProgress' => function_exists('duinav_get_user_progress') ? duinav_get_user_progress(get_current_user_id()) : array()
+                'userProgress' => $user_progress
             ));
         }
         // Leads page gets no wp_localize_script - pure static demo
