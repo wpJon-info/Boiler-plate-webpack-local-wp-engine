@@ -30,9 +30,11 @@ function setupModuleToggling() {
     
     moduleItems.forEach(moduleElement => {
         moduleElement.addEventListener('click', function(e) {
-            // Prevent toggling if clicking on a lesson item, checkbox, or if module is locked
+            // Prevent toggling if clicking on a lesson item, checkbox, button, or if module is locked
             if (e.target.closest('.lesson-item') || 
                 e.target.closest('.lesson-checkbox') || 
+                e.target.closest('.btn-view-course') ||
+                e.target.closest('.checkbox-label') ||
                 this.classList.contains('locked')) {
                 return;
             }
@@ -93,6 +95,13 @@ function setupLessonCheckboxes() {
             
             const lessonItem = this.closest('.lesson-item');
             const moduleItem = this.closest('.module-item');
+            
+            // Check if moduleItem exists
+            if (!moduleItem) {
+                console.error('Module item not found');
+                return;
+            }
+            
             const moduleId = parseInt(moduleItem.dataset.moduleId);
             const lessonId = parseInt(this.dataset.lessonId);
             
@@ -108,10 +117,21 @@ function setupLessonCheckboxes() {
             // Recalculate and update overall progress
             updateOverallProgress();
             
-            // Save to database
+            // Save to database with proper error handling
             saveProgressToDatabase(moduleId, lessonId, this.checked)
+                .then(() => {
+                    console.log('Progress saved successfully');
+                })
+                .catch(error => {
+                    console.error('Error saving progress:', error);
+                    // Revert the checkbox state on error
+                    this.checked = !this.checked;
+                    updateLessonState(lessonItem, this.checked);
+                    updateModuleProgress(moduleItem);
+                    updateOverallProgress();
+                })
                 .finally(() => {
-                    // Remove loading state
+                    // Always remove loading state
                     moduleItem.classList.remove('updating');
                 });
         });
@@ -122,18 +142,9 @@ function setupLessonCheckboxes() {
  * Update individual lesson visual state
  */
 function updateLessonState(lessonItem, isCompleted) {
-    const lessonCheck = lessonItem.querySelector('.lesson-check');
-    const checkbox = lessonItem.querySelector('.lesson-checkbox');
-    
     if (isCompleted) {
-        lessonCheck.classList.add('completed');
-        lessonCheck.textContent = '✓';
         lessonItem.classList.add('completed');
     } else {
-        lessonCheck.classList.remove('completed');
-        // Get lesson number from data attribute
-        const lessonId = parseInt(checkbox.dataset.lessonId);
-        lessonCheck.textContent = lessonId + 1;
         lessonItem.classList.remove('completed');
     }
 }
@@ -414,30 +425,16 @@ function showNotification(message, type = 'info') {
 }
 
 /**
- * Lesson navigation functionality - Updated for CPT URLs
+ * Lesson navigation functionality - Updated for new structure
  */
 function setupLessonNavigation() {
+    // Remove any click handlers on lesson items since only the button should navigate
     document.querySelectorAll('.lesson-item').forEach(lesson => {
-        lesson.addEventListener('click', function(e) {
-            // Don't navigate if clicking on checkbox
-            if (e.target.closest('.lesson-checkbox')) {
-                return;
-            }
-            
-            e.stopPropagation(); // Prevent module toggle
-            
-            const lessonUrl = this.dataset.lessonUrl;
-            const lessonTitle = this.querySelector('.lesson-title')?.textContent;
-            
-            if (lessonUrl) {
-                // Navigate to the lesson page
-                window.location.href = lessonUrl;
-            } else {
-                console.log('Navigate to lesson:', lessonTitle);
-                showNotification('Lesson content not available yet', 'info');
-            }
-        });
+        // Remove any existing click handlers
+        lesson.style.cursor = 'default';
     });
+    
+    // The View Course buttons already have href attributes, so they'll work naturally
 }
 
 /**

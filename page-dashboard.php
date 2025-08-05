@@ -199,8 +199,8 @@ get_header();
                                             default:
                                                 esc_html_e('Available', 'duinav');
                                                 break;
-                                        }
-                                        ?>
+                        }
+                        ?>
                                     </div>
                                 </div>
                                 
@@ -216,26 +216,35 @@ get_header();
                                                 $lesson_duration = $lesson_post ? get_field('lesson_duration', $lesson_post->ID) : '15 min';
                                                 ?>
                                                 <li class="lesson-item <?php echo $is_completed ? 'completed' : ''; ?>" 
-                                                    data-lesson-id="<?php echo esc_attr($lesson_id); ?>"
-                                                    data-lesson-url="<?php echo esc_attr($lesson_url); ?>">
+                                                    data-lesson-id="<?php echo esc_attr($lesson_id); ?>">
                                                     
-                                                    <div class="lesson-checkbox-container">
+                                                    <!-- Checkbox (on the left) -->
+                                                    <div class="lesson-checkbox-wrapper">
                                                         <input type="checkbox" 
                                                                id="lesson-<?php echo esc_attr($module_id . '-' . $lesson_id); ?>" 
                                                                class="lesson-checkbox" 
                                                                <?php checked($is_completed); ?>
                                                                data-module-id="<?php echo esc_attr($module_id); ?>" 
                                                                data-lesson-id="<?php echo esc_attr($lesson_id); ?>">
-                                                        <label for="lesson-<?php echo esc_attr($module_id . '-' . $lesson_id); ?>" 
-                                                               class="lesson-check <?php echo $is_completed ? 'completed' : ''; ?>">
-                                                            <?php echo $is_completed ? '✓' : ($lesson_id + 1); ?>
+                                                        <label for="lesson-<?php echo esc_attr($module_id . '-' . $lesson_id); ?>" class="checkbox-label">
+                                                            <span class="checkbox-custom"></span>
                                                         </label>
+                                                    </div>
+                                                    
+                                                    <!-- Lesson number (non-clickable) -->
+                                                    <div class="lesson-number">
+                                                        <?php echo $lesson_id + 1; ?>
                                                     </div>
                                                     
                                                     <div class="lesson-info">
                                                         <div class="lesson-title"><?php echo esc_html($lesson_title); ?></div>
                                                         <div class="lesson-duration"><?php echo esc_html($lesson_duration ?: '15 min'); ?></div>
                                                     </div>
+                                                    
+                                                    <!-- View Course button -->
+                                                    <a href="<?php echo esc_url($lesson_url); ?>" class="btn-view-course">
+                                                        <?php esc_html_e('View Course', 'duinav'); ?>
+                                                    </a>
                                                 </li>
                                             <?php endforeach; ?>
                                         </ul>
@@ -276,9 +285,6 @@ get_header();
         </main>
     </div>
 </main>
-<script>
-
-
 
 <?php
 get_footer();
