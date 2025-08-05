@@ -17,6 +17,7 @@ function initializeDashboard() {
     setupContinueLearning();
     setupUserDropdown();
     setupLessonCheckboxes();
+    fixInitialModuleStates(); // Fix module states on page load
     
     console.log('Dashboard initialized successfully with CPT integration');
 }
@@ -171,7 +172,7 @@ function updateModuleProgress(moduleItem) {
 }
 
 /**
- * Update module status (completed/current/available)
+ * Update module status (completed/current/available) - FIXED
  */
 function updateModuleStatus(moduleItem, percentage, completedCount, totalLessons) {
     const statusElement = moduleItem.querySelector('.module-status');
@@ -187,32 +188,29 @@ function updateModuleStatus(moduleItem, percentage, completedCount, totalLessons
     moduleItem.classList.remove('completed', 'current', 'available');
     statusElement.classList.remove('status-completed', 'status-current', 'status-available');
     
-    if (percentage === 100) {
+    // Special check: if no checkboxes are marked at all, ensure module number is shown
+    if (completedCount === 0) {
+        moduleItem.classList.add('available');
+        statusElement.classList.add('status-available');
+        statusElement.textContent = 'Available';
+        moduleIcon.textContent = moduleId; // Always show module number when nothing is checked
+        moduleIcon.style.background = ''; // Remove inline style to use CSS
+        
+    } else if (percentage === 100) {
         // Module completed
         moduleItem.classList.add('completed');
         statusElement.classList.add('status-completed');
         statusElement.textContent = 'Completed';
         moduleIcon.textContent = '✓';
+        moduleIcon.style.background = ''; // Remove inline style to use CSS
         
-    } else if (percentage > 0) {
-        // Module in progress
+    } else {
+        // Module in progress (some lessons checked but not all)
         moduleItem.classList.add('current');
         statusElement.classList.add('status-current');
         statusElement.textContent = 'In Progress';
-        // Keep original icon or module number
-        if (!moduleIcon.textContent.includes('✓') && !moduleIcon.textContent.includes('🔒')) {
-            moduleIcon.textContent = moduleId;
-        }
-        
-    } else {
-        // Module available but not started
-        moduleItem.classList.add('available');
-        statusElement.classList.add('status-available');
-        statusElement.textContent = 'Available';
-        // Keep original icon or module number
-        if (!moduleIcon.textContent.includes('✓') && !moduleIcon.textContent.includes('🔒')) {
-            moduleIcon.textContent = moduleId;
-        }
+        moduleIcon.textContent = moduleId; // Show module number when in progress
+        moduleIcon.style.background = ''; // Remove inline style to use CSS
     }
 }
 
@@ -331,10 +329,17 @@ function updateNextSteps(completedLessons, totalLessons) {
  * Save progress to database via AJAX - Updated for better error handling
  */
 function saveProgressToDatabase(moduleId, lessonId, isCompleted) {
+    console.log('Attempting to save progress:', { moduleId, lessonId, isCompleted });
+    
     if (typeof duinavDashboardData === 'undefined') {
+        console.error('CRITICAL: duinavDashboardData is not defined!');
         console.warn('Dashboard data not available for AJAX');
+        showNotification('Error: AJAX configuration missing', 'error');
         return Promise.reject('Dashboard data not available');
     }
+    
+    console.log('AJAX URL:', duinavDashboardData.ajaxurl);
+    console.log('Nonce:', duinavDashboardData.nonce);
     
     const data = {
         action: 'duinav_ajax_handler',
@@ -345,6 +350,8 @@ function saveProgressToDatabase(moduleId, lessonId, isCompleted) {
         nonce: duinavDashboardData.nonce
     };
     
+    console.log('Sending data:', data);
+    
     return fetch(duinavDashboardData.ajaxurl, {
         method: 'POST',
         headers: {
@@ -354,6 +361,7 @@ function saveProgressToDatabase(moduleId, lessonId, isCompleted) {
     })
     .then(response => response.json())
     .then(data => {
+        console.log('Server response:', data);
         if (data.success) {
             console.log('Progress saved successfully');
             showNotification('Progress saved successfully', 'success');
@@ -598,3 +606,64 @@ function handleModuleStatus() {
 document.addEventListener('DOMContentLoaded', function() {
     handleModuleStatus();
 });
+
+/**
+ * Fix initial module states on page load
+ * Ensures module icons show numbers when no lessons are completed
+ */
+function fixInitialModuleStates() {
+    document.querySelectorAll('.module-item').forEach(moduleItem => {
+        // Skip locked or coming soon modules
+        if (moduleItem.classList.contains('locked') || moduleItem.classList.contains('coming_soon')) {
+            return;
+        }
+        
+        const moduleId = parseInt(moduleItem.dataset.moduleId);
+        const completedLessons = parseInt(moduleItem.dataset.completedLessons) || 0;
+        const totalLessons = parseInt(moduleItem.dataset.totalLessons) || 0;
+        const percentage = parseInt(moduleItem.dataset.progress) || 0;
+        const moduleIcon = moduleItem.querySelector('.module-icon');
+        const statusElement = moduleItem.querySelector('.module-status');
+        
+        // Check if module is 100% complete
+        if (percentage === 100 && totalLessons > 0 && completedLessons === totalLessons) {
+            // Module is complete - fix the state
+            moduleItem.classList.remove('available', 'current');
+            moduleItem.classList.add('completed');
+            
+            // Fix status element
+            if (statusElement) {
+                statusElement.classList.remove('status-current', 'status-available');
+                statusElement.classList.add('status-completed');
+                statusElement.textContent = 'Completed';
+            }
+            
+            // Show checkmark for completed modules
+            if (moduleIcon) {
+                moduleIcon.textContent = '✓';
+                moduleIcon.style.background = ''; // Let CSS handle the color
+            }
+            
+        } else if (completedLessons === 0) {
+            // Force fix modules with 0 completed lessons
+            moduleItem.classList.remove('current', 'completed');
+            moduleItem.classList.add('available');
+            
+            // Fix status element
+            if (statusElement) {
+                statusElement.classList.remove('status-current', 'status-completed');
+                statusElement.classList.add('status-available');
+                statusElement.textContent = 'Available';
+            }
+            
+            // Fix module icon - ensure it shows the number
+            if (moduleIcon) {
+                moduleIcon.textContent = moduleId;
+                moduleIcon.style.background = ''; // Let CSS handle the color
+            }
+        } else if (moduleIcon && moduleIcon.textContent !== '✓') {
+            // Ensure module number is shown for in-progress modules
+            moduleIcon.textContent = moduleId;
+        }
+    });
+}

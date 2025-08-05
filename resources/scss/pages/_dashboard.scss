@@ -808,3 +808,44 @@
     border-color: #000;
   }
 }
+
+
+
+/* Course Modules - Updated styling */
+.modules-list {
+  .module-item {
+    /* Default (available) module icon styling */
+    &.available .module-icon,
+    &:not(.completed):not(.current):not(.locked) .module-icon {
+      background: #3b82f6 !important; /* Gray background for available modules */
+    }
+    
+    /* Remove the current state background when not expanded */
+    &.current:not(.expanded) {
+      background: white; /* Same as default */
+      border-color: #e5e7eb; /* Same as default */
+      box-shadow: none; /* Remove the blue shadow */
+    }
+
+    /* Only show the blue highlight when module is expanded and current */
+    &.current.expanded {
+      background: #eff6ff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    /* Keep the blue icon for current modules */
+    &.current .module-icon {
+      background: #3b82f6;
+    }
+
+    /* Alternative: If you want all modules to look the same regardless of state */
+    /* Uncomment this block to make all modules white with gray borders
+    &:not(.completed):not(.locked) {
+      background: white;
+      border-color: #e5e7eb;
+      box-shadow: none;
+    }
+    */
+  }
+}

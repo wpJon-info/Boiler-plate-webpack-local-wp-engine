@@ -276,6 +276,7 @@ get_header();
         </main>
     </div>
 </main>
+<script>
 
 
 

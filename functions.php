@@ -57,9 +57,6 @@ duinav_require('features/user-authentication.php');
 // User roles and permissions
 duinav_require('features/user-roles.php');
 
-// User progress tracking system
-duinav_require('features/user-progress.php');
-
 // ===================================
 // LMS CUSTOM POST TYPES & FUNCTIONALITY
 // ===================================
@@ -70,8 +67,15 @@ duinav_require('lms/cpt-registration.php');
 // LMS ACF Field Groups
 duinav_require('lms/acf-fields.php');
 
-// LMS Data Functions
+// LMS Data Functions - LOAD THIS FIRST
 duinav_require('lms/data-functions.php');
+
+// ===================================
+// USER PROGRESS (LOADS AFTER LMS)
+// ===================================
+
+// User progress tracking system - Now loads AFTER LMS data functions
+duinav_require('features/user-progress.php');
 
 // ===================================
 // API & AJAX HANDLERS
@@ -103,3 +107,13 @@ duinav_require('customizer.php');
 if (defined('JETPACK__VERSION')) {
     duinav_require('jetpack.php');
 }
+
+
+// Enqueue the dashboard script
+wp_enqueue_script('duinav-dashboard', get_template_directory_uri() . '/path/to/your/dashboard.js', array('jquery'), '1.0', true);
+
+// Localize script with AJAX data
+wp_localize_script('duinav-dashboard', 'duinavDashboardData', array(
+    'ajaxurl' => admin_url('admin-ajax.php'),
+    'nonce' => wp_create_nonce('duinav_ajax_nonce')
+));

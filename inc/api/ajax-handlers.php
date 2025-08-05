@@ -52,7 +52,7 @@ function duinav_ajax_handler() {
             
             error_log("DUINAV AJAX: Updating Module {$module_id}, Lesson {$lesson_id}, Completed: " . ($completed ? 'true' : 'false'));
             
-            // Validate input - Updated for new LMS system (modules can be any number now)
+            // Validate input
             if ($module_id < 1 || $lesson_id < 0) {
                 error_log('DUINAV AJAX ERROR: Invalid module or lesson ID');
                 wp_send_json_error('Invalid module or lesson ID');
@@ -64,21 +64,18 @@ function duinav_ajax_handler() {
                 wp_send_json_error('Progress function not available');
             }
             
-            // Update progress - UPDATED parameter order for new LMS system
+            // Update progress - this returns true/false, not progress array
             $success = duinav_update_lesson_progress($module_id, $lesson_id, $user_id, $completed);
             
-            if ($success === false) {
+            if (!$success) {
                 error_log('DUINAV AJAX ERROR: Failed to update progress');
                 wp_send_json_error('Failed to update progress');
             }
             
             error_log('DUINAV AJAX SUCCESS: Progress updated successfully');
             
-            // Get updated progress data
-            $updated_progress = array();
-            if (function_exists('duinav_get_user_progress')) {
-                $updated_progress = duinav_get_user_progress($user_id);
-            }
+            // Get updated progress data - this is the key fix
+            $updated_progress = duinav_get_user_progress($user_id);
             
             wp_send_json_success(array(
                 'message' => 'Progress updated successfully',
@@ -166,7 +163,8 @@ function duinav_test_lms_functions() {
             'duinav_get_module_status' => function_exists('duinav_get_module_status'),
         ),
         'modules_structure' => array(),
-        'user_progress' => array()
+        'user_progress' => array(),
+        'test_progress_update' => array()
     );
     
     // Test modules structure
@@ -184,11 +182,20 @@ function duinav_test_lms_functions() {
         $debug_info['test_lesson_check'] = duinav_is_lesson_completed(1, 0, $user_id);
     }
     
+    // Test actual progress update
+    if (function_exists('duinav_update_lesson_progress')) {
+        $test_update = duinav_update_lesson_progress(1, 0, $user_id, true);
+        $debug_info['test_progress_update'] = array(
+            'success' => $test_update,
+            'check_after' => duinav_is_lesson_completed(1, 0, $user_id)
+        );
+    }
+    
     wp_send_json_success($debug_info);
 }
 
 /**
- * Legacy test endpoint (keep for backward compatibility)
+ * Direct test endpoint for progress saving
  */
 add_action('wp_ajax_test_progress_save', 'duinav_test_progress_save');
 function duinav_test_progress_save() {
@@ -198,24 +205,62 @@ function duinav_test_progress_save() {
         wp_send_json_error('Not logged in');
     }
     
-    // Test the new LMS system instead of old progress format
+    // Test the CPT LMS system
     if (function_exists('duinav_update_lesson_progress')) {
         // Test updating a lesson
         $test_result = duinav_update_lesson_progress(1, 0, $user_id, true);
         
         if ($test_result) {
-            $progress = function_exists('duinav_get_user_progress') ? duinav_get_user_progress($user_id) : array();
+            $progress = duinav_get_user_progress($user_id);
+            
+            // Also check if it was actually saved
+            $is_completed = duinav_is_lesson_completed(1, 0, $user_id);
             
             wp_send_json_success(array(
-                'message' => 'New LMS test progress saved',
+                'message' => 'Progress save test completed',
                 'user_id' => $user_id,
                 'test_lesson' => 'Module 1, Lesson 0 set to completed',
+                'save_result' => $test_result,
+                'is_completed_check' => $is_completed,
                 'current_progress' => $progress
             ));
         } else {
-            wp_send_json_error('Failed to save test progress with new LMS system');
+            wp_send_json_error('Failed to save test progress');
         }
     } else {
-        wp_send_json_error('New LMS functions not available');
+        wp_send_json_error('Progress functions not available');
     }
+}
+
+/**
+ * Clear all progress for current user (for testing)
+ */
+add_action('wp_ajax_clear_user_progress', 'duinav_clear_user_progress');
+function duinav_clear_user_progress() {
+    $user_id = get_current_user_id();
+    
+    if (!$user_id) {
+        wp_send_json_error('Not logged in');
+    }
+    
+    // Only allow for admins or in development
+    if (!current_user_can('manage_options') && !WP_DEBUG) {
+        wp_send_json_error('Permission denied');
+    }
+    
+    $modules = duinav_get_modules_structure();
+    $cleared = 0;
+    
+    foreach ($modules as $module_id => $module) {
+        foreach ($module['lessons'] as $lesson_index => $lesson_title) {
+            if (duinav_update_lesson_progress($module_id, $lesson_index, $user_id, false)) {
+                $cleared++;
+            }
+        }
+    }
+    
+    wp_send_json_success(array(
+        'message' => 'Progress cleared',
+        'lessons_cleared' => $cleared
+    ));
 }
