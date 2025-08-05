@@ -108,12 +108,83 @@ if (defined('JETPACK__VERSION')) {
     duinav_require('jetpack.php');
 }
 
+// ===================================
+// LESSON TEMPLATE SUPPORT
+// ===================================
 
-// Enqueue the dashboard script
-wp_enqueue_script('duinav-dashboard', get_template_directory_uri() . '/path/to/your/dashboard.js', array('jquery'), '1.0', true);
+/**
+ * Enable page template selection for duinav_lesson post type
+ */
+add_filter('theme_duinav_lesson_templates', 'duinav_add_lesson_page_templates', 10, 4);
+function duinav_add_lesson_page_templates($templates, $theme, $post, $post_type) {
+    $templates['single-lesson.php'] = 'Single Lesson Template';
+    // Add any other templates you want available for lessons
+    return $templates;
+}
 
-// Localize script with AJAX data
-wp_localize_script('duinav-dashboard', 'duinavDashboardData', array(
-    'ajaxurl' => admin_url('admin-ajax.php'),
-    'nonce' => wp_create_nonce('duinav_ajax_nonce')
-));
+/**
+ * Show page attributes metabox for lessons to enable template selection
+ */
+add_action('add_meta_boxes', 'duinav_add_template_metabox');
+function duinav_add_template_metabox() {
+    add_meta_box(
+        'pageparentdiv',
+        __('Page Attributes'),
+        'page_attributes_meta_box',
+        'duinav_lesson',
+        'side',
+        'default'
+    );
+}
+
+/**
+ * Make sure the template is used when viewing the lesson
+ */
+add_filter('single_template', 'duinav_lesson_single_template');
+function duinav_lesson_single_template($template) {
+    global $post;
+    
+    if ($post && $post->post_type == 'duinav_lesson') {
+        $page_template = get_post_meta($post->ID, '_wp_page_template', true);
+        
+        if ($page_template && $page_template != 'default') {
+            $new_template = locate_template($page_template);
+            if ($new_template) {
+                return $new_template;
+            }
+        }
+        
+        // Default to single-lesson.php if it exists
+        $default_template = locate_template('single-lesson.php');
+        if ($default_template) {
+            return $default_template;
+        }
+    }
+    
+    return $template;
+}
+
+/**
+ * Alternative method: Add template support using the block editor
+ */
+add_filter('register_post_type_args', 'duinav_lesson_template_support', 10, 2);
+function duinav_lesson_template_support($args, $post_type) {
+    if ($post_type === 'duinav_lesson') {
+        $args['template'] = array(); // Enable template support
+        $args['template_lock'] = false; // Allow template changes
+    }
+    return $args;
+}
+
+/**
+ * Track lesson views
+ */
+function duinav_track_lesson_views() {
+    if (is_singular('duinav_lesson')) {
+        $post_id = get_the_ID();
+        $views = get_post_meta($post_id, 'lesson_views', true);
+        $views = $views ? $views + 1 : 1;
+        update_post_meta($post_id, 'lesson_views', $views);
+    }
+}
+add_action('wp_head', 'duinav_track_lesson_views');

@@ -93,13 +93,9 @@ function duinav_enqueue_page_specific_assets() {
     }
     
     // Lesson page assets (for your single-lesson.php template)
-    if (is_singular('duinav_lesson')) {
-        duinav_enqueue_page_asset('video-lessons');
-    }
-    
-    // Legacy lesson support (if you have old lesson posts)
-    if (is_singular('lesson')) {
-        duinav_enqueue_page_asset('video-lessons');
+    if (is_singular('lesson') || is_singular('duinav_lesson')) {
+        // Enqueue the single-lesson styles and JS
+        duinav_enqueue_page_asset('single-lesson');
     }
     
     // Leads page assets

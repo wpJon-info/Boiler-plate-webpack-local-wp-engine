@@ -27,7 +27,15 @@
 	<a class="skip-link screen-reader-text" href="#primary"><?php esc_html_e( 'Skip to content', 'duinav' ); ?></a>
 
 	<!-- Promo Banner -->
-	<?php if ( get_theme_mod( 'show_promo_banner', true ) ) : ?>
+	<?php 
+	// Check if we should show the promo banner
+	$show_promo = get_theme_mod( 'show_promo_banner', true );
+	$is_dashboard = is_page('dashboard');
+	$is_lesson = is_singular(array('lesson', 'duinav_lesson'));
+	
+	// Only show promo banner if enabled AND not on dashboard or lesson pages
+	if ( $show_promo && !$is_dashboard && !$is_lesson ) : 
+	?>
 	<div class="promo-banner">
 		<?php 
 		$promo_text = get_theme_mod( 'promo_banner_text', __( '🎓 Limited Time: Save $200 on your Florida DUI Recovery System - Offer expires in 24 hours', 'duinav' ) );

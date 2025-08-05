@@ -7,180 +7,252 @@
  * @package duinav
  */
 
+// Redirect if not logged in
+if (!is_user_logged_in()) {
+    wp_redirect(home_url('/login'));
+    exit;
+}
+
+$current_user = wp_get_current_user();
+$user_id = get_current_user_id();
+$lesson_id = get_the_ID();
+
+// Get lesson ACF fields
+$parent_type = get_field('parent_type', $lesson_id) ?: 'module'; // Default to module for backward compatibility
+$lesson_duration = get_field('lesson_duration', $lesson_id) ?: '15 min';
+$lesson_type = get_field('lesson_type', $lesson_id) ?: 'reading';
+$video_url = get_field('lesson_video_url', $lesson_id);
+$download_file = get_field('lesson_download_file', $lesson_id);
+$lesson_order = get_field('lesson_order', $lesson_id);
+
+// Check post type for compatibility
+$lesson_post_type = get_post_type($lesson_id);
+
+// Get parent data based on parent type
+if ($parent_type === 'lesson_course') {
+    // Lesson belongs to a Lesson Course
+    $parent_lesson_course = get_field('parent_lesson_course', $lesson_id);
+    
+    if ($parent_lesson_course) {
+        $parent_title = $parent_lesson_course->post_title;
+        $parent_id = $parent_lesson_course->ID;
+        
+        // Get the module that the course belongs to
+        $parent_module = get_field('parent_module', $parent_lesson_course->ID);
+        if ($parent_module) {
+            $module_id = get_field('module_order', $parent_module->ID);
+            $module_title = $parent_module->post_title;
+        } else {
+            $module_id = 1;
+            $module_title = 'Module';
+        }
+        
+        // Get all lessons for this course
+        $module_lessons = get_posts(array(
+            'post_type' => array('lesson', 'duinav_lesson'),
+            'meta_key' => 'parent_lesson_course',
+            'meta_value' => $parent_id,
+            'orderby' => 'menu_order',
+            'order' => 'ASC',
+            'posts_per_page' => -1,
+            'post_status' => 'publish'
+        ));
+    } else {
+        // Fallback
+        $parent_title = 'Course';
+        $parent_id = 0;
+        $module_id = 1;
+        $module_title = 'Module';
+        $module_lessons = array();
+    }
+} else {
+    // Lesson belongs directly to a Module (original behavior)
+    $parent_module = get_field('parent_module', $lesson_id);
+    
+    if ($parent_module) {
+        $parent_title = $parent_module->post_title;
+        $parent_id = $parent_module->ID;
+        $module_id = get_field('module_order', $parent_module->ID);
+        $module_title = $parent_module->post_title;
+        
+        // Get all lessons for this module
+        $module_lessons = get_posts(array(
+            'post_type' => array('lesson', 'duinav_lesson'),
+            'meta_key' => 'parent_module',
+            'meta_value' => $parent_module->ID,
+            'meta_query' => array(
+                array(
+                    'key' => 'parent_module',
+                    'value' => $parent_module->ID,
+                    'compare' => '='
+                )
+            ),
+            'orderby' => 'menu_order',
+            'order' => 'ASC',
+            'posts_per_page' => -1,
+            'post_status' => 'publish'
+        ));
+    } else {
+        // Fallback
+        $parent_title = 'Module';
+        $parent_id = 0;
+        $module_id = 1;
+        $module_title = 'Module';
+        $module_lessons = array();
+    }
+}
+
+// Get module completion data
+$module_completion = duinav_get_module_completion($module_id, $user_id);
+
 get_header();
 ?>
 
-<main id="primary" class="site-main">
+<main id="primary" class="site-main single-lesson-page">
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="breadcrumb-nav">
+                <a href="<?php echo home_url('/dashboard'); ?>" class="back-btn">
+                    ← <?php _e('Back to Dashboard', 'duinav'); ?>
+                </a>
+            </div>
+            <div class="user-menu">
+                <div class="user-avatar-container">
+                    <div class="user-avatar" id="userAvatarButton">
+                        <?php 
+                        $display_name = $current_user->first_name ? $current_user->first_name : $current_user->display_name;
+                        echo strtoupper(substr($current_user->first_name, 0, 1) . substr($current_user->last_name, 0, 1)); 
+                        ?>
+                    </div>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <div class="user-info">
+                                <div class="user-name"><?php echo esc_html($display_name); ?></div>
+                                <div class="user-email"><?php echo esc_html($current_user->user_email); ?></div>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <div class="dropdown-item">
+                            <a href="<?php echo wp_logout_url(home_url()); ?>" class="logout-link">
+                                <span class="logout-icon">🚪</span>
+                                <?php esc_html_e('Sign Out', 'duinav'); ?>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
 
-	<?php while ( have_posts() ) : the_post(); ?>
+    <!-- Lesson Header Section -->
+    <section class="lesson-header-section">
+        <div class="lesson-header-content">
+            <h1 class="lesson-title"><?php the_title(); ?></h1>
+            <div class="lesson-meta">
+                <div class="meta-item">
+                    <span>⏱</span>
+                    <span><?php echo esc_html($lesson_duration); ?></span>
+                </div>
+                <div class="meta-item">
+                    <span>📊</span>
+                    <span><?php echo esc_html(ucfirst($lesson_type)); ?></span>
+                </div>
+                <?php 
+                $lesson_views = get_post_meta($lesson_id, 'lesson_views', true);
+                if (!$lesson_views) $lesson_views = 0;
+                ?>
+                <div class="meta-item">
+                    <span>👁</span>
+                    <span><?php echo number_format($lesson_views); ?> <?php _e('views', 'duinav'); ?></span>
+                </div>
+            </div>
+            <div class="breadcrumb">
+                <a href="<?php echo home_url('/dashboard'); ?>"><?php echo sprintf(__('Module %d', 'duinav'), $module_id); ?></a> › 
+                <?php if ($parent_type === 'lesson_course' && isset($parent_lesson_course)): ?>
+                    <a href="<?php echo get_permalink($parent_module->ID); ?>"><?php echo esc_html($module_title); ?></a> › 
+                    <a href="<?php echo get_permalink($parent_lesson_course->ID); ?>"><?php echo esc_html($parent_title); ?></a> › 
+                <?php else: ?>
+                    <a href="<?php echo get_permalink($parent_id); ?>"><?php echo esc_html($parent_title); ?></a> › 
+                <?php endif; ?>
+                <?php echo sprintf(__('Lesson %d', 'duinav'), $lesson_order); ?>
+            </div>
+        </div>
+    </section>
 
-		<div class="main-container">
-			<!-- Video Section -->
-			<div class="video-section">
-				<div class="video-container">
-					<div class="video-player">
-						<div class="video-placeholder">
-							<button class="play-button">▶</button>
-							<div style="color: #64748b;"><?php the_title(); ?> - <?php echo get_post_meta(get_the_ID(), 'lesson_duration', true) ?: '12:30'; ?></div>
-						</div>
-						
-						<!-- Video Controls -->
-						<div class="video-controls">
-							<button class="control-btn">⏮</button>
-							<button class="control-btn">⏸</button>
-							<button class="control-btn">⏭</button>
-							<div class="progress-bar">
-								<div class="progress-fill"></div>
-							</div>
-							<div class="time-display">0:00 / <?php echo get_post_meta(get_the_ID(), 'lesson_duration', true) ?: '12:30'; ?></div>
-							<button class="control-btn">⚙</button>
-							<button class="control-btn">⛶</button>
-						</div>
-					</div>
-				</div>
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Video Section -->
+        <div class="video-section">
+            <div class="video-container">
+                <div class="video-player">
+                    <div class="video-placeholder" data-video-url="<?php echo esc_attr($video_url); ?>">
+                        <button class="play-button">▶</button>
+                        <div style="color: #64748b;">
+                            <?php the_title(); ?> - <?php echo esc_html($lesson_duration); ?>
+                        </div>
+                    </div>
+                    
+                    <!-- Video Controls -->
+                    <div class="video-controls">
+                        <button class="control-btn" data-action="previous">⏮</button>
+                        <button class="control-btn" data-action="play-pause">⏸</button>
+                        <button class="control-btn" data-action="next">⏭</button>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="time-display">0:00 / <?php echo esc_html($lesson_duration); ?></div>
+                        <button class="control-btn" data-action="settings">⚙</button>
+                        <button class="control-btn" data-action="fullscreen">⛶</button>
+                    </div>
+                </div>
+            </div>
 
-				<!-- Video Info -->
-				<div class="video-info">
-					<div class="lesson-header">
-						<div class="breadcrumb">
-							<?php
-							$module_id = get_post_meta(get_the_ID(), 'module_id', true) ?: 5;
-							$module_title = get_post_meta(get_the_ID(), 'module_title', true) ?: 'IID Complete Guide';
-							$lesson_number = get_post_meta(get_the_ID(), 'lesson_number', true) ?: 3;
-							?>
-							<a href="<?php echo home_url('/dashboard'); ?>">Module <?php echo $module_id; ?></a> › 
-							<a href="#"><?php echo $module_title; ?></a> › 
-							Lesson <?php echo $lesson_number; ?>
-						</div>
-						<h1 class="lesson-title"><?php the_title(); ?></h1>
-						<div class="lesson-meta">
-							<div class="meta-item">
-								<span>⏱</span>
-								<span><?php echo get_post_meta(get_the_ID(), 'lesson_duration', true) ?: '12 minutes'; ?></span>
-							</div>
-							<div class="meta-item">
-								<span>📊</span>
-								<span><?php echo get_post_meta(get_the_ID(), 'lesson_difficulty', true) ?: 'Beginner'; ?></span>
-							</div>
-							<div class="meta-item">
-								<span>👁</span>
-								<span><?php echo get_post_meta(get_the_ID(), 'lesson_views', true) ?: '1,247'; ?> views</span>
-							</div>
-						</div>
-					</div>
+            <!-- Video Info -->
+            <div class="video-info">
+                <div class="lesson-description">
+                    <?php 
+                    if (has_excerpt()) {
+                        the_excerpt();
+                    } else {
+                        echo wp_trim_words(get_the_content(), 50);
+                    }
+                    ?>
+                </div>
 
-					<div class="lesson-description">
-						<?php 
-						if (has_excerpt()) {
-							the_excerpt();
-						} else {
-							echo wp_trim_words(get_the_content(), 30);
-						}
-						?>
-					</div>
+                <?php 
+                // Display lesson objectives if available
+                $content = get_the_content();
+                if (strpos($content, '<h3>') !== false || strpos($content, '<ul>') !== false) : ?>
+                    <div class="lesson-objectives">
+                        <?php the_content(); ?>
+                    </div>
+                <?php else : ?>
+                    <div class="lesson-objectives">
+                        <h3 class="objectives-title"><?php _e('What you\'ll learn:', 'duinav'); ?></h3>
+                        <ul class="objectives-list">
+                            <li><?php _e('Key concepts and fundamentals', 'duinav'); ?></li>
+                            <li><?php _e('Practical applications and examples', 'duinav'); ?></li>
+                            <li><?php _e('Best practices and recommendations', 'duinav'); ?></li>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
 
-					<?php 
-					$objectives = get_post_meta(get_the_ID(), 'lesson_objectives', true);
-					if ($objectives && is_array($objectives)) : 
-					?>
-					<div class="lesson-objectives">
-						<h3 class="objectives-title">What you'll learn:</h3>
-						<ul class="objectives-list">
-							<?php foreach ($objectives as $objective) : ?>
-								<li><?php echo esc_html($objective); ?></li>
-							<?php endforeach; ?>
-						</ul>
-					</div>
-					<?php endif; ?>
-				</div>
-			</div>
-
-			<!-- Sidebar -->
-			<aside class="sidebar">
-				<div class="sidebar-header">
-					<div class="module-info">
-						<div class="module-title">Module <?php echo $module_id; ?></div>
-						<div class="module-name"><?php echo $module_title; ?></div>
-					</div>
-					<div class="module-progress">
-						<div class="progress-ring" data-module-id="<?php echo $module_id; ?>">
-							<span>0%</span>
-						</div>
-						<div class="progress-text">0 of 0 lessons completed</div>
-					</div>
-				</div>
-
-				<div class="lessons-container">
-					<ul class="lessons-list">
-						<?php
-						// Get all lessons for this module
-						$lessons = get_posts(array(
-							'post_type' => 'lesson',
-							'meta_query' => array(
-								array(
-									'key' => 'module_id',
-									'value' => $module_id,
-									'compare' => '='
-								)
-							),
-							'meta_key' => 'lesson_number',
-							'orderby' => 'meta_value_num',
-							'order' => 'ASC',
-							'posts_per_page' => -1
-						));
-
-						$current_lesson_id = get_the_ID();
-						
-						foreach ($lessons as $lesson) :
-							$lesson_num = get_post_meta($lesson->ID, 'lesson_number', true);
-							$lesson_duration = get_post_meta($lesson->ID, 'lesson_duration', true) ?: '10m';
-							$lesson_subtitle = get_post_meta($lesson->ID, 'lesson_subtitle', true);
-							$is_current = ($lesson->ID == $current_lesson_id);
-							
-							// Determine lesson status based on user progress
-							$user_id = get_current_user_id();
-							$is_completed = duinav_is_lesson_completed($module_id, $lesson_num - 1, $user_id);
-						?>
-						<li class="lesson-item <?php echo $is_current ? 'current' : ''; ?>" data-lesson-id="<?php echo $lesson_num - 1; ?>">
-							<a href="<?php echo get_permalink($lesson->ID); ?>" class="lesson-link">
-								<div class="lesson-header-item">
-									<div class="lesson-status <?php echo $is_completed ? 'completed' : ($is_current ? 'current' : 'upcoming'); ?>">
-										<?php echo $is_completed ? '✓' : $lesson_num; ?>
-									</div>
-									<div class="lesson-name"><?php echo $lesson->post_title; ?></div>
-									<div class="lesson-duration"><?php echo $lesson_duration; ?></div>
-								</div>
-								<?php if ($lesson_subtitle) : ?>
-									<div class="lesson-subtitle"><?php echo esc_html($lesson_subtitle); ?></div>
-								<?php endif; ?>
-							</a>
-						</li>
-						<?php endforeach; ?>
-					</ul>
-				</div>
-
-				<div class="action-section">
-					<button class="btn-primary" 
-							data-module-id="<?php echo $module_id; ?>" 
-							data-lesson-id="<?php echo $lesson_number - 1; ?>"
-							onclick="markComplete(this)">
-						Mark as Complete
-					</button>
-					<a href="#" class="btn-secondary">Download Resources</a>
-				</div>
-
-				<div class="notes-section">
-					<h3 class="notes-title">My Notes</h3>
-					<textarea class="notes-textarea" 
-							  data-lesson-id="<?php echo get_the_ID(); ?>"
-							  placeholder="Add your notes about this lesson..."></textarea>
-				</div>
-			</aside>
-		</div>
-
-	<?php endwhile; ?>
-
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="notes-section">
+                <h3 class="notes-title"><?php _e('My Notes', 'duinav'); ?></h3>
+                <textarea class="notes-textarea" 
+                          id="lesson-notes"
+                          data-lesson-id="<?php echo esc_attr($lesson_id); ?>"
+                          placeholder="<?php _e('Add your notes about this lesson...', 'duinav'); ?>"></textarea>
+            </div>
+        </aside>
+    </div>
 </main>
 
 <?php
 get_footer();
+?>
