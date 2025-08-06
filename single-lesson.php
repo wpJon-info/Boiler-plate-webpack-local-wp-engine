@@ -20,10 +20,18 @@ $lesson_id = get_the_ID();
 // Get lesson ACF fields
 $parent_type = get_field('parent_type', $lesson_id) ?: 'module'; // Default to module for backward compatibility
 $lesson_duration = get_field('lesson_duration', $lesson_id) ?: '15 min';
-$lesson_type = get_field('lesson_type', $lesson_id) ?: 'reading';
-$video_url = get_field('lesson_video_url', $lesson_id);
+$lesson_video = get_field('lesson_video', $lesson_id); // Media library video
+$video_url = get_field('lesson_video_url', $lesson_id); // External video URL
 $download_file = get_field('lesson_download_file', $lesson_id);
 $lesson_order = get_field('lesson_order', $lesson_id);
+
+// Determine which video source to use (media library takes precedence)
+$video_source = '';
+if ($lesson_video && !empty($lesson_video['url'])) {
+    $video_source = $lesson_video['url'];
+} elseif ($video_url) {
+    $video_source = $video_url;
+}
 
 // Check post type for compatibility
 $lesson_post_type = get_post_type($lesson_id);
@@ -154,10 +162,12 @@ get_header();
                     <span>⏱</span>
                     <span><?php echo esc_html($lesson_duration); ?></span>
                 </div>
+                <?php if ($video_source): ?>
                 <div class="meta-item">
-                    <span>📊</span>
-                    <span><?php echo esc_html(ucfirst($lesson_type)); ?></span>
+                    <span>🎥</span>
+                    <span><?php _e('Video Lesson', 'duinav'); ?></span>
                 </div>
+                <?php endif; ?>
                 <?php 
                 $lesson_views = get_post_meta($lesson_id, 'lesson_views', true);
                 if (!$lesson_views) $lesson_views = 0;
@@ -180,36 +190,24 @@ get_header();
         </div>
     </section>
 
-    <!-- Main Container -->
+    <!-- Main Container - Flexbox Layout -->
     <div class="main-container">
-        <!-- Video Section -->
-        <div class="video-section">
+        <!-- Content Area -->
+        <div class="content-area">
+            <?php if ($video_source): ?>
+            <!-- Video Container -->
             <div class="video-container">
-                <div class="video-player">
-                    <div class="video-placeholder" data-video-url="<?php echo esc_attr($video_url); ?>">
-                        <button class="play-button">▶</button>
-                        <div style="color: #64748b;">
-                            <?php the_title(); ?> - <?php echo esc_html($lesson_duration); ?>
-                        </div>
-                    </div>
-                    
-                    <!-- Video Controls -->
-                    <div class="video-controls">
-                        <button class="control-btn" data-action="previous">⏮</button>
-                        <button class="control-btn" data-action="play-pause">⏸</button>
-                        <button class="control-btn" data-action="next">⏭</button>
-                        <div class="progress-bar">
-                            <div class="progress-fill"></div>
-                        </div>
-                        <div class="time-display">0:00 / <?php echo esc_html($lesson_duration); ?></div>
-                        <button class="control-btn" data-action="settings">⚙</button>
-                        <button class="control-btn" data-action="fullscreen">⛶</button>
-                    </div>
+                <div class="video-wrapper">
+                    <video controls>
+                        <source src="<?php echo esc_url($video_source); ?>" type="video/mp4">
+                        <?php _e('Your browser does not support the video tag.', 'duinav'); ?>
+                    </video>
                 </div>
             </div>
+            <?php endif; ?>
 
-            <!-- Video Info -->
-            <div class="video-info">
+            <!-- Lesson Content -->
+            <div class="lesson-content">
                 <div class="lesson-description">
                     <?php 
                     if (has_excerpt()) {
@@ -236,6 +234,15 @@ get_header();
                             <li><?php _e('Best practices and recommendations', 'duinav'); ?></li>
                         </ul>
                     </div>
+                <?php endif; ?>
+
+                <?php if ($download_file && !empty($download_file['url'])): ?>
+                <div class="download-section">
+                    <h3><?php _e('Resources', 'duinav'); ?></h3>
+                    <a href="<?php echo esc_url($download_file['url']); ?>" class="download-btn" download>
+                        📥 <?php echo esc_html($download_file['filename']); ?>
+                    </a>
+                </div>
                 <?php endif; ?>
             </div>
         </div>
