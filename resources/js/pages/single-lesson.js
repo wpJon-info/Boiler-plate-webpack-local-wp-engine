@@ -62,8 +62,17 @@ class SingleLessonApp {
 
         // Mark complete button
         const markCompleteBtn = document.getElementById('mark-complete-btn');
-        if (markCompleteBtn && !markCompleteBtn.disabled) {
-            markCompleteBtn.addEventListener('click', (e) => this.markComplete(e.target));
+        if (markCompleteBtn) {
+            markCompleteBtn.addEventListener('click', (e) => {
+                // If already completed, go back to dashboard
+                if (markCompleteBtn.classList.contains('completed')) {
+                    const dashboardUrl = markCompleteBtn.dataset.dashboardUrl;
+                    window.location.href = dashboardUrl;
+                } else {
+                    // Mark as complete
+                    this.markComplete(e.target);
+                }
+            });
         }
     }
 
@@ -110,11 +119,12 @@ class SingleLessonApp {
     }
 
     markComplete(button) {
-        if (button.disabled) return;
+        if (button.classList.contains('completed')) return;
         
         const moduleId = parseInt(button.dataset.moduleId);
         const lessonIndex = parseInt(button.dataset.lessonIndex);
         const lessonId = parseInt(button.dataset.lessonId);
+        const dashboardUrl = button.dataset.dashboardUrl;
         
         button.disabled = true;
         button.textContent = 'Saving...';
@@ -122,12 +132,18 @@ class SingleLessonApp {
         // Save to database using the same structure as dashboard
         this.saveProgressToDatabase(moduleId, lessonIndex, true)
             .then(() => {
-                button.textContent = 'Completed ✓';
+                button.textContent = '✓ Back to Dashboard';
                 button.classList.add('completed');
+                button.disabled = false;
                 this.showNotification('Lesson marked as complete!', 'success');
                 
                 // Update any dashboard data in sessionStorage to sync
                 this.updateDashboardCache(moduleId, lessonIndex, true);
+                
+                // Optional: Auto-redirect after a short delay
+                // setTimeout(() => {
+                //     window.location.href = dashboardUrl;
+                // }, 2000);
             })
             .catch(error => {
                 console.error('Error marking lesson complete:', error);
@@ -177,6 +193,9 @@ class SingleLessonApp {
             nonce: duinavSingleLessonData.nonce
         };
         
+        console.log('Request data:', data);
+        console.log('Request URL:', duinavSingleLessonData.ajaxurl);
+        
         return fetch(duinavSingleLessonData.ajaxurl, {
             method: 'POST',
             headers: {
@@ -184,13 +203,37 @@ class SingleLessonApp {
             },
             body: new URLSearchParams(data)
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                return data;
-            } else {
-                throw new Error(data.message || 'Unknown error');
+        .then(response => {
+            console.log('Response status:', response.status);
+            console.log('Response OK:', response.ok);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
             }
+            
+            return response.text(); // Get as text first to see what's returned
+        })
+        .then(text => {
+            console.log('Raw response:', text);
+            
+            try {
+                const data = JSON.parse(text);
+                console.log('Parsed response:', data);
+                
+                if (data.success) {
+                    return data;
+                } else {
+                    throw new Error(data.message || data.data || 'Unknown error');
+                }
+            } catch (e) {
+                console.error('Failed to parse response:', e);
+                console.error('Response was:', text);
+                throw new Error('Invalid response from server');
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            throw error;
         });
     }
 

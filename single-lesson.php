@@ -167,8 +167,9 @@ get_header();
                         data-module-id="<?php echo esc_attr($module_id); ?>"
                         data-lesson-index="<?php echo esc_attr($lesson_index); ?>"
                         data-lesson-id="<?php echo esc_attr($lesson_id); ?>"
-                        <?php echo $is_completed ? 'disabled' : ''; ?>>
-                    <?php echo $is_completed ? __('Completed ✓', 'duinav') : __('Mark as Complete', 'duinav'); ?>
+                        data-dashboard-url="<?php echo esc_url(home_url('/dashboard')); ?>"
+                        <?php echo $is_completed ? '' : ''; ?>>
+                    <?php echo $is_completed ? __('✓ Back to Dashboard', 'duinav') : __('Mark as Complete', 'duinav'); ?>
                 </button>
                 
                 <div class="user-avatar-container">
@@ -226,9 +227,9 @@ get_header();
                 <a href="<?php echo home_url('/dashboard'); ?>"><?php _e('Dashboard', 'duinav'); ?></a> › 
                 <?php if ($parent_type === 'lesson_course' && isset($parent_lesson_course)): ?>
                     <span><?php echo sprintf(__('Module %d', 'duinav'), $module_id); ?>: <?php echo esc_html($module_title); ?></span> › 
-                    <a href="<?php echo get_permalink($parent_lesson_course->ID); ?>"><?php echo esc_html($parent_title); ?></a> › 
+                    <span><?php echo esc_html($parent_title); ?></span> › 
                 <?php else: ?>
-                    <a href="<?php echo get_permalink($parent_id); ?>"><?php echo sprintf(__('Module %d', 'duinav'), $module_id); ?>: <?php echo esc_html($parent_title); ?></a> › 
+                    <span><?php echo esc_html($parent_title); ?></span> › 
                 <?php endif; ?>
                 <span><?php echo sprintf(__('Lesson %d', 'duinav'), $lesson_order); ?></span>
             </div>

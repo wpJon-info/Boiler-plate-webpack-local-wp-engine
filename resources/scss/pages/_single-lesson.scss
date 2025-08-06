@@ -94,11 +94,12 @@ $header-height: 60px;
                 
                 &.completed {
                     background: $accent-green;
+                    cursor: pointer;
                     
                     &:hover {
-                        background: $accent-green;
-                        transform: none;
-                        box-shadow: none;
+                        background: darken($accent-green, 10%);
+                        transform: translateY(-1px);
+                        box-shadow: 0 2px 8px rgba($accent-green, 0.25);
                     }
                 }
             }

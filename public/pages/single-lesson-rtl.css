@@ -71,11 +71,12 @@
 }
 .single-lesson-page .dashboard-header .user-menu .btn-mark-complete-header.completed {
   background: #22c55e;
+  cursor: pointer;
 }
 .single-lesson-page .dashboard-header .user-menu .btn-mark-complete-header.completed:hover {
-  background: #22c55e;
-  transform: none;
-  box-shadow: none;
+  background: rgb(26.4935064935, 153.5064935065, 73.2467532468);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.25);
 }
 .single-lesson-page .dashboard-header .user-avatar-container {
   position: relative;
