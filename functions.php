@@ -61,14 +61,18 @@ duinav_require('features/user-roles.php');
 // LMS CUSTOM POST TYPES & FUNCTIONALITY
 // ===================================
 
-// LMS Custom Post Types
+// LMS Custom Post Types (Modules, Lessons, States)
 duinav_require('lms/cpt-registration.php');
 
-// LMS ACF Field Groups
+// LMS ACF Field Groups (Module settings, State selector, etc.)
 duinav_require('lms/acf-fields.php');
 
 // LMS Data Functions - LOAD THIS FIRST
+// Includes state-aware module filtering and progress tracking
 duinav_require('lms/data-functions.php');
+
+// LMS Admin Filters and Customizations
+duinav_require('lms/admin-filters.php');
 
 // ===================================
 // USER PROGRESS (LOADS AFTER LMS)
@@ -188,3 +192,15 @@ function duinav_track_lesson_views() {
     }
 }
 add_action('wp_head', 'duinav_track_lesson_views');
+
+// ===================================
+// STATE POST TYPE TEMPLATE SUPPORT
+// ===================================
+
+/**
+ * States CPT uses the dashboard template automatically
+ * via single-duinav_state.php template file
+ * 
+ * States allow for state-specific module organization
+ * Each state can have its own set of modules and lessons
+ */

@@ -11,6 +11,106 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * Register ACF Field Groups for State CPT
+ */
+function duinav_register_state_fields() {
+    if (!function_exists('acf_add_local_field_group')) {
+        return;
+    }
+
+    acf_add_local_field_group(array(
+        'key' => 'group_state_settings',
+        'title' => 'State Settings',
+        'fields' => array(
+            array(
+                'key' => 'field_state_selector',
+                'label' => 'State',
+                'name' => 'state_selector',
+                'type' => 'select',
+                'instructions' => 'Select the US state',
+                'required' => 1,
+                'choices' => array(
+                    'AL' => 'Alabama',
+                    'AK' => 'Alaska',
+                    'AZ' => 'Arizona',
+                    'AR' => 'Arkansas',
+                    'CA' => 'California',
+                    'CO' => 'Colorado',
+                    'CT' => 'Connecticut',
+                    'DE' => 'Delaware',
+                    'FL' => 'Florida',
+                    'GA' => 'Georgia',
+                    'HI' => 'Hawaii',
+                    'ID' => 'Idaho',
+                    'IL' => 'Illinois',
+                    'IN' => 'Indiana',
+                    'IA' => 'Iowa',
+                    'KS' => 'Kansas',
+                    'KY' => 'Kentucky',
+                    'LA' => 'Louisiana',
+                    'ME' => 'Maine',
+                    'MD' => 'Maryland',
+                    'MA' => 'Massachusetts',
+                    'MI' => 'Michigan',
+                    'MN' => 'Minnesota',
+                    'MS' => 'Mississippi',
+                    'MO' => 'Missouri',
+                    'MT' => 'Montana',
+                    'NE' => 'Nebraska',
+                    'NV' => 'Nevada',
+                    'NH' => 'New Hampshire',
+                    'NJ' => 'New Jersey',
+                    'NM' => 'New Mexico',
+                    'NY' => 'New York',
+                    'NC' => 'North Carolina',
+                    'ND' => 'North Dakota',
+                    'OH' => 'Ohio',
+                    'OK' => 'Oklahoma',
+                    'OR' => 'Oregon',
+                    'PA' => 'Pennsylvania',
+                    'RI' => 'Rhode Island',
+                    'SC' => 'South Carolina',
+                    'SD' => 'South Dakota',
+                    'TN' => 'Tennessee',
+                    'TX' => 'Texas',
+                    'UT' => 'Utah',
+                    'VT' => 'Vermont',
+                    'VA' => 'Virginia',
+                    'WA' => 'Washington',
+                    'WV' => 'West Virginia',
+                    'WI' => 'Wisconsin',
+                    'WY' => 'Wyoming',
+                ),
+                'default_value' => '',
+                'allow_null' => 0,
+                'multiple' => 0,
+                'ui' => 1,
+                'ajax' => 0,
+                'return_format' => 'value',
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param' => 'post_type',
+                    'operator' => '==',
+                    'value' => 'duinav_state',
+                ),
+            ),
+        ),
+        'menu_order' => 0,
+        'position' => 'normal',
+        'style' => 'default',
+        'label_placement' => 'top',
+        'instruction_placement' => 'label',
+        'hide_on_screen' => '',
+        'active' => true,
+        'description' => '',
+    ));
+}
+add_action('acf/init', 'duinav_register_state_fields');
+
+/**
  * Register ACF Field Groups for Module CPT
  */
 function duinav_register_module_fields() {
@@ -22,6 +122,20 @@ function duinav_register_module_fields() {
         'key' => 'group_module_settings',
         'title' => 'Module Settings',
         'fields' => array(
+            array(
+                'key' => 'field_module_state',
+                'label' => 'State',
+                'name' => 'module_state',
+                'type' => 'post_object',
+                'instructions' => 'Select which state this module belongs to',
+                'required' => 1,
+                'post_type' => array('duinav_state'),
+                'taxonomy' => '',
+                'allow_null' => 0,
+                'multiple' => 0,
+                'return_format' => 'object',
+                'ui' => 1,
+            ),
             array(
                 'key' => 'field_module_description',
                 'label' => 'Module Description',
@@ -441,7 +555,7 @@ add_action('acf/save_post', 'duinav_sync_lesson_order');
 function duinav_acf_admin_notices() {
     $screen = get_current_screen();
     
-    if ($screen && in_array($screen->post_type, array('duinav_module', 'duinav_lesson', 'duinav_lesson_course'))) {
+    if ($screen && in_array($screen->post_type, array('duinav_state', 'duinav_module', 'duinav_lesson', 'duinav_lesson_course'))) {
         if (!function_exists('get_field')) {
             ?>
             <div class="notice notice-warning">

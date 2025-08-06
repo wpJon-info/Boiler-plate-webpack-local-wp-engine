@@ -10,6 +10,73 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/**
+ * Get the dashboard URL (state-aware)
+ * 
+ * @param int|null $user_id User ID to check for assigned state
+ * @return string Dashboard URL
+ */
+function duinav_get_dashboard_url($user_id = null) {
+    // First check if there's a state in the session or cookie
+    if (isset($_COOKIE['duinav_last_state'])) {
+        $state_id = intval($_COOKIE['duinav_last_state']);
+        $state_post = get_post($state_id);
+        if ($state_post && $state_post->post_type === 'duinav_state') {
+            return get_permalink($state_post);
+        }
+    }
+    
+    // Check if user has a default state assigned (future feature)
+    // You could add a user meta field for default state
+    if ($user_id) {
+        $user_state = get_user_meta($user_id, 'default_state', true);
+        if ($user_state) {
+            $state_post = get_post($user_state);
+            if ($state_post && $state_post->post_type === 'duinav_state') {
+                return get_permalink($state_post);
+            }
+        }
+    }
+    
+    // Default to Florida state
+    $florida_state = get_page_by_path('florida', OBJECT, 'duinav_state');
+    if ($florida_state) {
+        return get_permalink($florida_state);
+    }
+    
+    // If Florida doesn't exist, check if we only have one state - if so, use it
+    $states = get_posts(array(
+        'post_type' => 'duinav_state',
+        'posts_per_page' => -1,
+        'orderby' => 'title',
+        'order' => 'ASC',
+        'post_status' => 'publish'
+    ));
+    
+    if (count($states) === 1) {
+        return get_permalink($states[0]);
+    }
+    
+    // Fall back to regular dashboard page if it exists
+    $dashboard_page = get_page_by_path('dashboard');
+    if ($dashboard_page) {
+        return get_permalink($dashboard_page);
+    }
+    
+    // Last resort - home URL
+    return home_url('/');
+}
+
+/**
+ * Set state cookie when viewing a state page
+ */
+function duinav_track_state_visit() {
+    if (is_singular('duinav_state')) {
+        setcookie('duinav_last_state', get_the_ID(), time() + (86400 * 30), '/'); // 30 days
+    }
+}
+add_action('template_redirect', 'duinav_track_state_visit');
+
 // ===============================
 // USER REGISTRATION FUNCTIONALITY
 // ===============================
@@ -75,7 +142,9 @@ function duinav_handle_user_registration() {
     
     wp_set_current_user($user_id);
     wp_set_auth_cookie($user_id);
-    wp_redirect(home_url('/dashboard'));
+    
+    // Use state-aware dashboard URL instead of hardcoded
+    wp_redirect(duinav_get_dashboard_url($user_id));
     exit;
 }
 
@@ -100,6 +169,7 @@ function duinav_handle_user_login() {
     $username_email = sanitize_text_field($_POST['username_email']);
     $password = $_POST['password'];
     $remember_me = isset($_POST['remember_me']);
+    $redirect_state = isset($_POST['redirect_state']) ? intval($_POST['redirect_state']) : null;
     
     if (empty($username_email) || empty($password)) {
         wp_redirect(add_query_arg('error', urlencode('Please fill in all fields.'), wp_get_referer()));
@@ -124,7 +194,17 @@ function duinav_handle_user_login() {
     // Initialize user progress if not exists
     duinav_get_user_progress($user_verify->ID);
     
-    wp_redirect(home_url('/dashboard'));
+    // Check if we have a specific state to redirect to
+    if ($redirect_state) {
+        $state_post = get_post($redirect_state);
+        if ($state_post && $state_post->post_type === 'duinav_state') {
+            wp_redirect(get_permalink($state_post));
+            exit;
+        }
+    }
+    
+    // Otherwise use state-aware dashboard URL
+    wp_redirect(duinav_get_dashboard_url($user_verify->ID));
     exit;
 }
 
@@ -149,7 +229,8 @@ function duinav_get_custom_logout_url() {
 
 function duinav_redirect_logged_in_users_from_login() {
     if (is_user_logged_in() && (is_page_template('page-login.php') || is_page('login'))) {
-        wp_redirect(home_url('/dashboard'));
+        // Use state-aware dashboard URL instead of hardcoded
+        wp_redirect(duinav_get_dashboard_url(get_current_user_id()));
         exit;
     }
 }

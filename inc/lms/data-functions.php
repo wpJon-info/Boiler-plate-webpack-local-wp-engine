@@ -13,29 +13,45 @@ if (!defined('ABSPATH')) {
 
 /**
  * Get all modules with their lessons from the database
- * This replaces your hardcoded modules array
+ * Now supports filtering by state
  *
+ * @param int|null $state_id Optional state post ID to filter modules
  * @return array Modules structure for dashboard display
  */
 if (!function_exists('duinav_get_modules_structure')) {
-    function duinav_get_modules_structure() {
+    function duinav_get_modules_structure($state_id = null) {
         $modules = array();
         
-        // Get all published modules ordered by module_order
-        $module_posts = get_posts(array(
+        // Build query args
+        $args = array(
             'post_type' => 'duinav_module',
             'numberposts' => -1,
             'post_status' => 'publish',
             'meta_key' => 'module_order',
             'orderby' => 'meta_value_num',
             'order' => 'ASC'
-        ));
+        );
+        
+        // Add state filter if provided
+        if ($state_id) {
+            $args['meta_query'] = array(
+                array(
+                    'key' => 'module_state',
+                    'value' => $state_id,
+                    'compare' => '='
+                )
+            );
+        }
+        
+        // Get all published modules ordered by module_order
+        $module_posts = get_posts($args);
         
         foreach ($module_posts as $module_post) {
             $module_id = get_field('module_order', $module_post->ID);
             $module_status = get_field('module_status', $module_post->ID);
             $module_description = get_field('module_description', $module_post->ID);
             $module_icon = get_field('module_icon', $module_post->ID);
+            $module_state = get_field('module_state', $module_post->ID);
             
             // Skip if module_id is empty (ACF field not set)
             if (empty($module_id)) {
@@ -70,7 +86,9 @@ if (!function_exists('duinav_get_modules_structure')) {
                 'icon' => $module_icon,
                 'status' => $module_status ?: 'available',
                 'lessons' => $lessons,
-                'post_id' => $module_post->ID
+                'post_id' => $module_post->ID,
+                'state_id' => $module_state ? $module_state->ID : null,
+                'state_name' => $module_state ? $module_state->post_title : null
             );
         }
         
@@ -80,13 +98,15 @@ if (!function_exists('duinav_get_modules_structure')) {
 
 /**
  * Get user's progress for all modules
+ * Now supports filtering by state
  *
  * @param int $user_id User ID
+ * @param int|null $state_id Optional state post ID to filter modules
  * @return array Progress data structure
  */
 if (!function_exists('duinav_get_user_progress')) {
-    function duinav_get_user_progress($user_id) {
-        $modules_structure = duinav_get_modules_structure();
+    function duinav_get_user_progress($user_id, $state_id = null) {
+        $modules_structure = duinav_get_modules_structure($state_id);
         $progress = array(
             'modules' => array(),
             'overall' => array(
@@ -94,7 +114,8 @@ if (!function_exists('duinav_get_user_progress')) {
                 'completed_modules' => 0,
                 'total_modules' => count($modules_structure),
                 'completed_lessons' => 0,
-                'total_lessons' => 0
+                'total_lessons' => 0,
+                'state_id' => $state_id
             )
         );
         
@@ -108,7 +129,7 @@ if (!function_exists('duinav_get_user_progress')) {
             
             // Count completed lessons in this module
             foreach ($module['lessons'] as $lesson_index => $lesson_title) {
-                if (duinav_is_lesson_completed($module_id, $lesson_index, $user_id)) {
+                if (duinav_is_lesson_completed($module_id, $lesson_index, $user_id, $state_id)) {
                     $completed_lessons++;
                 }
             }
@@ -142,7 +163,8 @@ if (!function_exists('duinav_get_user_progress')) {
             'completed_modules' => $completed_modules,
             'total_modules' => count($modules_structure),
             'completed_lessons' => $total_completed_lessons,
-            'total_lessons' => $total_lessons
+            'total_lessons' => $total_lessons,
+            'state_id' => $state_id
         );
         
         return $progress;
@@ -151,14 +173,17 @@ if (!function_exists('duinav_get_user_progress')) {
 
 /**
  * Check if a specific lesson is completed by user
+ * Now includes optional state context for future expansion
  *
  * @param int $module_id Module ID
  * @param int $lesson_id Lesson index (0-based)
  * @param int $user_id User ID
+ * @param int|null $state_id Optional state ID for context
  * @return bool True if lesson is completed
  */
 if (!function_exists('duinav_is_lesson_completed')) {
-    function duinav_is_lesson_completed($module_id, $lesson_id, $user_id) {
+    function duinav_is_lesson_completed($module_id, $lesson_id, $user_id, $state_id = null) {
+        // For now, progress is still global, but we can add state-specific progress later
         $progress_key = "lesson_progress_{$module_id}_{$lesson_id}";
         return (bool) get_user_meta($user_id, $progress_key, true);
     }
@@ -166,15 +191,18 @@ if (!function_exists('duinav_is_lesson_completed')) {
 
 /**
  * Mark a lesson as completed or uncompleted
+ * Now includes optional state context for future expansion
  *
  * @param int $module_id Module ID
  * @param int $lesson_id Lesson index (0-based)
  * @param int $user_id User ID
  * @param bool $completed Whether lesson is completed
+ * @param int|null $state_id Optional state ID for context
  * @return bool Success status
  */
 if (!function_exists('duinav_update_lesson_progress')) {
-    function duinav_update_lesson_progress($module_id, $lesson_id, $user_id, $completed) {
+    function duinav_update_lesson_progress($module_id, $lesson_id, $user_id, $completed, $state_id = null) {
+        // For now, progress is still global, but we can add state-specific progress later
         $progress_key = "lesson_progress_{$module_id}_{$lesson_id}";
         
         if ($completed) {
@@ -191,17 +219,18 @@ if (!function_exists('duinav_update_lesson_progress')) {
  * @param int $module_id Module ID
  * @param int $user_id User ID
  * @param int $percentage Optional percentage override
+ * @param int|null $state_id Optional state ID for context
  * @return string Module status (completed, current, locked, available)
  */
 if (!function_exists('duinav_get_module_status')) {
-    function duinav_get_module_status($module_id, $user_id, $percentage = null) {
+    function duinav_get_module_status($module_id, $user_id, $percentage = null, $state_id = null) {
         if ($percentage === null) {
-            $progress = duinav_get_user_progress($user_id);
+            $progress = duinav_get_user_progress($user_id, $state_id);
             $percentage = isset($progress['modules'][$module_id]) ? $progress['modules'][$module_id]['percentage'] : 0;
         }
         
         // Check module settings
-        $modules_structure = duinav_get_modules_structure();
+        $modules_structure = duinav_get_modules_structure($state_id);
         $module_status = isset($modules_structure[$module_id]['status']) ? $modules_structure[$module_id]['status'] : 'available';
         
         // If module is locked in settings, respect that
@@ -225,11 +254,12 @@ if (!function_exists('duinav_get_module_status')) {
  *
  * @param int $module_id Module ID
  * @param int $lesson_index Lesson index (0-based)
+ * @param int|null $state_id Optional state ID for context
  * @return WP_Post|null Lesson post object or null
  */
 if (!function_exists('duinav_get_lesson_post')) {
-    function duinav_get_lesson_post($module_id, $lesson_index) {
-        $modules_structure = duinav_get_modules_structure();
+    function duinav_get_lesson_post($module_id, $lesson_index, $state_id = null) {
+        $modules_structure = duinav_get_modules_structure($state_id);
         
         if (!isset($modules_structure[$module_id])) {
             return null;
@@ -262,34 +292,37 @@ if (!function_exists('duinav_get_lesson_post')) {
  *
  * @param int $module_id Module ID
  * @param int $lesson_index Lesson index (0-based)
+ * @param int|null $state_id Optional state ID for context
  * @return string|null Lesson URL or null
  */
 if (!function_exists('duinav_get_lesson_url')) {
-    function duinav_get_lesson_url($module_id, $lesson_index) {
-        $lesson_post = duinav_get_lesson_post($module_id, $lesson_index);
+    function duinav_get_lesson_url($module_id, $lesson_index, $state_id = null) {
+        $lesson_post = duinav_get_lesson_post($module_id, $lesson_index, $state_id);
         return $lesson_post ? get_permalink($lesson_post->ID) : null;
     }
 }
 
 /**
  * Get next incomplete lesson for "Continue Learning" functionality
+ * Now supports filtering by state
  *
  * @param int $user_id User ID
+ * @param int|null $state_id Optional state ID to filter modules
  * @return array|null Array with module_id, lesson_id, and URL, or null
  */
 if (!function_exists('duinav_get_next_lesson')) {
-    function duinav_get_next_lesson($user_id) {
-        $modules_structure = duinav_get_modules_structure();
+    function duinav_get_next_lesson($user_id, $state_id = null) {
+        $modules_structure = duinav_get_modules_structure($state_id);
         
         foreach ($modules_structure as $module_id => $module) {
             foreach ($module['lessons'] as $lesson_index => $lesson_title) {
-                if (!duinav_is_lesson_completed($module_id, $lesson_index, $user_id)) {
+                if (!duinav_is_lesson_completed($module_id, $lesson_index, $user_id, $state_id)) {
                     return array(
                         'module_id' => $module_id,
                         'lesson_id' => $lesson_index,
                         'lesson_title' => $lesson_title,
                         'module_title' => $module['title'],
-                        'url' => duinav_get_lesson_url($module_id, $lesson_index)
+                        'url' => duinav_get_lesson_url($module_id, $lesson_index, $state_id)
                     );
                 }
             }
@@ -304,11 +337,12 @@ if (!function_exists('duinav_get_next_lesson')) {
  *
  * @param int $module_id Module ID
  * @param int $lesson_index Lesson index (0-based)
+ * @param int|null $state_id Optional state ID for context
  * @return array|null Lesson details array or null
  */
 if (!function_exists('duinav_get_lesson_details')) {
-    function duinav_get_lesson_details($module_id, $lesson_index) {
-        $lesson_post = duinav_get_lesson_post($module_id, $lesson_index);
+    function duinav_get_lesson_details($module_id, $lesson_index, $state_id = null) {
+        $lesson_post = duinav_get_lesson_post($module_id, $lesson_index, $state_id);
         
         if (!$lesson_post) {
             return null;
@@ -334,11 +368,12 @@ if (!function_exists('duinav_get_lesson_details')) {
  * Get module details for display
  *
  * @param int $module_id Module ID
+ * @param int|null $state_id Optional state ID for context
  * @return array|null Module details array or null
  */
 if (!function_exists('duinav_get_module_details')) {
-    function duinav_get_module_details($module_id) {
-        $modules_structure = duinav_get_modules_structure();
+    function duinav_get_module_details($module_id, $state_id = null) {
+        $modules_structure = duinav_get_modules_structure($state_id);
         
         if (!isset($modules_structure[$module_id])) {
             return null;
@@ -361,7 +396,9 @@ if (!function_exists('duinav_get_module_details')) {
             'icon' => $module['icon'],
             'status' => $module['status'],
             'lessons' => $module['lessons'],
-            'lesson_count' => count($module['lessons'])
+            'lesson_count' => count($module['lessons']),
+            'state_id' => $module['state_id'],
+            'state_name' => $module['state_name']
         );
     }
 }
@@ -371,11 +408,12 @@ if (!function_exists('duinav_get_module_details')) {
  *
  * @param int $module_id Module ID
  * @param int $user_id User ID
+ * @param int|null $state_id Optional state ID for context
  * @return array Module completion data
  */
 if (!function_exists('duinav_get_module_completion')) {
-    function duinav_get_module_completion($module_id, $user_id) {
-        $modules_structure = duinav_get_modules_structure();
+    function duinav_get_module_completion($module_id, $user_id, $state_id = null) {
+        $modules_structure = duinav_get_modules_structure($state_id);
         
         if (!isset($modules_structure[$module_id])) {
             return array(
@@ -391,7 +429,7 @@ if (!function_exists('duinav_get_module_completion')) {
         $completed_lessons = 0;
         
         foreach ($module['lessons'] as $lesson_index => $lesson_title) {
-            if (duinav_is_lesson_completed($module_id, $lesson_index, $user_id)) {
+            if (duinav_is_lesson_completed($module_id, $lesson_index, $user_id, $state_id)) {
                 $completed_lessons++;
             }
         }
@@ -402,7 +440,7 @@ if (!function_exists('duinav_get_module_completion')) {
             'percentage' => $percentage,
             'completed_lessons' => $completed_lessons,
             'total_lessons' => $total_lessons,
-            'status' => duinav_get_module_status($module_id, $user_id, $percentage)
+            'status' => duinav_get_module_status($module_id, $user_id, $percentage, $state_id)
         );
     }
 }
@@ -413,16 +451,17 @@ if (!function_exists('duinav_get_module_completion')) {
  * @param int $module_id Module ID
  * @param int $lesson_index Lesson index (0-based)
  * @param int $user_id User ID
+ * @param int|null $state_id Optional state ID for context
  * @return bool True if user can access lesson
  */
 if (!function_exists('duinav_can_access_lesson')) {
-    function duinav_can_access_lesson($module_id, $lesson_index, $user_id = null) {
+    function duinav_can_access_lesson($module_id, $lesson_index, $user_id = null, $state_id = null) {
         if (!$user_id) {
             $user_id = get_current_user_id();
         }
         
         // Get lesson details
-        $lesson_details = duinav_get_lesson_details($module_id, $lesson_index);
+        $lesson_details = duinav_get_lesson_details($module_id, $lesson_index, $state_id);
         
         if (!$lesson_details) {
             return false;
@@ -439,10 +478,56 @@ if (!function_exists('duinav_can_access_lesson')) {
         }
         
         // Check module status
-        $module_status = duinav_get_module_status($module_id, $user_id);
+        $module_status = duinav_get_module_status($module_id, $user_id, null, $state_id);
         
         // Allow access if module is available, current, or completed
         return in_array($module_status, array('available', 'current', 'completed'));
+    }
+}
+
+/**
+ * Get state post by ID or slug
+ *
+ * @param mixed $state State post ID or slug
+ * @return WP_Post|null State post object or null
+ */
+if (!function_exists('duinav_get_state')) {
+    function duinav_get_state($state) {
+        if (is_numeric($state)) {
+            $state_post = get_post($state);
+            if ($state_post && $state_post->post_type === 'duinav_state') {
+                return $state_post;
+            }
+        } else {
+            $state_posts = get_posts(array(
+                'post_type' => 'duinav_state',
+                'name' => $state,
+                'posts_per_page' => 1
+            ));
+            
+            if (!empty($state_posts)) {
+                return $state_posts[0];
+            }
+        }
+        
+        return null;
+    }
+}
+
+/**
+ * Get all active states
+ *
+ * @return array Array of state post objects
+ */
+if (!function_exists('duinav_get_states')) {
+    function duinav_get_states() {
+        return get_posts(array(
+            'post_type' => 'duinav_state',
+            'posts_per_page' => -1,
+            'orderby' => 'title',
+            'order' => 'ASC',
+            'post_status' => 'publish'
+        ));
     }
 }
 

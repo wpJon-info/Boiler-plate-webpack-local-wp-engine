@@ -73,10 +73,11 @@ add_action('wp_enqueue_scripts', 'duinav_scripts');
 function duinav_enqueue_page_specific_assets() {
     $theme_dir = get_template_directory();
     
-    // Dashboard page assets
+    // Dashboard page assets - UPDATED to include state posts
     if (is_page_template('page-dashboard.php') || 
         is_page('dashboard') || 
-        (is_page() && get_post_field('post_name') === 'dashboard')) {
+        (is_page() && get_post_field('post_name') === 'dashboard') ||
+        is_singular('duinav_state')) { // NEW: Load dashboard assets for state posts
         
         duinav_enqueue_page_asset('dashboard');
     }
@@ -145,10 +146,16 @@ function duinav_enqueue_page_asset($page_name) {
         
         // Add localized data for interactive pages (skip leads for static demo)
         if ($page_name !== 'leads') {
-            // Get user progress data safely
+            // Determine state ID if we're on a state post
+            $state_id = null;
+            if (is_singular('duinav_state')) {
+                $state_id = get_the_ID();
+            }
+            
+            // Get user progress data safely (with state context if applicable)
             $user_progress = array();
             if (function_exists('duinav_get_user_progress') && is_user_logged_in()) {
-                $user_progress = duinav_get_user_progress(get_current_user_id());
+                $user_progress = duinav_get_user_progress(get_current_user_id(), $state_id);
             }
             
             // Use specific variable names for each page
@@ -158,12 +165,19 @@ function duinav_enqueue_page_asset($page_name) {
                 'ajaxurl' => admin_url('admin-ajax.php'),
                 'nonce' => wp_create_nonce('duinav_ajax_nonce'),
                 'userId' => get_current_user_id(),
-                'userProgress' => $user_progress
+                'userProgress' => $user_progress,
+                'stateId' => $state_id, // NEW: Include state ID for AJAX calls
+                'isStatePage' => is_singular('duinav_state') // NEW: Flag for JS to know context
             );
             
             switch($page_name) {
                 case 'dashboard':
                     $localize_var = 'duinavDashboardData';
+                    // Add state-specific data if on a state post
+                    if (is_singular('duinav_state')) {
+                        $localize_data['stateTitle'] = get_the_title();
+                        $localize_data['stateCode'] = get_field('state_selector');
+                    }
                     break;
                 case 'single-lesson':
                     $localize_var = 'duinavSingleLessonData';

@@ -1,7 +1,10 @@
 <?php
 /**
- * Template Name: Dashboard (Updated for CPTs)
- * The dashboard page template with CPT integration
+ * Template Name: Dashboard
+ * 
+ * This template can be used for both:
+ * 1. Regular pages (with Template selection)
+ * 2. State CPT posts (automatically)
  *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
@@ -10,6 +13,10 @@
 
 // Redirect if not logged in
 if (!is_user_logged_in()) {
+    // Store current state in session if on state page
+    if (is_singular('duinav_state')) {
+        setcookie('duinav_redirect_state', get_the_ID(), time() + 3600, '/'); // 1 hour
+    }
     wp_redirect(home_url('/login'));
     exit;
 }
@@ -17,13 +24,85 @@ if (!is_user_logged_in()) {
 $current_user = wp_get_current_user();
 $user_id = get_current_user_id();
 
-// Get user's progress from CPT data
-$user_progress = duinav_get_user_progress($user_id);
+// If we're on the generic dashboard page, try to redirect to a state dashboard
+if (!is_singular('duinav_state') && is_page('dashboard')) {
+    $redirect_url = duinav_get_dashboard_url($user_id);
+    // Only redirect if we found a different URL than the current page
+    if ($redirect_url && $redirect_url !== get_permalink()) {
+        wp_redirect($redirect_url);
+        exit;
+    }
+}
+
+// Determine if we're on a state post or a page
+$is_state_post = (get_post_type() === 'duinav_state');
+$state_id = null;
+$state_title = '';
+$state_code = '';
+
+if ($is_state_post) {
+    // We're viewing a state post
+    $state_id = get_the_ID();
+    $state_title = get_the_title();
+    $state_code = get_field('state_selector');
+} else {
+    // We're on a regular page - try to determine the state
+    
+    // Check if there's a state in the cookie (last visited state)
+    if (isset($_COOKIE['duinav_last_state'])) {
+        $cookie_state_id = intval($_COOKIE['duinav_last_state']);
+        $cookie_state = get_post($cookie_state_id);
+        if ($cookie_state && $cookie_state->post_type === 'duinav_state') {
+            $state_id = $cookie_state->ID;
+            $state_title = $cookie_state->post_title;
+            $state_code = get_field('state_selector', $cookie_state->ID);
+        }
+    }
+    
+    // If no cookie state, check if user has a default state
+    if (!$state_id) {
+        $user_default_state = get_user_meta($user_id, 'default_state', true);
+        if ($user_default_state) {
+            $default_state = get_post($user_default_state);
+            if ($default_state && $default_state->post_type === 'duinav_state') {
+                $state_id = $default_state->ID;
+                $state_title = $default_state->post_title;
+                $state_code = get_field('state_selector', $default_state->ID);
+            }
+        }
+    }
+    
+    // If still no state and only one state exists, use it
+    if (!$state_id) {
+        $all_states = duinav_get_states();
+        if (count($all_states) === 1) {
+            $state_id = $all_states[0]->ID;
+            $state_title = $all_states[0]->post_title;
+            $state_code = get_field('state_selector', $all_states[0]->ID);
+        } elseif (empty($all_states)) {
+            // No states exist
+            $state_title = 'DUI Recovery System';
+        } else {
+            // Multiple states exist but none selected
+            $state_title = 'All States';
+        }
+    }
+}
+
+// Get user's progress from CPT data (filtered by state if applicable)
+$user_progress = duinav_get_user_progress($user_id, $state_id);
+
+// Build the page title
+if ($state_title && $state_title !== 'All States' && $state_title !== 'DUI Recovery System') {
+    $page_title = $state_title . ' DUI Recovery System';
+} else {
+    $page_title = $state_title;
+}
 
 get_header();
 ?>
 
-<main id="primary" class="site-main dashboard-page">
+<main id="primary" class="site-main dashboard-page" <?php if ($state_code): ?>data-state="<?php echo esc_attr($state_code); ?>"<?php endif; ?>>
     <!-- Header -->
     <header class="dashboard-header">
         <div class="header-content">
@@ -102,6 +181,8 @@ get_header();
                 </ul>
             </div>
 
+
+
             <div class="sidebar-section">
                 <h3 class="sidebar-title"><?php esc_html_e('Important Deadlines', 'duinav'); ?></h3>
                 <div class="deadline-alert">
@@ -116,23 +197,31 @@ get_header();
             <div class="content-header">
                 <div class="breadcrumb">
                     <a href="<?php echo home_url(); ?>"><?php esc_html_e('Home', 'duinav'); ?></a> › 
-                    <a href="#"><?php esc_html_e('Courses', 'duinav'); ?></a> › 
-                    <?php esc_html_e('Florida DUI Recovery System', 'duinav'); ?>
+                    <?php echo esc_html($page_title); ?>
                 </div>
-                <h1 class="page-title"><?php esc_html_e('Florida DUI Recovery System', 'duinav'); ?></h1>
+                <h1 class="page-title"><?php echo esc_html($page_title); ?></h1>
                 <p class="page-subtitle"><?php esc_html_e('Your complete step-by-step guide to navigating your DUI case', 'duinav'); ?></p>
             </div>
 
             <div class="content-body">
                 <div class="modules-list">
                     <?php
-                    $modules_structure = duinav_get_modules_structure();
+                    $modules_structure = duinav_get_modules_structure($state_id);
                     
                     if (empty($modules_structure)):
                         ?>
                         <div class="no-modules-message">
                             <h3><?php esc_html_e('No Modules Available', 'duinav'); ?></h3>
-                            <p><?php esc_html_e('Modules will appear here once they are published. Please check back later.', 'duinav'); ?></p>
+                            <p><?php 
+                                if ($is_state_post) {
+                                    printf(
+                                        esc_html__('No modules are currently available for %s. Please check back later.', 'duinav'),
+                                        esc_html($state_title)
+                                    );
+                                } else {
+                                    esc_html_e('Modules will appear here once they are published. Please check back later.', 'duinav');
+                                }
+                            ?></p>
                             <?php if (current_user_can('edit_posts')): ?>
                                 <a href="<?php echo admin_url('post-new.php?post_type=duinav_module'); ?>" class="btn-primary">
                                     <?php esc_html_e('Add First Module', 'duinav'); ?>
@@ -172,6 +261,9 @@ get_header();
                                     <div class="module-info">
                                         <h3><?php echo esc_html('Module ' . $module_id . ': ' . $module['title']); ?></h3>
                                         <p><?php echo esc_html($module['description']); ?></p>
+                                        <?php if (!$is_state_post && $module['state_name']): ?>
+                                            <span class="module-state-badge"><?php echo esc_html($module['state_name']); ?></span>
+                                        <?php endif; ?>
                                     </div>
                                     
                                     <div class="module-progress">
@@ -259,7 +351,7 @@ get_header();
                 <div class="next-steps">
                     <h3>🎯 <?php esc_html_e('Your Next Step', 'duinav'); ?></h3>
                     <?php 
-                    $next_lesson = duinav_get_next_lesson($user_id);
+                    $next_lesson = duinav_get_next_lesson($user_id, $state_id);
                     if ($next_lesson): 
                         ?>
                         <p><?php printf(

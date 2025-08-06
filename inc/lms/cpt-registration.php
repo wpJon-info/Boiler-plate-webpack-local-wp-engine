@@ -11,6 +11,58 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * Register States CPT
+ */
+function duinav_register_states_cpt() {
+    $labels = array(
+        'name'                  => _x('States', 'Post type general name', 'duinav'),
+        'singular_name'         => _x('State', 'Post type singular name', 'duinav'),
+        'menu_name'             => _x('LMS States', 'Admin Menu text', 'duinav'),
+        'name_admin_bar'        => _x('State', 'Add New on Toolbar', 'duinav'),
+        'add_new'               => __('Add New', 'duinav'),
+        'add_new_item'          => __('Add New State', 'duinav'),
+        'new_item'              => __('New State', 'duinav'),
+        'edit_item'             => __('Edit State', 'duinav'),
+        'view_item'             => __('View State', 'duinav'),
+        'all_items'             => __('All States', 'duinav'),
+        'search_items'          => __('Search States', 'duinav'),
+        'parent_item_colon'     => __('Parent States:', 'duinav'),
+        'not_found'             => __('No states found.', 'duinav'),
+        'not_found_in_trash'    => __('No states found in Trash.', 'duinav'),
+        'featured_image'        => _x('State Header Image', 'Overrides the "Featured Image" phrase', 'duinav'),
+        'set_featured_image'    => _x('Set header image', 'Overrides the "Set featured image" phrase', 'duinav'),
+        'remove_featured_image' => _x('Remove header image', 'Overrides the "Remove featured image" phrase', 'duinav'),
+        'use_featured_image'    => _x('Use as header image', 'Overrides the "Use as featured image" phrase', 'duinav'),
+        'archives'              => _x('State archives', 'The post type archive label', 'duinav'),
+        'insert_into_item'      => _x('Insert into state', 'Overrides the "Insert into post" phrase', 'duinav'),
+        'uploaded_to_this_item' => _x('Uploaded to this state', 'Overrides the "Uploaded to this post" phrase', 'duinav'),
+        'filter_items_list'     => _x('Filter states list', 'Screen reader text', 'duinav'),
+        'items_list_navigation' => _x('States list navigation', 'Screen reader text', 'duinav'),
+        'items_list'            => _x('States list', 'Screen reader text', 'duinav'),
+    );
+
+    $args = array(
+        'labels'             => $labels,
+        'public'             => true,
+        'publicly_queryable' => true,
+        'show_ui'            => true,
+        'show_in_menu'       => true,
+        'query_var'          => true,
+        'rewrite'            => array('slug' => 'state'),
+        'capability_type'    => 'post',
+        'has_archive'        => false,
+        'hierarchical'       => false,
+        'menu_position'      => 3.2,
+        'menu_icon'          => 'dashicons-location-alt',
+        'supports'           => array('title', 'thumbnail'),
+        'show_in_rest'       => true,
+    );
+
+    register_post_type('duinav_state', $args);
+}
+add_action('init', 'duinav_register_states_cpt');
+
+/**
  * Register Module CPT
  */
 function duinav_register_module_cpt() {
@@ -52,7 +104,7 @@ function duinav_register_module_cpt() {
         'capability_type'    => 'post',
         'has_archive'        => true,
         'hierarchical'       => false,
-        'menu_position'      => 20,
+        'menu_position'      => 3.1,
         'menu_icon'          => 'dashicons-welcome-learn-more',
         'supports'           => array('title', 'editor', 'thumbnail', 'excerpt'),
         'show_in_rest'       => true,
@@ -104,7 +156,7 @@ function duinav_register_lesson_cpt() {
         'capability_type'    => 'post',
         'has_archive'        => true,
         'hierarchical'       => false,
-        'menu_position'      => 21,
+        'menu_position'      => 3.3,
         'menu_icon'          => 'dashicons-media-document',
         'supports'           => array('title', 'editor', 'thumbnail', 'excerpt', 'page-attributes', 'custom-fields'),
         'show_in_rest'       => true,
@@ -118,6 +170,7 @@ add_action('init', 'duinav_register_lesson_cpt');
  * Flush rewrite rules on activation
  */
 function duinav_rewrite_flush() {
+    duinav_register_states_cpt();
     duinav_register_module_cpt();
     duinav_register_lesson_cpt();
     flush_rewrite_rules();
@@ -128,12 +181,47 @@ register_activation_hook(__FILE__, 'duinav_rewrite_flush');
  * Add custom columns to admin list views
  */
 
+// State columns
+function duinav_state_columns($columns) {
+    $new_columns = array();
+    
+    foreach ($columns as $key => $value) {
+        if ($key == 'date') {
+            $new_columns['state_code'] = __('State Code', 'duinav');
+            $new_columns['module_count'] = __('Modules', 'duinav');
+        }
+        $new_columns[$key] = $value;
+    }
+    
+    return $new_columns;
+}
+add_filter('manage_duinav_state_posts_columns', 'duinav_state_columns');
+
+function duinav_state_column_content($column, $post_id) {
+    switch ($column) {
+        case 'state_code':
+            echo get_field('state_selector', $post_id) ?: '-';
+            break;
+        case 'module_count':
+            $modules = get_posts(array(
+                'post_type' => 'duinav_module',
+                'meta_key' => 'module_state',
+                'meta_value' => $post_id,
+                'posts_per_page' => -1
+            ));
+            echo count($modules);
+            break;
+    }
+}
+add_action('manage_duinav_state_posts_custom_column', 'duinav_state_column_content', 10, 2);
+
 // Module columns
 function duinav_module_columns($columns) {
     $new_columns = array();
     
     foreach ($columns as $key => $value) {
         if ($key == 'date') {
+            $new_columns['module_state'] = __('State', 'duinav');
             $new_columns['module_order'] = __('Order', 'duinav');
             $new_columns['module_status'] = __('Status', 'duinav');
             $new_columns['lesson_count'] = __('Lessons', 'duinav');
@@ -147,6 +235,14 @@ add_filter('manage_duinav_module_posts_columns', 'duinav_module_columns');
 
 function duinav_module_column_content($column, $post_id) {
     switch ($column) {
+        case 'module_state':
+            $state = get_field('module_state', $post_id);
+            if ($state) {
+                echo '<a href="' . get_edit_post_link($state->ID) . '">' . $state->post_title . '</a>';
+            } else {
+                echo '-';
+            }
+            break;
         case 'module_order':
             echo get_field('module_order', $post_id) ?: '-';
             break;
