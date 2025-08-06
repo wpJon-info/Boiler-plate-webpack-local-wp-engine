@@ -178,14 +178,14 @@ get_header();
                 </div>
             </div>
             <div class="breadcrumb">
-                <a href="<?php echo home_url('/dashboard'); ?>"><?php echo sprintf(__('Module %d', 'duinav'), $module_id); ?></a> › 
+                <a href="<?php echo home_url('/dashboard'); ?>"><?php _e('Dashboard', 'duinav'); ?></a> › 
                 <?php if ($parent_type === 'lesson_course' && isset($parent_lesson_course)): ?>
-                    <a href="<?php echo get_permalink($parent_module->ID); ?>"><?php echo esc_html($module_title); ?></a> › 
+                    <span><?php echo sprintf(__('Module %d', 'duinav'), $module_id); ?>: <?php echo esc_html($module_title); ?></span> › 
                     <a href="<?php echo get_permalink($parent_lesson_course->ID); ?>"><?php echo esc_html($parent_title); ?></a> › 
                 <?php else: ?>
-                    <a href="<?php echo get_permalink($parent_id); ?>"><?php echo esc_html($parent_title); ?></a> › 
+                    <a href="<?php echo get_permalink($parent_id); ?>"><?php echo sprintf(__('Module %d', 'duinav'), $module_id); ?>: <?php echo esc_html($parent_title); ?></a> › 
                 <?php endif; ?>
-                <?php echo sprintf(__('Lesson %d', 'duinav'), $lesson_order); ?>
+                <span><?php echo sprintf(__('Lesson %d', 'duinav'), $lesson_order); ?></span>
             </div>
         </div>
     </section>
@@ -209,13 +209,7 @@ get_header();
             <!-- Lesson Content -->
             <div class="lesson-content">
                 <div class="lesson-description">
-                    <?php 
-                    if (has_excerpt()) {
-                        the_excerpt();
-                    } else {
-                        echo wp_trim_words(get_the_content(), 50);
-                    }
-                    ?>
+                  
                 </div>
 
                 <?php 
@@ -235,6 +229,20 @@ get_header();
                         </ul>
                     </div>
                 <?php endif; ?>
+
+                <div class="lesson-objectives">
+                    <h3 class="objectives-title"><?php _e('What you\'ll learn:', 'duinav'); ?></h3>
+                    <div class="lesson-full-content">
+                        <?php 
+                        global $post;
+                        setup_postdata($post);
+                        the_content();
+                        wp_reset_postdata();
+                        ?>
+                    </div>
+                </div>
+
+               
 
                 <?php if ($download_file && !empty($download_file['url'])): ?>
                 <div class="download-section">
