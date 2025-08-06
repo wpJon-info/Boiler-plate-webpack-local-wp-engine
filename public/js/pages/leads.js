@@ -1,1 +1,826 @@
-(()=>{var t={411:t=>{class e{constructor(){this.apiBase="/wp-json/duinav/v1/leads",this.currentPage=1,this.perPage=20,this.filters={status:"all",search:"",date_from:"",date_to:""},this.loading=!1,this.cache=new Map,this.totalPages=1,this.init()}async init(){console.log("Dynamic Leads Dashboard initialized"),"loading"===document.readyState?document.addEventListener("DOMContentLoaded",()=>this.bindEvents()):this.bindEvents(),await this.loadDashboardData()}bindEvents(){console.log("Binding events...");const t=document.getElementById("apply-filters"),e=document.getElementById("reset-filters"),a=document.getElementById("refresh-data");t&&t.addEventListener("click",()=>this.applyFilters()),e&&e.addEventListener("click",()=>this.resetFilters()),a&&a.addEventListener("click",()=>this.refreshData());const s=document.getElementById("per-page");s&&s.addEventListener("change",t=>{this.perPage=parseInt(t.target.value),this.currentPage=1,this.loadLeads()});const n=document.getElementById("search-filter");n&&n.addEventListener("keypress",t=>{"Enter"===t.key&&this.applyFilters()});const o=document.getElementById("modal-close"),i=document.getElementById("lead-modal-overlay");o&&o.addEventListener("click",()=>this.closeModal()),i&&i.addEventListener("click",t=>{"lead-modal-overlay"===t.target.id&&this.closeModal()}),document.addEventListener("change",t=>{if(t.target.classList.contains("status-select")){const e=t.target.dataset.leadId,a=t.target.value;this.updateLeadStatus(e,a)}}),document.addEventListener("click",t=>{if(t.target.classList.contains("view-lead-btn")||t.target.closest(".view-lead-btn")){const e=(t.target.classList.contains("view-lead-btn")?t.target:t.target.closest(".view-lead-btn")).dataset.leadId;this.showLeadModal(e)}}),document.addEventListener("click",t=>{if(t.target.classList.contains("pagination-btn")){const e=t.target.textContent;"Previous"===e?this.previousPage():"Next"===e?this.nextPage():isNaN(e)||this.goToPage(parseInt(e))}}),console.log("All events bound successfully!")}async loadDashboardData(){try{this.showLoading();const[t,e]=await Promise.all([this.fetchStats(),this.fetchLeads()]);t.success&&this.updateSummaryCards(t.data),e.success&&(this.renderLeads(e.data),this.updatePagination(e.data))}catch(t){console.error("Failed to load dashboard data:",t),this.showError("Failed to load dashboard data")}finally{this.hideLoading()}}async fetchStats(){const t=await fetch(`${this.apiBase}/stats`);return await t.json()}async fetchLeads(){const t=new URLSearchParams({page:this.currentPage,per_page:this.perPage,...this.filters});for(const[e,a]of[...t.entries()])a&&"all"!==a||t.delete(e);const e=await fetch(`${this.apiBase}?${t}`);return await e.json()}async loadLeads(){try{this.showTableLoading();const t=await this.fetchLeads();t.success?(this.renderLeads(t.data),this.updatePagination(t.data)):this.showError("Failed to load leads")}catch(t){console.error("Failed to load leads:",t),this.showError("Failed to load leads")}finally{this.hideTableLoading()}}updateSummaryCards(t){const e={total:t.total,new:t.new,contacted:t.contacted,converted:t.converted};Object.entries(e).forEach(([t,e])=>{const a=document.querySelector(`[data-stat="${t}"] .card-number`);a&&(a.textContent=e)})}renderLeads(t){const e=document.querySelector(".leads-table tbody");e?t.leads&&0!==t.leads.length?e.innerHTML=t.leads.map(t=>this.renderLeadRow(t)).join(""):e.innerHTML='\n                <tr>\n                    <td colspan="6" class="empty-state">\n                        <div class="empty-icon">📝</div>\n                        <h3>No leads found</h3>\n                        <p>Try adjusting your filters or refresh the data.</p>\n                    </td>\n                </tr>\n            ':console.error("Leads table body not found")}renderLeadRow(t){return`\n            <tr class="lead-row" data-lead-id="${t.id}">\n                <td class="lead-info">\n                    <div class="lead-details">\n                        <div class="lead-name">${this.escapeHtml(t.name)}</div>\n                        <div class="lead-id">#${t.id.toString().padStart(3,"0")}</div>\n                    </div>\n                </td>\n                <td class="contact-info">\n                    <div class="email">\n                        <span class="icon">✉️</span>\n                        ${t.email?`<a href="mailto:${t.email}">${this.escapeHtml(t.email)}</a>`:'<span class="no-email">No email</span>'}\n                    </div>\n                    <div class="phone">\n                        <span class="icon">📞</span>\n                        ${t.phone?`<a href="tel:${t.phone}">${this.escapeHtml(t.phone)}</a>`:'<span class="no-phone">No phone</span>'}\n                    </div>\n                    <div class="address">\n                        <span class="icon">📍</span>\n                        <span>${this.escapeHtml(t.address||"No address")}</span>\n                    </div>\n                </td>\n                <td class="lead-status">\n                    <select class="status-select status-${t.status}" data-lead-id="${t.id}">\n                        <option value="new" ${"new"===t.status?"selected":""}>New</option>\n                        <option value="contacted" ${"contacted"===t.status?"selected":""}>Contacted</option>\n                        <option value="qualified" ${"qualified"===t.status?"selected":""}>Qualified</option>\n                        <option value="converted" ${"converted"===t.status?"selected":""}>Converted</option>\n                        <option value="lost" ${"lost"===t.status?"selected":""}>Lost</option>\n                    </select>\n                </td>\n                <td class="lead-source">\n                    <span class="source-badge">${this.escapeHtml(t.source||"Unknown")}</span>\n                </td>\n                <td class="lead-date">\n                    <div class="date-info">\n                        <div class="created-date">${this.formatDate(t.created_date)}</div>\n                        <div class="time-ago">${t.time_ago}</div>\n                    </div>\n                </td>\n                <td class="lead-actions">\n                    <button class="btn btn-sm btn-outline view-lead-btn" data-lead-id="${t.id}">\n                        <span class="icon">👁️</span> View\n                    </button>\n                </td>\n            </tr>\n        `}async updateLeadStatus(t,e){try{const a=await fetch(`${this.apiBase}/${t}/status`,{method:"PUT",headers:{"Content-Type":"application/json","X-WP-Nonce":this.getNonce()},body:JSON.stringify({status:e})});if((await a.json()).success){const a=document.querySelector(`[data-lead-id="${t}"].status-select`);a&&(a.className=`status-select status-${e}`),this.showNotification(`Status updated to ${e}`,"success"),this.refreshStats()}else this.showNotification("Failed to update status","error")}catch(t){console.error("Failed to update lead status:",t),this.showNotification("Failed to update status","error")}}async showLeadModal(t){try{const e=await fetch(`${this.apiBase}/${t}`),a=await e.json();a.success?this.renderLeadModal(a.data):this.showNotification("Failed to load lead details","error")}catch(t){console.error("Failed to load lead details:",t),this.showNotification("Failed to load lead details","error")}}renderLeadModal(t){const e=document.getElementById("modal-body"),a=document.getElementById("modal-title"),s=document.getElementById("lead-modal-overlay");if(!e||!a||!s)return void console.log("Modal elements not found");a.textContent=`${t.name} - Lead Details`,e.innerHTML=`\n            <div class="lead-details-content">\n                <div class="lead-header">\n                    <div class="lead-info">\n                        <h3>${this.escapeHtml(t.name)}</h3>\n                        <p class="lead-id">Lead ID: #${t.id.toString().padStart(3,"0")}</p>\n                        <div class="status-badge status-${t.status}">${t.status}</div>\n                    </div>\n                </div>\n                \n                <div class="lead-details-grid">\n                    <div class="detail-section">\n                        <h4>Contact Information</h4>\n                        <div class="detail-item">\n                            <label>Email:</label>\n                            <span>${t.email?`<a href="mailto:${t.email}">${this.escapeHtml(t.email)}</a>`:"No email"}</span>\n                        </div>\n                        <div class="detail-item">\n                            <label>Phone:</label>\n                            <span>${t.phone?`<a href="tel:${t.phone}">${this.escapeHtml(t.phone)}</a>`:"No phone"}</span>\n                        </div>\n                        <div class="detail-item">\n                            <label>Address:</label>\n                            <span>${this.escapeHtml(t.address||"No address")}</span>\n                        </div>\n                        <div class="detail-item">\n                            <label>Date of Birth:</label>\n                            <span>${this.escapeHtml(t.dob||"Not provided")}</span>\n                        </div>\n                    </div>\n                    \n                    <div class="detail-section">\n                        <h4>Lead Information</h4>\n                        <div class="detail-item">\n                            <label>Source:</label>\n                            <span>${this.escapeHtml(t.source||"Unknown")}</span>\n                        </div>\n                        <div class="detail-item">\n                            <label>Status:</label>\n                            <span class="status-badge status-${t.status}">${t.status}</span>\n                        </div>\n                        <div class="detail-item">\n                            <label>Created:</label>\n                            <span>${this.formatDate(t.created_date)}</span>\n                        </div>\n                        <div class="detail-item">\n                            <label>Last Updated:</label>\n                            <span>${this.formatDate(t.updated_date)}</span>\n                        </div>\n                    </div>\n                    \n                    <div class="detail-section full-width">\n                        <h4>Notes</h4>\n                        <div class="notes-content">\n                            <textarea id="lead-notes" rows="4" style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px;">${this.escapeHtml(t.notes||"")}</textarea>\n                            <button class="btn btn-primary save-notes-btn" data-lead-id="${t.id}" style="margin-top: 10px;">\n                                Save Notes\n                            </button>\n                        </div>\n                    </div>\n                </div>\n                \n                <div class="modal-actions">\n                    ${t.email?`\n                        <button class="btn btn-primary" onclick="window.open('mailto:${t.email}', '_blank')">\n                            <span class="icon">✉️</span> Send Email\n                        </button>\n                    `:""}\n                    ${t.phone?`\n                        <button class="btn btn-secondary" onclick="window.open('tel:${t.phone}', '_self')">\n                            <span class="icon">📞</span> Call\n                        </button>\n                    `:""}\n                </div>\n            </div>\n        `;const n=e.querySelector(".save-notes-btn");n&&n.addEventListener("click",()=>{this.saveNotes(t.id)}),s.style.display="flex",s.style.opacity="0",setTimeout(()=>{s.style.opacity="1"},10)}async saveNotes(t){const e=document.getElementById("lead-notes"),a=document.querySelector(".save-notes-btn");if(!e)return;const s=e.value,n=a?a.innerHTML:"";a&&(a.innerHTML='<span class="icon">⏳</span> Saving...',a.disabled=!0);try{const e=await fetch(`${this.apiBase}/${t}/notes`,{method:"PUT",headers:{"Content-Type":"application/json","X-WP-Nonce":this.getNonce()},body:JSON.stringify({notes:s})});(await e.json()).success?(this.showNotification("Notes saved successfully","success"),a&&(a.innerHTML='<span class="icon">✅</span> Saved',setTimeout(()=>{a.innerHTML=n},2e3))):this.showNotification("Failed to save notes","error")}catch(t){console.error("Failed to save notes:",t),this.showNotification("Failed to save notes","error")}finally{a&&(a.disabled=!1,setTimeout(()=>{a.innerHTML=n},2e3))}}closeModal(){const t=document.getElementById("lead-modal-overlay");t&&(t.style.opacity="0",setTimeout(()=>{t.style.display="none"},300)),console.log("Modal closed")}async applyFilters(){const t=document.getElementById("status-filter"),e=document.getElementById("search-filter"),a=document.getElementById("date-from"),s=document.getElementById("date-to");this.filters={status:t?t.value:"all",search:e?e.value.trim():"",date_from:a?a.value:"",date_to:s?s.value:""},this.currentPage=1,await this.loadLeads(),console.log("Filters applied:",this.filters),this.showNotification("Filters applied successfully!","success")}async resetFilters(){const t=document.getElementById("status-filter"),e=document.getElementById("search-filter"),a=document.getElementById("date-from"),s=document.getElementById("date-to");t&&(t.value="all"),e&&(e.value=""),a&&(a.value=""),s&&(s.value=""),this.filters={status:"all",search:"",date_from:"",date_to:""},this.currentPage=1,await this.loadLeads(),console.log("Filters reset"),this.showNotification("Filters reset!","info")}async refreshData(){await this.loadDashboardData(),this.showNotification("Data refreshed!","success")}async refreshStats(){try{const t=await this.fetchStats();t.success&&this.updateSummaryCards(t.data)}catch(t){console.error("Failed to refresh stats:",t)}}updatePagination(t){const e=document.querySelector(".pagination-info"),a=document.querySelector(".pagination-controls");if(this.totalPages=t.pages,e){const a=(t.current_page-1)*t.per_page+1,s=Math.min(a+t.per_page-1,t.total);e.textContent=`Showing ${a} - ${s} of ${t.total} leads`}a&&(a.innerHTML=this.renderPaginationControls(t))}renderPaginationControls(t){const{current_page:e,pages:a}=t;let s="";s+=`<button class="btn btn-outline pagination-btn" ${e<=1?"disabled":""}>Previous</button>`;let n=Math.max(1,e-Math.floor(2.5)),o=Math.min(a,n+5-1);o-n<4&&(n=Math.max(1,o-5+1));for(let t=n;t<=o;t++)s+=`<button class="btn ${t===e?"btn-primary":"btn-outline"} pagination-btn">${t}</button>`;return o<a&&(o<a-1&&(s+='<span class="pagination-ellipsis">...</span>'),s+=`<button class="btn btn-outline pagination-btn">${a}</button>`),s+=`<button class="btn btn-outline pagination-btn" ${e>=a?"disabled":""}>Next</button>`,s}async goToPage(t){t<1||t>this.totalPages||(this.currentPage=t,await this.loadLeads(),this.showNotification(`Navigated to page ${t}`,"info"))}async previousPage(){this.currentPage>1&&(this.currentPage--,await this.loadLeads())}async nextPage(){this.currentPage<this.totalPages&&(this.currentPage++,await this.loadLeads())}showLoading(){const t=document.querySelector(".summary-cards");t&&t.classList.add("loading")}hideLoading(){const t=document.querySelector(".summary-cards");t&&t.classList.remove("loading")}showTableLoading(){const t=document.querySelector(".table-container");if(t){t.style.position="relative";const e=t.querySelector(".table-loader");e&&e.remove();const a=document.createElement("div");a.className="table-loader",a.innerHTML='\n                <div class="loading-state">\n                    <div class="loading-spinner"></div>\n                    <h3>Loading leads...</h3>\n                </div>\n            ',a.style.cssText="\n                position: absolute;\n                top: 0;\n                left: 0;\n                right: 0;\n                bottom: 0;\n                background: rgba(255, 255, 255, 0.9);\n                display: flex;\n                align-items: center;\n                justify-content: center;\n                z-index: 10;\n            ",t.appendChild(a)}}hideTableLoading(){const t=document.querySelector(".table-loader");t&&t.remove()}showError(t){const e=document.querySelector(".leads-table tbody");e&&(e.innerHTML=`\n                <tr>\n                    <td colspan="6" class="error-state">\n                        <div class="error-icon">⚠️</div>\n                        <h3>Error</h3>\n                        <p>${this.escapeHtml(t)}</p>\n                        <button class="btn btn-primary" onclick="location.reload()">Retry</button>\n                    </td>\n                </tr>\n            `)}showNotification(t,e="info"){console.log(`Notification (${e}):`,t),document.querySelectorAll(".notification").forEach(t=>t.remove());const a=document.createElement("div");a.className=`notification notification-${e}`,a.innerHTML=`\n            <span class="notification-message">${this.escapeHtml(t)}</span>\n            <button class="notification-close">&times;</button>\n        `,document.body.appendChild(a),setTimeout(()=>{this.fadeOut(a,()=>a.remove())},4e3);const s=a.querySelector(".notification-close");s&&s.addEventListener("click",()=>{this.fadeOut(a,()=>a.remove())})}fadeOut(t,e){t.style.opacity="0",setTimeout(()=>{e&&e()},300)}escapeHtml(t){if(!t)return"";const e=document.createElement("div");return e.textContent=t,e.innerHTML}formatDate(t){return t?new Date(t).toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"}):"N/A"}getNonce(){const t=document.querySelector('meta[name="wp-nonce"]');return t?t.getAttribute("content"):"undefined"!=typeof wpApiSettings&&wpApiSettings.nonce?wpApiSettings.nonce:"undefined"!=typeof duinavLeadsData&&duinavLeadsData.nonce?duinavLeadsData.nonce:(console.warn("WP nonce not found"),"")}buildQueryString(){const t=new URLSearchParams({page:this.currentPage,per_page:this.perPage,...this.filters});for(const[e,a]of[...t.entries()])a&&"all"!==a||t.delete(e);return t.toString()}startAutoRefresh(t=300){this.autoRefreshInterval&&clearInterval(this.autoRefreshInterval),this.autoRefreshInterval=setInterval(()=>{this.refreshStats()},1e3*t),console.log(`Auto-refresh started (${t}s interval)`)}stopAutoRefresh(){this.autoRefreshInterval&&(clearInterval(this.autoRefreshInterval),this.autoRefreshInterval=null,console.log("Auto-refresh stopped"))}destroy(){this.stopAutoRefresh()}}let a=null;document.addEventListener("DOMContentLoaded",()=>{console.log("DOM loaded, initializing dynamic leads dashboard..."),a=new e,window.leadsDashboardInstance=a}),window.addEventListener("beforeunload",()=>{a&&a.destroy()}),t.exports&&(t.exports=e)}},e={};!function a(s){var n=e[s];if(void 0!==n)return n.exports;var o=e[s]={exports:{}};return t[s](o,o.exports,a),o.exports}(411)})();
+/******/ (() => { // webpackBootstrap
+/******/ 	var __webpack_modules__ = ({
+
+/***/ "./resources/js/pages/leads.js":
+/*!*************************************!*\
+  !*** ./resources/js/pages/leads.js ***!
+  \*************************************/
+/***/ ((module) => {
+
+/**
+ * Dynamic Leads Dashboard
+ * File: /resources/js/pages/leads-dynamic.js
+ * 
+ * API-connected version that replaces the static leads.js
+ */
+
+class LeadsDashboard {
+  constructor() {
+    this.apiBase = '/wp-json/duinav/v1/leads';
+    this.currentPage = 1;
+    this.perPage = 20;
+    this.filters = {
+      status: 'all',
+      search: '',
+      date_from: '',
+      date_to: ''
+    };
+    this.loading = false;
+    this.cache = new Map();
+    this.totalPages = 1;
+    this.init();
+  }
+  async init() {
+    console.log('Dynamic Leads Dashboard initialized');
+
+    // Wait for DOM to be ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => this.bindEvents());
+    } else {
+      this.bindEvents();
+    }
+
+    // Load initial data
+    await this.loadDashboardData();
+  }
+  bindEvents() {
+    console.log('Binding events...');
+
+    // Filter controls
+    const applyBtn = document.getElementById('apply-filters');
+    const resetBtn = document.getElementById('reset-filters');
+    const refreshBtn = document.getElementById('refresh-data');
+    if (applyBtn) {
+      applyBtn.addEventListener('click', () => this.applyFilters());
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => this.resetFilters());
+    }
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => this.refreshData());
+    }
+
+    // Per page change
+    const perPageSelect = document.getElementById('per-page');
+    if (perPageSelect) {
+      perPageSelect.addEventListener('change', e => {
+        this.perPage = parseInt(e.target.value);
+        this.currentPage = 1;
+        this.loadLeads();
+      });
+    }
+
+    // Search on enter
+    const searchInput = document.getElementById('search-filter');
+    if (searchInput) {
+      searchInput.addEventListener('keypress', e => {
+        if (e.key === 'Enter') {
+          this.applyFilters();
+        }
+      });
+    }
+
+    // Modal controls
+    const modalClose = document.getElementById('modal-close');
+    const modalOverlay = document.getElementById('lead-modal-overlay');
+    if (modalClose) {
+      modalClose.addEventListener('click', () => this.closeModal());
+    }
+    if (modalOverlay) {
+      modalOverlay.addEventListener('click', e => {
+        if (e.target.id === 'lead-modal-overlay') {
+          this.closeModal();
+        }
+      });
+    }
+
+    // Status change events (delegated)
+    document.addEventListener('change', e => {
+      if (e.target.classList.contains('status-select')) {
+        const leadId = e.target.dataset.leadId;
+        const newStatus = e.target.value;
+        this.updateLeadStatus(leadId, newStatus);
+      }
+    });
+
+    // View lead details (delegated)
+    document.addEventListener('click', e => {
+      if (e.target.classList.contains('view-lead-btn') || e.target.closest('.view-lead-btn')) {
+        const btn = e.target.classList.contains('view-lead-btn') ? e.target : e.target.closest('.view-lead-btn');
+        const leadId = btn.dataset.leadId;
+        this.showLeadModal(leadId);
+      }
+    });
+
+    // Pagination buttons (delegated)
+    document.addEventListener('click', e => {
+      if (e.target.classList.contains('pagination-btn')) {
+        const page = e.target.textContent;
+        if (page === 'Previous') {
+          this.previousPage();
+        } else if (page === 'Next') {
+          this.nextPage();
+        } else if (!isNaN(page)) {
+          this.goToPage(parseInt(page));
+        }
+      }
+    });
+    console.log('All events bound successfully!');
+  }
+  async loadDashboardData() {
+    try {
+      this.showLoading();
+
+      // Load both stats and leads data
+      const [statsResponse, leadsResponse] = await Promise.all([this.fetchStats(), this.fetchLeads()]);
+      if (statsResponse.success) {
+        this.updateSummaryCards(statsResponse.data);
+      }
+      if (leadsResponse.success) {
+        this.renderLeads(leadsResponse.data);
+        this.updatePagination(leadsResponse.data);
+      }
+    } catch (error) {
+      console.error('Failed to load dashboard data:', error);
+      this.showError('Failed to load dashboard data');
+    } finally {
+      this.hideLoading();
+    }
+  }
+  async fetchStats() {
+    const response = await fetch(`${this.apiBase}/stats`);
+    return await response.json();
+  }
+  async fetchLeads() {
+    const queryParams = new URLSearchParams({
+      page: this.currentPage,
+      per_page: this.perPage,
+      ...this.filters
+    });
+
+    // Remove empty parameters
+    for (const [key, value] of [...queryParams.entries()]) {
+      if (!value || value === 'all') {
+        queryParams.delete(key);
+      }
+    }
+    const response = await fetch(`${this.apiBase}?${queryParams}`);
+    return await response.json();
+  }
+  async loadLeads() {
+    try {
+      this.showTableLoading();
+      const response = await this.fetchLeads();
+      if (response.success) {
+        this.renderLeads(response.data);
+        this.updatePagination(response.data);
+      } else {
+        this.showError('Failed to load leads');
+      }
+    } catch (error) {
+      console.error('Failed to load leads:', error);
+      this.showError('Failed to load leads');
+    } finally {
+      this.hideTableLoading();
+    }
+  }
+  updateSummaryCards(stats) {
+    const cards = {
+      'total': stats.total,
+      'new': stats.new,
+      'contacted': stats.contacted,
+      'converted': stats.converted
+    };
+    Object.entries(cards).forEach(([type, count]) => {
+      const cardElement = document.querySelector(`[data-stat="${type}"] .card-number`);
+      if (cardElement) {
+        cardElement.textContent = count;
+      }
+    });
+  }
+  renderLeads(data) {
+    const tbody = document.querySelector('.leads-table tbody');
+    if (!tbody) {
+      console.error('Leads table body not found');
+      return;
+    }
+    if (!data.leads || data.leads.length === 0) {
+      tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <h3>No leads found</h3>
+                        <p>Try adjusting your filters or refresh the data.</p>
+                    </td>
+                </tr>
+            `;
+      return;
+    }
+    tbody.innerHTML = data.leads.map(lead => this.renderLeadRow(lead)).join('');
+  }
+  renderLeadRow(lead) {
+    return `
+            <tr class="lead-row" data-lead-id="${lead.id}">
+                <td class="lead-info">
+                    <div class="lead-details">
+                        <div class="lead-name">${this.escapeHtml(lead.name)}</div>
+                        <div class="lead-id">#${lead.id.toString().padStart(3, '0')}</div>
+                    </div>
+                </td>
+                <td class="contact-info">
+                    <div class="email">
+                        <span class="icon">✉️</span>
+                        ${lead.email ? `<a href="mailto:${lead.email}">${this.escapeHtml(lead.email)}</a>` : '<span class="no-email">No email</span>'}
+                    </div>
+                    <div class="phone">
+                        <span class="icon">📞</span>
+                        ${lead.phone ? `<a href="tel:${lead.phone}">${this.escapeHtml(lead.phone)}</a>` : '<span class="no-phone">No phone</span>'}
+                    </div>
+                    <div class="address">
+                        <span class="icon">📍</span>
+                        <span>${this.escapeHtml(lead.address || 'No address')}</span>
+                    </div>
+                </td>
+                <td class="lead-status">
+                    <select class="status-select status-${lead.status}" data-lead-id="${lead.id}">
+                        <option value="new" ${lead.status === 'new' ? 'selected' : ''}>New</option>
+                        <option value="contacted" ${lead.status === 'contacted' ? 'selected' : ''}>Contacted</option>
+                        <option value="qualified" ${lead.status === 'qualified' ? 'selected' : ''}>Qualified</option>
+                        <option value="converted" ${lead.status === 'converted' ? 'selected' : ''}>Converted</option>
+                        <option value="lost" ${lead.status === 'lost' ? 'selected' : ''}>Lost</option>
+                    </select>
+                </td>
+                <td class="lead-source">
+                    <span class="source-badge">${this.escapeHtml(lead.source || 'Unknown')}</span>
+                </td>
+                <td class="lead-date">
+                    <div class="date-info">
+                        <div class="created-date">${this.formatDate(lead.created_date)}</div>
+                        <div class="time-ago">${lead.time_ago}</div>
+                    </div>
+                </td>
+                <td class="lead-actions">
+                    <button class="btn btn-sm btn-outline view-lead-btn" data-lead-id="${lead.id}">
+                        <span class="icon">👁️</span> View
+                    </button>
+                </td>
+            </tr>
+        `;
+  }
+  async updateLeadStatus(leadId, newStatus) {
+    try {
+      const response = await fetch(`${this.apiBase}/${leadId}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-WP-Nonce': this.getNonce()
+        },
+        body: JSON.stringify({
+          status: newStatus
+        })
+      });
+      const result = await response.json();
+      if (result.success) {
+        // Update visual appearance
+        const statusSelect = document.querySelector(`[data-lead-id="${leadId}"].status-select`);
+        if (statusSelect) {
+          statusSelect.className = `status-select status-${newStatus}`;
+        }
+        this.showNotification(`Status updated to ${newStatus}`, 'success');
+
+        // Refresh stats
+        this.refreshStats();
+      } else {
+        this.showNotification('Failed to update status', 'error');
+      }
+    } catch (error) {
+      console.error('Failed to update lead status:', error);
+      this.showNotification('Failed to update status', 'error');
+    }
+  }
+  async showLeadModal(leadId) {
+    try {
+      const response = await fetch(`${this.apiBase}/${leadId}`);
+      const result = await response.json();
+      if (result.success) {
+        this.renderLeadModal(result.data);
+      } else {
+        this.showNotification('Failed to load lead details', 'error');
+      }
+    } catch (error) {
+      console.error('Failed to load lead details:', error);
+      this.showNotification('Failed to load lead details', 'error');
+    }
+  }
+  renderLeadModal(lead) {
+    const modalBody = document.getElementById('modal-body');
+    const modalTitle = document.getElementById('modal-title');
+    const modalOverlay = document.getElementById('lead-modal-overlay');
+    if (!modalBody || !modalTitle || !modalOverlay) {
+      console.log('Modal elements not found');
+      return;
+    }
+    modalTitle.textContent = `${lead.name} - Lead Details`;
+    modalBody.innerHTML = `
+            <div class="lead-details-content">
+                <div class="lead-header">
+                    <div class="lead-info">
+                        <h3>${this.escapeHtml(lead.name)}</h3>
+                        <p class="lead-id">Lead ID: #${lead.id.toString().padStart(3, '0')}</p>
+                        <div class="status-badge status-${lead.status}">${lead.status}</div>
+                    </div>
+                </div>
+                
+                <div class="lead-details-grid">
+                    <div class="detail-section">
+                        <h4>Contact Information</h4>
+                        <div class="detail-item">
+                            <label>Email:</label>
+                            <span>${lead.email ? `<a href="mailto:${lead.email}">${this.escapeHtml(lead.email)}</a>` : 'No email'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Phone:</label>
+                            <span>${lead.phone ? `<a href="tel:${lead.phone}">${this.escapeHtml(lead.phone)}</a>` : 'No phone'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Address:</label>
+                            <span>${this.escapeHtml(lead.address || 'No address')}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Date of Birth:</label>
+                            <span>${this.escapeHtml(lead.dob || 'Not provided')}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section">
+                        <h4>Lead Information</h4>
+                        <div class="detail-item">
+                            <label>Source:</label>
+                            <span>${this.escapeHtml(lead.source || 'Unknown')}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Status:</label>
+                            <span class="status-badge status-${lead.status}">${lead.status}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Created:</label>
+                            <span>${this.formatDate(lead.created_date)}</span>
+                        </div>
+                        <div class="detail-item">
+                            <label>Last Updated:</label>
+                            <span>${this.formatDate(lead.updated_date)}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-section full-width">
+                        <h4>Notes</h4>
+                        <div class="notes-content">
+                            <textarea id="lead-notes" rows="4" style="width: 100%; padding: 10px; border: 1px solid #e2e8f0; border-radius: 6px;">${this.escapeHtml(lead.notes || '')}</textarea>
+                            <button class="btn btn-primary save-notes-btn" data-lead-id="${lead.id}" style="margin-top: 10px;">
+                                Save Notes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    ${lead.email ? `
+                        <button class="btn btn-primary" onclick="window.open('mailto:${lead.email}', '_blank')">
+                            <span class="icon">✉️</span> Send Email
+                        </button>
+                    ` : ''}
+                    ${lead.phone ? `
+                        <button class="btn btn-secondary" onclick="window.open('tel:${lead.phone}', '_self')">
+                            <span class="icon">📞</span> Call
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+
+    // Bind save notes event
+    const saveNotesBtn = modalBody.querySelector('.save-notes-btn');
+    if (saveNotesBtn) {
+      saveNotesBtn.addEventListener('click', () => {
+        this.saveNotes(lead.id);
+      });
+    }
+    modalOverlay.style.display = 'flex';
+
+    // Fade in animation
+    modalOverlay.style.opacity = '0';
+    setTimeout(() => {
+      modalOverlay.style.opacity = '1';
+    }, 10);
+  }
+  async saveNotes(leadId) {
+    const notesTextarea = document.getElementById('lead-notes');
+    const saveBtn = document.querySelector('.save-notes-btn');
+    if (!notesTextarea) return;
+    const notes = notesTextarea.value;
+    const originalBtnText = saveBtn ? saveBtn.innerHTML : '';
+    if (saveBtn) {
+      saveBtn.innerHTML = '<span class="icon">⏳</span> Saving...';
+      saveBtn.disabled = true;
+    }
+    try {
+      const response = await fetch(`${this.apiBase}/${leadId}/notes`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-WP-Nonce': this.getNonce()
+        },
+        body: JSON.stringify({
+          notes
+        })
+      });
+      const result = await response.json();
+      if (result.success) {
+        this.showNotification('Notes saved successfully', 'success');
+        if (saveBtn) {
+          saveBtn.innerHTML = '<span class="icon">✅</span> Saved';
+          setTimeout(() => {
+            saveBtn.innerHTML = originalBtnText;
+          }, 2000);
+        }
+      } else {
+        this.showNotification('Failed to save notes', 'error');
+      }
+    } catch (error) {
+      console.error('Failed to save notes:', error);
+      this.showNotification('Failed to save notes', 'error');
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        setTimeout(() => {
+          saveBtn.innerHTML = originalBtnText;
+        }, 2000);
+      }
+    }
+  }
+  closeModal() {
+    const modalOverlay = document.getElementById('lead-modal-overlay');
+    if (modalOverlay) {
+      modalOverlay.style.opacity = '0';
+      setTimeout(() => {
+        modalOverlay.style.display = 'none';
+      }, 300);
+    }
+    console.log('Modal closed');
+  }
+  async applyFilters() {
+    const statusFilter = document.getElementById('status-filter');
+    const searchFilter = document.getElementById('search-filter');
+    const dateFromFilter = document.getElementById('date-from');
+    const dateToFilter = document.getElementById('date-to');
+    this.filters = {
+      status: statusFilter ? statusFilter.value : 'all',
+      search: searchFilter ? searchFilter.value.trim() : '',
+      date_from: dateFromFilter ? dateFromFilter.value : '',
+      date_to: dateToFilter ? dateToFilter.value : ''
+    };
+    this.currentPage = 1; // Reset to first page
+    await this.loadLeads();
+    console.log('Filters applied:', this.filters);
+    this.showNotification('Filters applied successfully!', 'success');
+  }
+  async resetFilters() {
+    // Reset form fields
+    const statusFilter = document.getElementById('status-filter');
+    const searchFilter = document.getElementById('search-filter');
+    const dateFromFilter = document.getElementById('date-from');
+    const dateToFilter = document.getElementById('date-to');
+    if (statusFilter) statusFilter.value = 'all';
+    if (searchFilter) searchFilter.value = '';
+    if (dateFromFilter) dateFromFilter.value = '';
+    if (dateToFilter) dateToFilter.value = '';
+    this.filters = {
+      status: 'all',
+      search: '',
+      date_from: '',
+      date_to: ''
+    };
+    this.currentPage = 1;
+    await this.loadLeads();
+    console.log('Filters reset');
+    this.showNotification('Filters reset!', 'info');
+  }
+  async refreshData() {
+    await this.loadDashboardData();
+    this.showNotification('Data refreshed!', 'success');
+  }
+  async refreshStats() {
+    try {
+      const response = await this.fetchStats();
+      if (response.success) {
+        this.updateSummaryCards(response.data);
+      }
+    } catch (error) {
+      console.error('Failed to refresh stats:', error);
+    }
+  }
+  updatePagination(data) {
+    const paginationInfo = document.querySelector('.pagination-info');
+    const paginationControls = document.querySelector('.pagination-controls');
+    this.totalPages = data.pages;
+    if (paginationInfo) {
+      const start = (data.current_page - 1) * data.per_page + 1;
+      const end = Math.min(start + data.per_page - 1, data.total);
+      paginationInfo.textContent = `Showing ${start} - ${end} of ${data.total} leads`;
+    }
+    if (paginationControls) {
+      paginationControls.innerHTML = this.renderPaginationControls(data);
+    }
+  }
+  renderPaginationControls(data) {
+    const {
+      current_page,
+      pages
+    } = data;
+    let controls = '';
+
+    // Previous button
+    controls += `<button class="btn btn-outline pagination-btn" ${current_page <= 1 ? 'disabled' : ''}>Previous</button>`;
+
+    // Page numbers
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, current_page - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(pages, startPage + maxVisiblePages - 1);
+    if (endPage - startPage < maxVisiblePages - 1) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+    for (let i = startPage; i <= endPage; i++) {
+      const isActive = i === current_page;
+      controls += `<button class="btn ${isActive ? 'btn-primary' : 'btn-outline'} pagination-btn">${i}</button>`;
+    }
+
+    // Ellipsis and last page
+    if (endPage < pages) {
+      if (endPage < pages - 1) {
+        controls += '<span class="pagination-ellipsis">...</span>';
+      }
+      controls += `<button class="btn btn-outline pagination-btn">${pages}</button>`;
+    }
+
+    // Next button
+    controls += `<button class="btn btn-outline pagination-btn" ${current_page >= pages ? 'disabled' : ''}>Next</button>`;
+    return controls;
+  }
+  async goToPage(page) {
+    if (page < 1 || page > this.totalPages) return;
+    this.currentPage = page;
+    await this.loadLeads();
+    this.showNotification(`Navigated to page ${page}`, 'info');
+  }
+  async previousPage() {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+      await this.loadLeads();
+    }
+  }
+  async nextPage() {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+      await this.loadLeads();
+    }
+  }
+  showLoading() {
+    const summaryCards = document.querySelector('.summary-cards');
+    if (summaryCards) {
+      summaryCards.classList.add('loading');
+    }
+  }
+  hideLoading() {
+    const summaryCards = document.querySelector('.summary-cards');
+    if (summaryCards) {
+      summaryCards.classList.remove('loading');
+    }
+  }
+  showTableLoading() {
+    const tableContainer = document.querySelector('.table-container');
+    if (tableContainer) {
+      tableContainer.style.position = 'relative';
+
+      // Remove existing loader
+      const existingLoader = tableContainer.querySelector('.table-loader');
+      if (existingLoader) {
+        existingLoader.remove();
+      }
+
+      // Add loader
+      const loader = document.createElement('div');
+      loader.className = 'table-loader';
+      loader.innerHTML = `
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <h3>Loading leads...</h3>
+                </div>
+            `;
+      loader.style.cssText = `
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(255, 255, 255, 0.9);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 10;
+            `;
+      tableContainer.appendChild(loader);
+    }
+  }
+  hideTableLoading() {
+    const loader = document.querySelector('.table-loader');
+    if (loader) {
+      loader.remove();
+    }
+  }
+  showError(message) {
+    const tbody = document.querySelector('.leads-table tbody');
+    if (tbody) {
+      tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="error-state">
+                        <div class="error-icon">⚠️</div>
+                        <h3>Error</h3>
+                        <p>${this.escapeHtml(message)}</p>
+                        <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+                    </td>
+                </tr>
+            `;
+    }
+  }
+  showNotification(message, type = 'info') {
+    console.log(`Notification (${type}):`, message);
+
+    // Remove existing notifications
+    const existingNotifications = document.querySelectorAll('.notification');
+    existingNotifications.forEach(notification => notification.remove());
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+            <span class="notification-message">${this.escapeHtml(message)}</span>
+            <button class="notification-close">&times;</button>
+        `;
+    document.body.appendChild(notification);
+
+    // Auto remove after 4 seconds
+    setTimeout(() => {
+      this.fadeOut(notification, () => notification.remove());
+    }, 4000);
+
+    // Manual close
+    const closeBtn = notification.querySelector('.notification-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        this.fadeOut(notification, () => notification.remove());
+      });
+    }
+  }
+  fadeOut(element, callback) {
+    element.style.opacity = '0';
+    setTimeout(() => {
+      if (callback) callback();
+    }, 300);
+  }
+
+  // Utility functions
+  escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+  formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+  getNonce() {
+    // Try to get nonce from meta tag
+    const nonceMeta = document.querySelector('meta[name="wp-nonce"]');
+    if (nonceMeta) {
+      return nonceMeta.getAttribute('content');
+    }
+
+    // Fallback to global variable if available
+    if (typeof wpApiSettings !== 'undefined' && wpApiSettings.nonce) {
+      return wpApiSettings.nonce;
+    }
+
+    // Last resort: try duinavLeadsData
+    if (typeof duinavLeadsData !== 'undefined' && duinavLeadsData.nonce) {
+      return duinavLeadsData.nonce;
+    }
+    console.warn('WP nonce not found');
+    return '';
+  }
+  buildQueryString() {
+    const params = new URLSearchParams({
+      page: this.currentPage,
+      per_page: this.perPage,
+      ...this.filters
+    });
+
+    // Remove empty parameters
+    for (const [key, value] of [...params.entries()]) {
+      if (!value || value === 'all') {
+        params.delete(key);
+      }
+    }
+    return params.toString();
+  }
+
+  // Auto-refresh functionality (optional)
+  startAutoRefresh(intervalSeconds = 300) {
+    if (this.autoRefreshInterval) {
+      clearInterval(this.autoRefreshInterval);
+    }
+    this.autoRefreshInterval = setInterval(() => {
+      this.refreshStats();
+    }, intervalSeconds * 1000);
+    console.log(`Auto-refresh started (${intervalSeconds}s interval)`);
+  }
+  stopAutoRefresh() {
+    if (this.autoRefreshInterval) {
+      clearInterval(this.autoRefreshInterval);
+      this.autoRefreshInterval = null;
+      console.log('Auto-refresh stopped');
+    }
+  }
+
+  // Cleanup on page unload
+  destroy() {
+    this.stopAutoRefresh();
+    // Clear any other resources
+  }
+}
+
+// Global reference for external access
+let leadsDashboardInstance = null;
+
+// Initialize the dashboard when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  console.log('DOM loaded, initializing dynamic leads dashboard...');
+  leadsDashboardInstance = new LeadsDashboard();
+
+  // Make it globally accessible
+  window.leadsDashboardInstance = leadsDashboardInstance;
+});
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+  if (leadsDashboardInstance) {
+    leadsDashboardInstance.destroy();
+  }
+});
+
+// Export for module systems (if used)
+if ( true && module.exports) {
+  module.exports = LeadsDashboard;
+}
+
+/***/ })
+
+/******/ 	});
+/************************************************************************/
+/******/ 	// The module cache
+/******/ 	var __webpack_module_cache__ = {};
+/******/ 	
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/ 		// Check if module is in cache
+/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		if (cachedModule !== undefined) {
+/******/ 			return cachedModule.exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 			// no module.id needed
+/******/ 			// no module.loaded needed
+/******/ 			exports: {}
+/******/ 		};
+/******/ 	
+/******/ 		// Execute the module function
+/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
+/******/ 	
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/ 	
+/************************************************************************/
+/******/ 	
+/******/ 	// startup
+/******/ 	// Load entry module and return exports
+/******/ 	// This entry module is referenced by other modules so it can't be inlined
+/******/ 	var __webpack_exports__ = __webpack_require__("./resources/js/pages/leads.js");
+/******/ 	
+/******/ })()
+;
+//# sourceMappingURL=leads.js.map

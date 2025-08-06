@@ -1,5 +1,5 @@
 /**
- * Dashboard Page JavaScript - Updated for CPT Integration
+ * Dashboard Page JavaScript - Updated for CPT Integration and Progress Sync
  */
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -19,7 +19,60 @@ function initializeDashboard() {
     setupLessonCheckboxes();
     fixInitialModuleStates(); // Fix module states on page load
     
-    console.log('Dashboard initialized successfully with CPT integration');
+    checkForProgressUpdates(); // Check for updates from single lesson page
+    setupProgressUpdateListener(); // Listen for ongoing updates
+    
+    console.log('Dashboard initialized successfully with CPT integration and progress sync');
+}
+
+/**
+ * Check for progress updates from single lesson page
+ */
+function checkForProgressUpdates() {
+    const updates = JSON.parse(sessionStorage.getItem('duinav_progress_updates') || '{}');
+    
+    Object.values(updates).forEach(update => {
+        // Find the module element
+        const moduleElement = document.querySelector(`.module-item[data-module-id="${update.moduleId}"]`);
+        
+        if (moduleElement) {
+            // Find the corresponding checkbox - use lesson index as the data-lesson-id
+            const checkboxes = moduleElement.querySelectorAll('.lesson-checkbox');
+            const targetCheckbox = checkboxes[update.lessonIndex];
+            
+            if (targetCheckbox) {
+                // Update the checkbox state if it's different
+                if (targetCheckbox.checked !== update.completed) {
+                    targetCheckbox.checked = update.completed;
+                    
+                    // Update visual states
+                    const lessonItem = targetCheckbox.closest('.lesson-item');
+                    updateLessonState(lessonItem, update.completed);
+                    updateModuleProgress(moduleElement);
+                    updateOverallProgress();
+                    
+                    console.log(`Updated lesson ${update.lessonIndex} in module ${update.moduleId} to ${update.completed ? 'completed' : 'incomplete'}`);
+                }
+            }
+        }
+    });
+    
+    // Clear the updates after processing
+    if (Object.keys(updates).length > 0) {
+        sessionStorage.removeItem('duinav_progress_updates');
+        showNotification('Progress synced from lesson page', 'success');
+    }
+}
+
+/**
+ * Listen for when user returns to dashboard or has multiple tabs
+ */
+function setupProgressUpdateListener() {
+    // Check for updates when page gains focus (user switches tabs)
+    window.addEventListener('focus', checkForProgressUpdates);
+    
+    // Also check periodically in case user has multiple tabs open
+    setInterval(checkForProgressUpdates, 5000); // Check every 5 seconds
 }
 
 /**

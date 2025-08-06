@@ -1,6 +1,6 @@
 /**
  * Single Lesson JavaScript
- * Handles lesson interactions
+ * Handles lesson interactions and dashboard sync
  */
 
 class SingleLessonApp {
@@ -114,15 +114,20 @@ class SingleLessonApp {
         
         const moduleId = parseInt(button.dataset.moduleId);
         const lessonIndex = parseInt(button.dataset.lessonIndex);
+        const lessonId = parseInt(button.dataset.lessonId);
         
         button.disabled = true;
         button.textContent = 'Saving...';
         
+        // Save to database using the same structure as dashboard
         this.saveProgressToDatabase(moduleId, lessonIndex, true)
             .then(() => {
                 button.textContent = 'Completed ✓';
                 button.classList.add('completed');
                 this.showNotification('Lesson marked as complete!', 'success');
+                
+                // Update any dashboard data in sessionStorage to sync
+                this.updateDashboardCache(moduleId, lessonIndex, true);
             })
             .catch(error => {
                 console.error('Error marking lesson complete:', error);
@@ -132,11 +137,36 @@ class SingleLessonApp {
             });
     }
 
+    /**
+     * Update dashboard cache to sync progress between pages
+     */
+    updateDashboardCache(moduleId, lessonIndex, completed) {
+        // Store the update in sessionStorage so dashboard can check for updates
+        const updates = JSON.parse(sessionStorage.getItem('duinav_progress_updates') || '{}');
+        updates[`${moduleId}_${lessonIndex}`] = {
+            moduleId: moduleId,
+            lessonIndex: lessonIndex,
+            completed: completed,
+            timestamp: Date.now()
+        };
+        sessionStorage.setItem('duinav_progress_updates', JSON.stringify(updates));
+    }
+
     saveProgressToDatabase(moduleId, lessonId, isCompleted) {
+        // Debug logging
+        console.log('Attempting to save progress...');
+        console.log('Module ID:', moduleId);
+        console.log('Lesson ID:', lessonId);
+        console.log('Is Completed:', isCompleted);
+        
         if (typeof duinavSingleLessonData === 'undefined') {
             console.error('Single lesson data not available');
+            console.error('Please check that the script is properly localized');
             return Promise.reject('Configuration missing');
         }
+        
+        console.log('AJAX URL:', duinavSingleLessonData.ajaxurl);
+        console.log('Nonce:', duinavSingleLessonData.nonce);
         
         const data = {
             action: 'duinav_ajax_handler',

@@ -46,7 +46,7 @@ function duinav_scripts() {
         );
         
         // Always localize script with AJAX data
-        wp_localize_script('duinav-theme-script', 'duinavDashboardData', array(
+        wp_localize_script('duinav-theme-script', 'duinavThemeData', array(
             'ajaxurl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('duinav_ajax_nonce'),
             'currentPage' => get_page_template_slug(),
@@ -79,20 +79,9 @@ function duinav_enqueue_page_specific_assets() {
         (is_page() && get_post_field('post_name') === 'dashboard')) {
         
         duinav_enqueue_page_asset('dashboard');
-        
-        // Ensure dashboard gets AJAX data even if no separate JS file
-        if (!wp_script_is('duinav-theme-script', 'enqueued')) {
-            wp_enqueue_script('duinav-dashboard-ajax', get_template_directory_uri() . '/js/navigation.js', array('jquery'), _S_VERSION, true);
-            wp_localize_script('duinav-dashboard-ajax', 'duinavDashboardData', array(
-                'ajaxurl' => admin_url('admin-ajax.php'),
-                'nonce' => wp_create_nonce('duinav_ajax_nonce'),
-                'userId' => get_current_user_id(),
-                'userProgress' => function_exists('duinav_get_user_progress') ? duinav_get_user_progress(get_current_user_id()) : array()
-            ));
-        }
     }
     
-    // Lesson page assets (for your single-lesson.php template)
+    // Single Lesson page assets - UPDATED
     if (is_singular('lesson') || is_singular('duinav_lesson')) {
         // Enqueue the single-lesson styles and JS
         duinav_enqueue_page_asset('single-lesson');
@@ -162,13 +151,30 @@ function duinav_enqueue_page_asset($page_name) {
                 $user_progress = duinav_get_user_progress(get_current_user_id());
             }
             
-            wp_localize_script("duinav-{$page_name}-script", "duinav" . ucfirst($page_name) . "Data", array(
+            // Use specific variable names for each page
+            $localize_var = '';
+            $localize_data = array(
                 'pageName' => $page_name,
                 'ajaxurl' => admin_url('admin-ajax.php'),
                 'nonce' => wp_create_nonce('duinav_ajax_nonce'),
                 'userId' => get_current_user_id(),
                 'userProgress' => $user_progress
-            ));
+            );
+            
+            switch($page_name) {
+                case 'dashboard':
+                    $localize_var = 'duinavDashboardData';
+                    break;
+                case 'single-lesson':
+                    $localize_var = 'duinavSingleLessonData';
+                    $localize_data['lessonId'] = get_the_ID();
+                    $localize_data['debug'] = WP_DEBUG;
+                    break;
+                default:
+                    $localize_var = "duinav" . ucfirst($page_name) . "Data";
+            }
+            
+            wp_localize_script("duinav-{$page_name}-script", $localize_var, $localize_data);
         }
         // Leads page gets no wp_localize_script - pure static demo
     }

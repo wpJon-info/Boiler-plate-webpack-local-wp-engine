@@ -110,8 +110,43 @@ if ($parent_type === 'lesson_course') {
     }
 }
 
+// Get the lesson index for this lesson
+$lesson_index = 0;
+if ($parent_type === 'lesson_course' && $parent_lesson_course) {
+    // For course-based lessons, find the index within the course
+    foreach ($module_lessons as $index => $lesson) {
+        if ($lesson->ID == $lesson_id) {
+            $lesson_index = $index;
+            break;
+        }
+    }
+} else {
+    // For module-based lessons, find the index within the module
+    if ($parent_module) {
+        $all_lessons = get_posts(array(
+            'post_type' => array('lesson', 'duinav_lesson'),
+            'meta_key' => 'parent_module',
+            'meta_value' => $parent_module->ID,
+            'orderby' => 'menu_order',
+            'order' => 'ASC',
+            'posts_per_page' => -1,
+            'post_status' => 'publish'
+        ));
+        
+        foreach ($all_lessons as $index => $lesson) {
+            if ($lesson->ID == $lesson_id) {
+                $lesson_index = $index;
+                break;
+            }
+        }
+    }
+}
+
+// Check if lesson is already completed
+$is_completed = function_exists('duinav_is_lesson_completed') ? duinav_is_lesson_completed($module_id, $lesson_index, $user_id) : false;
+
 // Get module completion data
-$module_completion = duinav_get_module_completion($module_id, $user_id);
+$module_completion = function_exists('duinav_get_module_completion') ? duinav_get_module_completion($module_id, $user_id) : array();
 
 get_header();
 ?>
@@ -126,6 +161,16 @@ get_header();
                 </a>
             </div>
             <div class="user-menu">
+                <!-- Mark Complete Button -->
+                <button id="mark-complete-btn" 
+                        class="btn-mark-complete-header <?php echo $is_completed ? 'completed' : ''; ?>"
+                        data-module-id="<?php echo esc_attr($module_id); ?>"
+                        data-lesson-index="<?php echo esc_attr($lesson_index); ?>"
+                        data-lesson-id="<?php echo esc_attr($lesson_id); ?>"
+                        <?php echo $is_completed ? 'disabled' : ''; ?>>
+                    <?php echo $is_completed ? __('Completed ✓', 'duinav') : __('Mark as Complete', 'duinav'); ?>
+                </button>
+                
                 <div class="user-avatar-container">
                     <div class="user-avatar" id="userAvatarButton">
                         <?php 
@@ -241,8 +286,6 @@ get_header();
                         ?>
                     </div>
                 </div>
-
-               
 
                 <?php if ($download_file && !empty($download_file['url'])): ?>
                 <div class="download-section">

@@ -64,6 +64,44 @@ $header-height: 60px;
             display: flex;
             align-items: center;
             gap: 16px;
+            
+            // Mark Complete Button in Header
+            .btn-mark-complete-header {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 16px;
+                background: $accent-blue;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                font-size: 14px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                height: 40px; // Match avatar height
+                
+                &:hover:not(:disabled) {
+                    background: $accent-blue-dark;
+                    transform: translateY(-1px);
+                    box-shadow: 0 2px 8px rgba($accent-blue, 0.25);
+                }
+                
+                &:disabled {
+                    opacity: 0.8;
+                    cursor: not-allowed;
+                }
+                
+                &.completed {
+                    background: $accent-green;
+                    
+                    &:hover {
+                        background: $accent-green;
+                        transform: none;
+                        box-shadow: none;
+                    }
+                }
+            }
         }
 
         .user-avatar-container {
