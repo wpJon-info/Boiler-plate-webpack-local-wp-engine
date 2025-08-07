@@ -81,6 +81,49 @@ add_action('template_redirect', 'duinav_track_state_visit');
 // USER REGISTRATION FUNCTIONALITY
 // ===============================
 
+/**
+ * Validate password strength
+ * 
+ * @param string $password Password to validate
+ * @return array Array of error messages (empty if valid)
+ */
+function duinav_validate_password_strength($password) {
+    $errors = array();
+    
+    // Minimum length
+    if (strlen($password) < 8) {
+        $errors[] = 'Password must be at least 8 characters long.';
+    }
+    
+    // Must contain lowercase
+    if (!preg_match('/[a-z]/', $password)) {
+        $errors[] = 'Password must contain at least one lowercase letter.';
+    }
+    
+    // Must contain uppercase
+    if (!preg_match('/[A-Z]/', $password)) {
+        $errors[] = 'Password must contain at least one uppercase letter.';
+    }
+    
+    // Must contain number
+    if (!preg_match('/[0-9]/', $password)) {
+        $errors[] = 'Password must contain at least one number.';
+    }
+    
+    // Must contain special character
+    if (!preg_match('/[!@#$%^&*()\-_=+{};:,<.>]/', $password)) {
+        $errors[] = 'Password must contain at least one special character (!@#$%^&*).';
+    }
+    
+    // Check for common weak passwords
+    $common_passwords = array('password', '12345678', 'qwerty', 'abc123', 'password123');
+    if (in_array(strtolower($password), $common_passwords)) {
+        $errors[] = 'This password is too common. Please choose a more unique password.';
+    }
+    
+    return $errors;
+}
+
 add_action('init', 'duinav_process_custom_registration');
 
 function duinav_process_custom_registration() {
@@ -105,6 +148,13 @@ function duinav_handle_user_registration() {
     
     if (empty($firstname) || empty($email) || empty($username) || empty($password)) {
         wp_redirect(add_query_arg('error', urlencode('All fields are required.'), wp_get_referer()));
+        exit;
+    }
+    
+    // Validate password strength
+    $password_errors = duinav_validate_password_strength($password);
+    if (!empty($password_errors)) {
+        wp_redirect(add_query_arg('error', urlencode(implode(' ', $password_errors)), wp_get_referer()));
         exit;
     }
     
