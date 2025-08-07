@@ -2,6 +2,18 @@
   !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[4].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[4].use[2]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[4].use[3]!./resources/scss/pages/_signup.scss ***!
   \**********************************************************************************************************************************************************************************************************************************************************/
 @charset "UTF-8";
+.duinav-hp-field {
+  position: absolute !important;
+  right: -9999px !important;
+  top: -9999px !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  width: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 .signup-container {
   display: flex;
   justify-content: center;
@@ -74,6 +86,139 @@
   border-color: #667eea;
   background: white;
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+.registration-form .form-input.error {
+  border-color: #f44336;
+  background-color: #fff8f8;
+}
+
+.password-strength-indicator {
+  margin-top: 10px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+.password-strength-indicator.show-requirements .password-requirements {
+  max-height: 200px;
+  opacity: 1;
+  margin-top: 12px;
+}
+.password-strength-indicator.error-shake {
+  animation: shake 0.5s;
+  border-color: #f44336;
+  background-color: #fff8f8;
+}
+.password-strength-indicator.very-weak {
+  border-color: #f44336;
+  background-color: #fff8f8;
+}
+.password-strength-indicator.weak {
+  border-color: #ff9800;
+  background-color: #fff8f4;
+}
+.password-strength-indicator.fair {
+  border-color: #ffc107;
+  background-color: #fffcf0;
+}
+.password-strength-indicator.good {
+  border-color: #8bc34a;
+  background-color: #f7fcf0;
+}
+.password-strength-indicator.strong, .password-strength-indicator.very-strong {
+  border-color: #4caf50;
+  background-color: #f0f8f0;
+}
+
+.strength-bars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.strength-bar {
+  height: 4px;
+  flex: 1;
+  background: #e0e0e0;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+.strength-bar.active.very-weak {
+  background: #f44336;
+}
+.strength-bar.active.weak {
+  background: #ff9800;
+}
+.strength-bar.active.fair {
+  background: #ffc107;
+}
+.strength-bar.active.good {
+  background: #8bc34a;
+}
+.strength-bar.active.strong {
+  background: #4caf50;
+}
+.strength-bar.active.very-strong {
+  background: #2e7d32;
+}
+
+.strength-text {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  transition: color 0.3s ease;
+  min-height: 20px;
+}
+.strength-text.very-weak {
+  color: #f44336;
+}
+.strength-text.weak {
+  color: #ff9800;
+}
+.strength-text.fair {
+  color: #ffc107;
+}
+.strength-text.good {
+  color: #8bc34a;
+}
+.strength-text.strong {
+  color: #4caf50;
+}
+.strength-text.very-strong {
+  color: #2e7d32;
+}
+
+.password-requirements {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+.password-requirements li {
+  padding: 4px 0;
+  color: #666;
+  position: relative;
+  padding-right: 20px;
+  transition: color 0.2s ease;
+}
+.password-requirements li:before {
+  content: "✗";
+  position: absolute;
+  right: 0;
+  color: #ccc;
+  font-weight: bold;
+}
+.password-requirements li.met {
+  color: #4caf50;
+}
+.password-requirements li.met:before {
+  content: "✓";
+  color: #4caf50;
 }
 
 .user-type-selection {
@@ -248,5 +393,16 @@
 @keyframes spin {
   to {
     transform: rotate(-360deg);
+  }
+}
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(10px);
+  }
+  75% {
+    transform: translateX(-10px);
   }
 }

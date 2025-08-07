@@ -6,108 +6,6 @@ Template Name: Sign Up
 get_header();
 ?>
 
-<style>
-.password-strength-indicator {
-    margin-top: 10px;
-    padding: 15px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-}
-
-.password-strength-indicator.show-requirements .password-requirements {
-    max-height: 200px;
-    opacity: 1;
-}
-
-.strength-bars {
-    display: flex;
-    gap: 4px;
-    margin-bottom: 8px;
-}
-
-.strength-bar {
-    height: 4px;
-    flex: 1;
-    background: #e0e0e0;
-    border-radius: 2px;
-    transition: all 0.3s ease;
-}
-
-.strength-bar.active {
-    background: #4caf50;
-}
-
-.strength-bar.active.very-weak { background: #f44336; }
-.strength-bar.active.weak { background: #ff9800; }
-.strength-bar.active.fair { background: #ffc107; }
-.strength-bar.active.good { background: #8bc34a; }
-.strength-bar.active.strong { background: #4caf50; }
-.strength-bar.active.very-strong { background: #2e7d32; }
-
-.strength-text {
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 10px;
-    transition: color 0.3s ease;
-}
-
-.strength-text.very-weak { color: #f44336; }
-.strength-text.weak { color: #ff9800; }
-.strength-text.fair { color: #ffc107; }
-.strength-text.good { color: #8bc34a; }
-.strength-text.strong { color: #4caf50; }
-.strength-text.very-strong { color: #2e7d32; }
-
-.password-requirements {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    font-size: 13px;
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: all 0.3s ease;
-}
-
-.password-requirements li {
-    padding: 4px 0;
-    color: #666;
-    position: relative;
-    padding-left: 20px;
-}
-
-.password-requirements li:before {
-    content: '✗';
-    position: absolute;
-    left: 0;
-    color: #ccc;
-}
-
-.password-requirements li.met {
-    color: #4caf50;
-}
-
-.password-requirements li.met:before {
-    content: '✓';
-    color: #4caf50;
-}
-
-.password-strength-indicator.error-shake {
-    animation: shake 0.5s;
-}
-
-@keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-10px); }
-    75% { transform: translateX(10px); }
-}
-
-input#password.error {
-    border-color: #f44336;
-}
-</style>
-
 <div class="signup-container">
     <div class="signup-form">
         <div class="form-header">
@@ -143,6 +41,18 @@ input#password.error {
                 <!-- Password strength indicator will be inserted here by JavaScript -->
             </div>
 
+            <!-- Honeypot field - hidden from real users -->
+            <div class="form-group" style="position: absolute; left: -9999px; top: -9999px;">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+            
+            <!-- Alternative honeypot using CSS -->
+            <div class="form-group duinav-hp-field">
+                <label for="phone">Phone</label>
+                <input type="text" id="phone" name="duinav_phone" tabindex="-1" autocomplete="off">
+            </div>
+
             <div class="user-type-selection">
                 <h3 class="selection-title">Choose Your Account Type</h3>
                 
@@ -168,6 +78,9 @@ input#password.error {
                     </div>
                 </div>
             </div>
+
+            <!-- Timestamp field for additional bot detection -->
+            <input type="hidden" name="duinav_registration_time" value="<?php echo time(); ?>">
 
             <button type="submit" class="submit-btn" name="register_user">
                 Create Account
