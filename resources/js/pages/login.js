@@ -6,9 +6,14 @@ document.addEventListener('DOMContentLoaded', function() {
         messageTimeout: 5000,
         debounceDelay: 300,
         minPasswordLength: 8,
-        ajaxUrl: duinav_ajax?.ajax_url || '/wp-admin/admin-ajax.php',
-        nonce: duinav_ajax?.nonce || ''
+        ajaxUrl: window.duinavLoginData?.ajaxurl || '/wp-admin/admin-ajax.php',
+        nonce: window.duinavLoginData?.nonce || ''
     };
+    
+    // Debug - remove after testing
+    console.log('Login JS loaded');
+    console.log('Config:', config);
+    console.log('Available data:', window.duinavLoginData);
     
     // Cache DOM elements
     const elements = {
@@ -41,20 +46,6 @@ document.addEventListener('DOMContentLoaded', function() {
         errors: {},
         touched: {}
     };
-    
-    // Initialize
-    init();
-    
-    function init() {
-        if (!elements.form) return;
-        
-        createMessageContainer();
-        setupEventListeners();
-        handleInitialFocus();
-        setupMessageHandling();
-        addHoneypotFields();
-        addTimestampField();
-    }
     
     // Create message container for dynamic messages
     function createMessageContainer() {
@@ -95,14 +86,50 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
+    // Setup password visibility toggle
+    function setupPasswordToggle() {
+        const toggleBtn = document.querySelector('.toggle-password');
+        const passwordInput = elements.passwordInput;
+        const showIcon = document.querySelector('.show-icon');
+        const hideIcon = document.querySelector('.hide-icon');
+        
+        if (toggleBtn && passwordInput) {
+            toggleBtn.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                if (type === 'text') {
+                    showIcon.style.display = 'none';
+                    hideIcon.style.display = 'inline';
+                    this.setAttribute('aria-label', 'Hide password');
+                } else {
+                    showIcon.style.display = 'inline';
+                    hideIcon.style.display = 'none';
+                    this.setAttribute('aria-label', 'Show password');
+                }
+            });
+            
+            // Ensure password is hidden when form is submitted
+            elements.form.addEventListener('submit', () => {
+                passwordInput.setAttribute('type', 'password');
+                if (showIcon && hideIcon) {
+                    showIcon.style.display = 'inline';
+                    hideIcon.style.display = 'none';
+                }
+            });
+        }
+    }
+    
     // Handle form submission
     async function handleFormSubmit(e) {
         e.preventDefault();
+        console.log('Form submitted via AJAX');
         
         if (formState.isSubmitting) return;
         
-        // Clear previous messages
+        // Clear previous messages and errors
         clearMessages();
+        clearAllFieldErrors();
         
         // Validate all fields
         const isValid = validateForm();
@@ -125,7 +152,6 @@ document.addEventListener('DOMContentLoaded', function() {
             // Submit form via AJAX for better UX
             const formData = new FormData(elements.form);
             formData.append('action', 'duinav_ajax_login');
-            formData.append('security', elements.nonceField.value);
             
             const response = await fetch(config.ajaxUrl, {
                 method: 'POST',
@@ -140,22 +166,90 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Store success in session storage for dashboard welcome message
                 sessionStorage.setItem('loginSuccess', 'true');
                 setTimeout(() => {
-                    window.location.href = data.redirect || '/dashboard';
+                    window.location.href = data.data?.redirect || '/dashboard';
                 }, 1000);
             } else {
-                showMessage(data.message || 'Invalid username/email or password.', 'error');
-                // Clear password field on error
-                elements.passwordInput.value = '';
-                elements.passwordInput.focus();
+                // Handle specific error types
+                const errorData = data.data || {};
+                const errorMessage = errorData.message || 'Invalid username/email or password.';
+                const errorCode = errorData.code;
+                const errorField = errorData.field;
+                
+                // Show the main error message
+                showMessage(errorMessage, 'error');
+                
+                // Highlight the specific field with error
+                if (errorField === 'username_email') {
+                    showFieldError(elements.usernameInput, errorMessage);
+                    elements.usernameInput.focus();
+                } else if (errorField === 'password') {
+                    showFieldError(elements.passwordInput, errorMessage);
+                    // Clear password field on error
+                    elements.passwordInput.value = '';
+                    elements.passwordInput.focus();
+                }
+                
+                // Show remaining attempts if provided
+                if (errorData.remaining_attempts !== undefined && errorData.remaining_attempts < 5) {
+                    showMessage(`You have ${errorData.remaining_attempts} login attempts remaining.`, 'warning');
+                }
+                
+                // Handle specific error codes
+                switch (errorCode) {
+                    case 'email_not_found':
+                    case 'username_not_found':
+                        // Optionally offer to go to signup
+                        const signupLink = document.querySelector('.signup-link a');
+                        if (signupLink) {
+                            setTimeout(() => {
+                                const signupMessage = document.createElement('div');
+                                signupMessage.className = 'message info';
+                                signupMessage.innerHTML = `New user? <a href="${signupLink.href}">Create an account here</a>`;
+                                signupMessage.setAttribute('role', 'alert');
+                                signupMessage.setAttribute('aria-live', 'polite');
+                                elements.messages.container.appendChild(signupMessage);
+                            }, 500);
+                        }
+                        break;
+                    
+                    case 'wrong_password':
+                        // Optionally highlight forgot password link
+                        const forgotLink = document.querySelector('.forgot-password');
+                        if (forgotLink) {
+                            forgotLink.style.animation = 'pulse 2s ease-in-out';
+                            // Remove animation after it completes
+                            setTimeout(() => {
+                                forgotLink.style.animation = '';
+                            }, 2000);
+                        }
+                        break;
+                    
+                    case 'rate_limited':
+                        // Disable form for rate limiting
+                        elements.form.style.opacity = '0.6';
+                        elements.submitBtn.disabled = true;
+                        if (errorData.reset_time) {
+                            const resetDate = new Date(errorData.reset_time * 1000);
+                            const timeString = resetDate.toLocaleTimeString();
+                            showMessage(`Too many attempts. Try again at ${timeString}`, 'error');
+                        }
+                        break;
+                }
             }
         } catch (error) {
             console.error('Login error:', error);
-            // Fall back to regular form submission
-            elements.form.submit();
+            showMessage('Connection error. Please check your internet and try again.', 'error');
         } finally {
             setLoadingState(false);
             formState.isSubmitting = false;
         }
+    }
+    
+    // Clear all field errors
+    function clearAllFieldErrors() {
+        clearFieldError(elements.usernameInput);
+        clearFieldError(elements.passwordInput);
+        formState.errors = {};
     }
     
     // Validate entire form
@@ -235,6 +329,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function securityCheck() {
         // Check if nonce exists
         if (!elements.nonceField || !elements.nonceField.value) {
+            console.error('Security: No nonce field found');
             return false;
         }
         
@@ -302,6 +397,11 @@ document.addEventListener('DOMContentLoaded', function() {
         messageElement.textContent = message;
         messageElement.setAttribute('role', 'alert');
         messageElement.setAttribute('aria-live', 'polite');
+        
+        // For messages with HTML content (like links)
+        if (message.includes('<a')) {
+            messageElement.innerHTML = message;
+        }
         
         elements.messages.container.appendChild(messageElement);
         
@@ -408,12 +508,26 @@ document.addEventListener('DOMContentLoaded', function() {
         };
     }
     
-    // Utility: Sanitize input
-    function sanitizeInput(input) {
-        return input.trim()
-            .replace(/[<>\"'%;()&\\]/g, '')
-            .substring(0, 100);
+    // Initialize
+    function init() {
+        if (!elements.form) {
+            console.warn('Login form not found');
+            return;
+        }
+        
+        createMessageContainer();
+        setupEventListeners();
+        handleInitialFocus();
+        setupMessageHandling();
+        setupPasswordToggle();
+        addHoneypotFields();
+        addTimestampField();
+        
+        console.log('Login form initialized successfully');
     }
+    
+    // Start the app
+    init();
     
     // Prevent form resubmission on page refresh
     if (window.history.replaceState) {

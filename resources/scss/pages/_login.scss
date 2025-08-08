@@ -486,3 +486,64 @@
         border: 1px solid #ddd;
     }
 }
+
+
+// Add this to your _login.scss file
+
+// Pulse animation for forgot password link
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+        color: #5a67d8;
+        font-weight: 600;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+// Update message styles to support HTML content
+.message {
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeIn 0.3s ease-out;
+    
+    a {
+        color: inherit;
+        text-decoration: underline;
+        font-weight: 600;
+        
+        &:hover {
+            text-decoration: none;
+        }
+    }
+    
+    &.info {
+        background: #d6eaf8;
+        color: #1b4f72;
+        border: 2px solid #85c1e9;
+        
+        a {
+            color: #1b4f72;
+        }
+    }
+}
+
+// Field-specific error highlighting
+.form-input {
+    &.error {
+        animation: shake 0.5s ease-out;
+        
+        &:focus {
+            box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.2);
+        }
+    }
+}

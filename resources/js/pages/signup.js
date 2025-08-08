@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const emailInput = document.getElementById('email');
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
+    const stateSelect = document.getElementById('user_state');
 
     // Ensure only one checkbox can be selected at a time
     if (userACheckbox && userBCheckbox) {
@@ -109,6 +110,16 @@ document.addEventListener('DOMContentLoaded', function() {
         return { errors };
     }
 
+    function validateState(value) {
+        const errors = [];
+        
+        if (!value || value === '') {
+            errors.push('Please select your state.');
+        }
+        
+        return { errors };
+    }
+
     // Add real-time validation
     if (firstnameInput) {
         firstnameInput.addEventListener('blur', function() {
@@ -130,6 +141,19 @@ document.addEventListener('DOMContentLoaded', function() {
         // Auto-lowercase username as user types
         usernameInput.addEventListener('input', function() {
             this.value = this.value.toLowerCase();
+        });
+    }
+
+    if (stateSelect) {
+        stateSelect.addEventListener('blur', function() {
+            validateField(this, validateState);
+        });
+        
+        // Also validate on change for better UX
+        stateSelect.addEventListener('change', function() {
+            if (this.value) {
+                validateField(this, validateState);
+            }
         });
     }
 
@@ -206,6 +230,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 passwordStrengthDiv.classList.add('error-shake');
                 setTimeout(() => passwordStrengthDiv.classList.remove('error-shake'), 500);
                 errors.push('Please create a stronger password.');
+            }
+
+            // Validate state selection
+            if (!validateField(stateSelect, validateState)) {
+                isValid = false;
+                errors.push('Please select your state.');
             }
 
             // Check user type selection

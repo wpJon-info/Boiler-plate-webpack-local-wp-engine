@@ -20,7 +20,18 @@ require_once get_template_directory() . '/inc/features/security-rate-limiting.ph
  * @return string Dashboard URL
  */
 function duinav_get_dashboard_url($user_id = null) {
-    // First check if there's a state in the session or cookie
+    // First check if user has a saved state
+    if ($user_id) {
+        $user_state_id = get_user_meta($user_id, 'user_state', true);
+        if ($user_state_id) {
+            $state_post = get_post($user_state_id);
+            if ($state_post && $state_post->post_type === 'duinav_state' && $state_post->post_status === 'publish') {
+                return get_permalink($state_post) . 'dashboard/';
+            }
+        }
+    }
+    
+    // Then check if there's a state in the session or cookie
     if (isset($_COOKIE['duinav_last_state'])) {
         $state_id = intval($_COOKIE['duinav_last_state']);
         $state_post = get_post($state_id);
@@ -454,6 +465,20 @@ function duinav_handle_user_registration() {
         $all_errors = array_merge($all_errors, $password_errors);
     }
     
+    // Validate state selection
+    $user_state = isset($_POST['user_state']) ? intval($_POST['user_state']) : 0;
+    $state_post = null;
+    
+    if (!$user_state) {
+        $all_errors[] = 'Please select your state.';
+    } else {
+        // Verify the state exists and is published
+        $state_post = get_post($user_state);
+        if (!$state_post || $state_post->post_type !== 'duinav_state' || $state_post->post_status !== 'publish') {
+            $all_errors[] = 'Invalid state selected.';
+        }
+    }
+    
     // Validate user type selection
     $is_user_a = isset($_POST['is_user_a']) && $_POST['is_user_a'] === '1';
     $is_user_b = isset($_POST['is_user_b']) && $_POST['is_user_b'] === '1';
@@ -509,6 +534,7 @@ function duinav_handle_user_registration() {
     
     update_user_meta($user_id, 'first_name', $firstname);
     update_user_meta($user_id, 'user_type', $user_type);
+    update_user_meta($user_id, 'user_state', $user_state);
     update_user_meta($user_id, 'registration_ip', $user_ip);
     update_user_meta($user_id, 'registration_time', current_time('mysql'));
     
@@ -518,8 +544,14 @@ function duinav_handle_user_registration() {
     wp_set_current_user($user_id);
     wp_set_auth_cookie($user_id);
     
-    // Use state-aware dashboard URL instead of hardcoded
-    wp_redirect(duinav_get_dashboard_url($user_id));
+    // Get the state-specific dashboard URL
+    if ($state_post) {
+        $redirect_url = get_permalink($state_post) . 'dashboard/';
+    } else {
+        $redirect_url = duinav_get_dashboard_url($user_id);
+    }
+    
+    wp_redirect($redirect_url);
     exit;
 }
 
@@ -653,11 +685,14 @@ function duinav_handle_user_login() {
     if (!empty($redirect_to)) {
         $redirect_url = $redirect_to;
     }
-    // Priority 2: Specific state redirect
-    elseif ($redirect_state) {
-        $state_post = get_post($redirect_state);
-        if ($state_post && $state_post->post_type === 'duinav_state') {
-            $redirect_url = get_permalink($state_post);
+    // Priority 2: User's saved state
+    elseif (!$redirect_url) {
+        $user_state_id = get_user_meta($user_verify->ID, 'user_state', true);
+        if ($user_state_id) {
+            $state_post = get_post($user_state_id);
+            if ($state_post && $state_post->post_type === 'duinav_state' && $state_post->post_status === 'publish') {
+                $redirect_url = get_permalink($state_post) . 'dashboard/';
+            }
         }
     }
     
@@ -807,10 +842,13 @@ function duinav_ajax_login_handler() {
     
     if (!empty($redirect_to)) {
         $redirect_url = $redirect_to;
-    } elseif ($redirect_state) {
-        $state_post = get_post($redirect_state);
-        if ($state_post && $state_post->post_type === 'duinav_state') {
-            $redirect_url = get_permalink($state_post);
+    } elseif (!$redirect_url) {
+        $user_state_id = get_user_meta($user_verify->ID, 'user_state', true);
+        if ($user_state_id) {
+            $state_post = get_post($user_state_id);
+            if ($state_post && $state_post->post_type === 'duinav_state' && $state_post->post_status === 'publish') {
+                $redirect_url = get_permalink($state_post) . 'dashboard/';
+            }
         }
     }
     

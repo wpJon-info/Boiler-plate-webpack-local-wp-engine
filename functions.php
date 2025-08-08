@@ -204,3 +204,14 @@ add_action('wp_head', 'duinav_track_lesson_views');
  * States allow for state-specific module organization
  * Each state can have its own set of modules and lessons
  */
+
+
+// ===================================
+// ADMIN & DEBUG
+// ===================================
+
+// Admin-specific functionality
+if (is_admin()) {
+    duinav_require('admin/debug-functions.php');
+    duinav_require('admin/user-state.php');  // ADD THIS LINE
+}

@@ -82,6 +82,22 @@ get_header();
                 <!-- Password strength indicator will be inserted here by JavaScript -->
             </div>
 
+            <div class="form-group">
+                <label for="user_state">Your State</label>
+                <?php
+                // Get Florida state
+                $florida_state = get_page_by_path('florida', OBJECT, 'duinav_state');
+                $florida_state_id = $florida_state ? $florida_state->ID : '';
+                ?>
+                <input type="text" 
+                       id="user_state_display" 
+                       class="form-input" 
+                       value="Florida" 
+                       disabled
+                       style="background-color: #f5f5f5; cursor: not-allowed;">
+                <input type="hidden" name="user_state" value="<?php echo esc_attr($florida_state_id); ?>">
+            </div>
+
             <!-- Honeypot field - hidden from real users -->
             <div class="form-group" style="position: absolute; left: -9999px; top: -9999px;">
                 <label for="website">Website</label>
@@ -94,6 +110,7 @@ get_header();
                 <input type="text" id="phone" name="duinav_phone" tabindex="-1" autocomplete="off">
             </div>
 
+            <?php /* Commented out for now - Account Type Selection
             <div class="user-type-selection">
                 <h3 class="selection-title">Choose Your Account Type <span class="required" aria-label="required">*</span></h3>
                 <div id="user-type-error" class="field-error" role="alert"></div>
@@ -128,6 +145,10 @@ get_header();
                     </div>
                 </div>
             </div>
+            */ ?>
+
+            <!-- Default to User A for now -->
+            <input type="hidden" name="is_user_a" value="1">
 
             <!-- Timestamp field for additional bot detection -->
             <input type="hidden" name="duinav_registration_time" value="<?php echo time(); ?>">
