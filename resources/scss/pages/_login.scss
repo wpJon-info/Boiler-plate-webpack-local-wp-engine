@@ -1,3 +1,4 @@
+// Enhanced Login Page Styles with Security & Validation Support
 .login-container {
     display: flex;
     justify-content: center;
@@ -15,6 +16,22 @@
     padding: 50px;
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    position: relative;
+    
+    // Loading state overlay
+    &.is-submitting {
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            z-index: 10;
+        }
+    }
 
     @media (max-width: 768px) {
         padding: 30px 25px;
@@ -43,9 +60,20 @@
     font-size: 1rem;
 }
 
+// Message container for dynamic messages
+.login-messages {
+    margin-bottom: 20px;
+    
+    .message {
+        animation: slideInDown 0.3s ease-out;
+    }
+}
+
+// Form styles
 .login-form-inner {
     .form-group {
         margin-bottom: 25px;
+        position: relative;
 
         label {
             display: block;
@@ -53,6 +81,11 @@
             color: #333;
             margin-bottom: 8px;
             font-size: 0.95rem;
+            
+            .required {
+                color: #e53e3e;
+                margin-left: 2px;
+            }
         }
     }
 
@@ -72,9 +105,75 @@
             background: white;
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
         }
+        
+        // Error state
+        &.error {
+            border-color: #e53e3e;
+            background-color: #fff5f5;
+            
+            &:focus {
+                box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
+            }
+        }
+        
+        // Success state
+        &.success {
+            border-color: #38a169;
+            background-color: #f0fff4;
+            
+            &:focus {
+                box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.1);
+            }
+        }
+        
+        // Disabled state
+        &:disabled {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+    }
+    
+    // Password input wrapper for toggle button
+    .password-input-wrapper {
+        position: relative;
+        
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            font-size: 1.2rem;
+            color: #666;
+            transition: color 0.3s ease;
+            
+            &:hover {
+                color: #333;
+            }
+            
+            &:focus {
+                outline: 2px solid #667eea;
+                outline-offset: 2px;
+                border-radius: 4px;
+            }
+        }
     }
 }
 
+// Field error messages
+.field-error {
+    display: block;
+    color: #e53e3e;
+    font-size: 0.875rem;
+    margin-top: 5px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+// Form options (remember me & forgot password)
 .form-options {
     display: flex;
     justify-content: space-between;
@@ -88,6 +187,7 @@
     }
 }
 
+// Custom checkbox
 .remember-me {
     display: flex;
     align-items: center;
@@ -134,6 +234,10 @@
             display: block;
         }
     }
+    
+    input[type="checkbox"]:focus ~ .checkmark {
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
 
     &:hover .checkmark {
         border-color: #667eea;
@@ -151,8 +255,15 @@
         color: #5a67d8;
         text-decoration: underline;
     }
+    
+    &:focus {
+        outline: 2px solid #667eea;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
 }
 
+// Submit button
 .submit-btn {
     width: 100%;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -165,17 +276,55 @@
     cursor: pointer;
     transition: all 0.3s ease;
     margin-top: 10px;
+    position: relative;
+    overflow: hidden;
 
-    &:hover {
+    &:hover:not(:disabled) {
         transform: translateY(-2px);
         box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
     }
 
-    &:active {
+    &:active:not(:disabled) {
         transform: translateY(0);
+    }
+    
+    &:focus {
+        outline: 2px solid #667eea;
+        outline-offset: 2px;
+    }
+    
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+        transform: none !important;
+    }
+    
+    // Loading state
+    &.loading {
+        color: transparent;
+        
+        .btn-text {
+            visibility: hidden;
+        }
+        
+        &::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
     }
 }
 
+// Form footer
 .form-footer {
     text-align: center;
     margin-top: 30px;
@@ -198,15 +347,30 @@
             color: #5a67d8;
             text-decoration: underline;
         }
+        
+        &:focus {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
     }
 }
 
-// Message styles (consistent with signup)
+// Message styles
 .message {
-    padding: 15px;
+    padding: 15px 20px;
     border-radius: 12px;
     margin-bottom: 20px;
     font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeIn 0.3s ease-out;
+    
+    .message-icon {
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
 
     &.success {
         background: #d1f2eb;
@@ -219,29 +383,106 @@
         color: #922b21;
         border: 2px solid #ec7063;
     }
+    
+    &.warning {
+        background: #fcf3cf;
+        color: #7d6608;
+        border: 2px solid #f8c471;
+    }
+    
+    &.info {
+        background: #d6eaf8;
+        color: #1b4f72;
+        border: 2px solid #85c1e9;
+    }
 }
-.submit-btn {
-    &.loading {
-        position: relative;
-        color: transparent;
 
-        &::after {
-            content: "";
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            top: 50%;
-            left: 50%;
-            margin-left: -10px;
-            margin-top: -10px;
-            border: 2px solid #ffffff;
-            border-radius: 50%;
-            border-top-color: transparent;
-            animation: spin 1s ease-in-out infinite;
-        }
+// Honeypot fields (hidden)
+.duinav-hp-container {
+    position: absolute;
+    left: -9999px;
+    height: 0;
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.duinav-hp {
+    position: absolute;
+    left: -9999px;
+}
+
+// reCAPTCHA styling
+.g-recaptcha {
+    margin: 20px 0;
+    transform: scale(0.98);
+    transform-origin: 0 0;
+    
+    @media (max-width: 400px) {
+        transform: scale(0.85);
+    }
+}
+
+// Debug info (only shown in dev mode)
+.debug-info {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+    
+    p {
+        margin: 5px 0;
+        font-family: monospace;
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+}
+
+// Animations
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to { 
+        transform: rotate(360deg); 
+    }
+}
+
+// Accessibility - Focus visible for keyboard navigation
+.login-form *:focus-visible {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+// Print styles
+@media print {
+    .login-container {
+        background: white;
+    }
+    
+    .login-form {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
 }

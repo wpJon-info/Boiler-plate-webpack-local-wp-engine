@@ -1,27 +1,139 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // Get checkbox elements
+    // Get form elements
+    const form = document.getElementById('signupForm');
     const userACheckbox = document.getElementById('user_a');
     const userBCheckbox = document.getElementById('user_b');
+    const firstnameInput = document.getElementById('firstname');
+    const emailInput = document.getElementById('email');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
 
     // Ensure only one checkbox can be selected at a time
     if (userACheckbox && userBCheckbox) {
         userACheckbox.addEventListener('change', function() {
             if (this.checked) {
                 userBCheckbox.checked = false;
+                clearError('user-type-error');
             }
         });
 
         userBCheckbox.addEventListener('change', function() {
             if (this.checked) {
                 userACheckbox.checked = false;
+                clearError('user-type-error');
             }
         });
     }
 
+    // Real-time validation functions
+    function validateField(input, validationFn) {
+        const result = validationFn(input.value);
+        const errorElement = document.getElementById(input.id + '-error');
+        
+        if (result.errors.length > 0) {
+            input.classList.add('error');
+            input.setAttribute('aria-invalid', 'true');
+            if (errorElement) {
+                errorElement.textContent = result.errors[0];
+                errorElement.style.display = 'block';
+            }
+            return false;
+        } else {
+            input.classList.remove('error');
+            input.setAttribute('aria-invalid', 'false');
+            if (errorElement) {
+                errorElement.textContent = '';
+                errorElement.style.display = 'none';
+            }
+            return true;
+        }
+    }
+
+    function clearError(errorId) {
+        const errorElement = document.getElementById(errorId);
+        if (errorElement) {
+            errorElement.textContent = '';
+            errorElement.style.display = 'none';
+        }
+    }
+
+    // Validation rules
+    function validateFirstname(value) {
+        const errors = [];
+        value = value.trim();
+        
+        if (!value) {
+            errors.push('First name is required.');
+        } else if (value.length < 2) {
+            errors.push('First name must be at least 2 characters long.');
+        } else if (value.length > 50) {
+            errors.push('First name must not exceed 50 characters.');
+        } else if (!/^[a-zA-Z\s\-']+$/.test(value)) {
+            errors.push('First name can only contain letters, spaces, hyphens, and apostrophes.');
+        }
+        
+        return { errors };
+    }
+
+    function validateEmail(value) {
+        const errors = [];
+        value = value.trim().toLowerCase();
+        
+        if (!value) {
+            errors.push('Email address is required.');
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+            errors.push('Please enter a valid email address.');
+        } else if (value.length > 100) {
+            errors.push('Email address is too long.');
+        }
+        
+        return { errors };
+    }
+
+    function validateUsername(value) {
+        const errors = [];
+        value = value.trim().toLowerCase();
+        
+        if (!value) {
+            errors.push('Username is required.');
+        } else if (value.length < 3) {
+            errors.push('Username must be at least 3 characters long.');
+        } else if (value.length > 60) {
+            errors.push('Username must not exceed 60 characters.');
+        } else if (!/^[a-z]/.test(value)) {
+            errors.push('Username must start with a letter.');
+        } else if (!/^[a-z][a-z0-9_-]*$/.test(value)) {
+            errors.push('Username can only contain lowercase letters, numbers, underscores, and hyphens.');
+        }
+        
+        return { errors };
+    }
+
+    // Add real-time validation
+    if (firstnameInput) {
+        firstnameInput.addEventListener('blur', function() {
+            validateField(this, validateFirstname);
+        });
+    }
+
+    if (emailInput) {
+        emailInput.addEventListener('blur', function() {
+            validateField(this, validateEmail);
+        });
+    }
+
+    if (usernameInput) {
+        usernameInput.addEventListener('blur', function() {
+            validateField(this, validateUsername);
+        });
+        
+        // Auto-lowercase username as user types
+        usernameInput.addEventListener('input', function() {
+            this.value = this.value.toLowerCase();
+        });
+    }
+
     // Password strength checker
-    const passwordInput = document.getElementById('password');
-    const form = document.getElementById('signupForm');
-    
     if (passwordInput) {
         // Create password strength indicator
         const passwordStrengthDiv = document.createElement('div');
@@ -44,8 +156,13 @@ document.addEventListener('DOMContentLoaded', function() {
             </ul>
         `;
         
-        // Insert after password input
-        passwordInput.parentNode.insertBefore(passwordStrengthDiv, passwordInput.nextSibling);
+        // Insert after password input but before error span
+        const passwordError = document.getElementById('password-error');
+        if (passwordError) {
+            passwordInput.parentNode.insertBefore(passwordStrengthDiv, passwordError);
+        } else {
+            passwordInput.parentNode.appendChild(passwordStrengthDiv);
+        }
         
         // Check password on input
         passwordInput.addEventListener('input', function() {
@@ -57,19 +174,64 @@ document.addEventListener('DOMContentLoaded', function() {
         passwordInput.addEventListener('focus', function() {
             passwordStrengthDiv.classList.add('show-requirements');
         });
-        
-        // Prevent form submission if password is weak
-        if (form) {
-            form.addEventListener('submit', function(e) {
-                const result = checkPasswordStrength(passwordInput.value);
-                if (result.score < 3) {
-                    e.preventDefault();
-                    passwordInput.classList.add('error');
-                    passwordStrengthDiv.classList.add('error-shake');
-                    setTimeout(() => passwordStrengthDiv.classList.remove('error-shake'), 500);
+    }
+
+    // Form submission validation
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+            const errors = [];
+
+            // Validate all fields
+            if (!validateField(firstnameInput, validateFirstname)) {
+                isValid = false;
+                errors.push('Please correct the first name field.');
+            }
+
+            if (!validateField(emailInput, validateEmail)) {
+                isValid = false;
+                errors.push('Please correct the email field.');
+            }
+
+            if (!validateField(usernameInput, validateUsername)) {
+                isValid = false;
+                errors.push('Please correct the username field.');
+            }
+
+            // Check password strength
+            const passwordResult = checkPasswordStrength(passwordInput.value);
+            if (passwordResult.score < 3 || !passwordResult.allRequirementsMet) {
+                isValid = false;
+                passwordInput.classList.add('error');
+                passwordStrengthDiv.classList.add('error-shake');
+                setTimeout(() => passwordStrengthDiv.classList.remove('error-shake'), 500);
+                errors.push('Please create a stronger password.');
+            }
+
+            // Check user type selection
+            if (!userACheckbox.checked && !userBCheckbox.checked) {
+                isValid = false;
+                const userTypeError = document.getElementById('user-type-error');
+                if (userTypeError) {
+                    userTypeError.textContent = 'Please select an account type.';
+                    userTypeError.style.display = 'block';
                 }
-            });
-        }
+                errors.push('Please select an account type.');
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                
+                // Focus on first error field
+                const firstError = form.querySelector('.error');
+                if (firstError) {
+                    firstError.focus();
+                }
+                
+                // Show summary error if needed
+                console.error('Form validation errors:', errors);
+            }
+        });
     }
     
     function checkPasswordStrength(password) {

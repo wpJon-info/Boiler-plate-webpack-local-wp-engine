@@ -259,7 +259,7 @@ get_header();
                                     </div>
                                     
                                     <div class="module-info">
-                                        <h3><?php echo esc_html('Module ' . $module_id . ': ' . $module['title']); ?></h3>
+                                        <h3><?php echo esc_html($module['title']); ?></h3>
                                         <p><?php echo esc_html($module['description']); ?></p>
                                         <?php if (!$is_state_post && $module['state_name']): ?>
                                             <span class="module-state-badge"><?php echo esc_html($module['state_name']); ?></span>

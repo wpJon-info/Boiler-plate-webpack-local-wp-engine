@@ -566,3 +566,157 @@ function duinav_acf_admin_notices() {
     }
 }
 add_action('admin_notices', 'duinav_acf_admin_notices');
+
+
+/**
+ * Register ACF Field Group for Lesson Learning Objectives
+ * Since we can't use repeater fields in free version, we'll create 5 individual fields
+ */
+if( function_exists('acf_add_local_field_group') ):
+
+acf_add_local_field_group(array(
+    'key' => 'group_lesson_learning_objectives',
+    'title' => 'Learning Objectives',
+    'fields' => array(
+        // Enable/Disable custom objectives
+        array(
+            'key' => 'field_use_custom_objectives',
+            'label' => 'Use Custom Learning Objectives',
+            'name' => 'use_custom_objectives',
+            'type' => 'true_false',
+            'instructions' => 'Enable this to use custom learning objectives instead of the default ones.',
+            'default_value' => 0,
+            'ui' => 1,
+            'ui_on_text' => 'Custom',
+            'ui_off_text' => 'Default',
+        ),
+        
+        // Learning Objective 1
+        array(
+            'key' => 'field_learning_objective_1',
+            'label' => 'Learning Objective 1',
+            'name' => 'learning_objective_1',
+            'type' => 'text',
+            'instructions' => 'Enter the first learning objective for this lesson.',
+            'conditional_logic' => array(
+                array(
+                    array(
+                        'field' => 'field_use_custom_objectives',
+                        'operator' => '==',
+                        'value' => '1',
+                    ),
+                ),
+            ),
+            'wrapper' => array(
+                'width' => '',
+                'class' => '',
+                'id' => '',
+            ),
+            'default_value' => '',
+            'placeholder' => 'e.g., Understand the legal implications of a DUI arrest',
+            'prepend' => '✓',
+        ),
+        
+        // Learning Objective 2
+        array(
+            'key' => 'field_learning_objective_2',
+            'label' => 'Learning Objective 2',
+            'name' => 'learning_objective_2',
+            'type' => 'text',
+            'instructions' => 'Enter the second learning objective for this lesson.',
+            'conditional_logic' => array(
+                array(
+                    array(
+                        'field' => 'field_use_custom_objectives',
+                        'operator' => '==',
+                        'value' => '1',
+                    ),
+                ),
+            ),
+            'default_value' => '',
+            'placeholder' => 'e.g., Learn about DMV hearing procedures and deadlines',
+            'prepend' => '✓',
+        ),
+        
+        // Learning Objective 3
+        array(
+            'key' => 'field_learning_objective_3',
+            'label' => 'Learning Objective 3',
+            'name' => 'learning_objective_3',
+            'type' => 'text',
+            'instructions' => 'Enter the third learning objective for this lesson.',
+            'conditional_logic' => array(
+                array(
+                    array(
+                        'field' => 'field_use_custom_objectives',
+                        'operator' => '==',
+                        'value' => '1',
+                    ),
+                ),
+            ),
+            'default_value' => '',
+            'placeholder' => 'e.g., Identify key steps to take immediately after arrest',
+            'prepend' => '✓',
+        ),
+        
+        // Learning Objective 4
+        array(
+            'key' => 'field_learning_objective_4',
+            'label' => 'Learning Objective 4',
+            'name' => 'learning_objective_4',
+            'type' => 'text',
+            'instructions' => 'Enter the fourth learning objective for this lesson (optional).',
+            'conditional_logic' => array(
+                array(
+                    array(
+                        'field' => 'field_use_custom_objectives',
+                        'operator' => '==',
+                        'value' => '1',
+                    ),
+                ),
+            ),
+            'default_value' => '',
+            'placeholder' => 'e.g., Know your rights and responsibilities',
+            'prepend' => '✓',
+        ),
+        
+        // Learning Objective 5
+        array(
+            'key' => 'field_learning_objective_5',
+            'label' => 'Learning Objective 5',
+            'name' => 'learning_objective_5',
+            'type' => 'text',
+            'instructions' => 'Enter the fifth learning objective for this lesson (optional).',
+            'conditional_logic' => array(
+                array(
+                    array(
+                        'field' => 'field_use_custom_objectives',
+                        'operator' => '==',
+                        'value' => '1',
+                    ),
+                ),
+            ),
+            'default_value' => '',
+            'placeholder' => 'e.g., Prepare for potential outcomes and next steps',
+            'prepend' => '✓',
+        ),
+    ),
+    'location' => array(
+        array(
+            array(
+                'param' => 'post_type',
+                'operator' => '==',
+                'value' => 'duinav_lesson',
+            ),
+        ),
+    ),
+    'menu_order' => 5,
+    'position' => 'normal',
+    'style' => 'default',
+    'label_placement' => 'top',
+    'instruction_placement' => 'label',
+    'active' => true,
+    'description' => 'Custom learning objectives for this lesson',
+));
+
+endif;

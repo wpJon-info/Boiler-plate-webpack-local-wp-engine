@@ -14,30 +14,71 @@ get_header();
         </div>
 
         <?php if (isset($_GET['error'])) : ?>
-            <div class="message error"><?php echo esc_html(urldecode($_GET['error'])); ?></div>
+            <div class="message error" role="alert"><?php echo esc_html(urldecode($_GET['error'])); ?></div>
         <?php endif; ?>
 
-        <form method="POST" action="" id="signupForm" class="registration-form">
+        <form method="POST" action="" id="signupForm" class="registration-form" novalidate>
             <?php wp_nonce_field('custom_registration', 'registration_nonce'); ?>
             
             <div class="form-group">
-                <label for="firstname">First Name</label>
-                <input type="text" id="firstname" name="firstname" class="form-input" required>
+                <label for="firstname">First Name <span class="required" aria-label="required">*</span></label>
+                <input type="text" 
+                       id="firstname" 
+                       name="firstname" 
+                       class="form-input" 
+                       required 
+                       aria-required="true"
+                       aria-describedby="firstname-error"
+                       minlength="2"
+                       maxlength="50"
+                       pattern="[a-zA-Z\s\-']+"
+                       title="First name can only contain letters, spaces, hyphens, and apostrophes">
+                <span id="firstname-error" class="field-error" role="alert"></span>
             </div>
 
             <div class="form-group">
-                <label for="email">Email Address</label>
-                <input type="email" id="email" name="email" class="form-input" required>
+                <label for="email">Email Address <span class="required" aria-label="required">*</span></label>
+                <input type="email" 
+                       id="email" 
+                       name="email" 
+                       class="form-input" 
+                       required 
+                       aria-required="true"
+                       aria-describedby="email-error"
+                       maxlength="100"
+                       title="Please enter a valid email address">
+                <span id="email-error" class="field-error" role="alert"></span>
             </div>
 
             <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" class="form-input" required>
+                <label for="username">Username <span class="required" aria-label="required">*</span></label>
+                <input type="text" 
+                       id="username" 
+                       name="username" 
+                       class="form-input" 
+                       required 
+                       aria-required="true"
+                       aria-describedby="username-error"
+                       minlength="3"
+                       maxlength="60"
+                       pattern="[a-z][a-z0-9_-]+"
+                       title="Username must start with a letter and can only contain lowercase letters, numbers, underscores, and hyphens">
+                <span id="username-error" class="field-error" role="alert"></span>
             </div>
 
             <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" class="form-input" required>
+                <label for="password">Password <span class="required" aria-label="required">*</span></label>
+                <input type="password" 
+                       id="password" 
+                       name="password" 
+                       class="form-input" 
+                       required 
+                       aria-required="true"
+                       aria-describedby="password-error"
+                       minlength="8"
+                       maxlength="128"
+                       title="Password must be at least 8 characters long">
+                <span id="password-error" class="field-error" role="alert"></span>
                 <!-- Password strength indicator will be inserted here by JavaScript -->
             </div>
 
@@ -54,11 +95,16 @@ get_header();
             </div>
 
             <div class="user-type-selection">
-                <h3 class="selection-title">Choose Your Account Type</h3>
+                <h3 class="selection-title">Choose Your Account Type <span class="required" aria-label="required">*</span></h3>
+                <div id="user-type-error" class="field-error" role="alert"></div>
                 
                 <div class="checkbox-options">
                     <div class="checkbox-option">
-                        <input type="checkbox" id="user_a" name="is_user_a" value="1">
+                        <input type="checkbox" 
+                               id="user_a" 
+                               name="is_user_a" 
+                               value="1"
+                               aria-describedby="user-type-error">
                         <label for="user_a" class="checkbox-card">
                             <div class="option-content">
                                 <div class="option-title">User A</div>
@@ -68,7 +114,11 @@ get_header();
                     </div>
 
                     <div class="checkbox-option">
-                        <input type="checkbox" id="user_b" name="is_user_b" value="1">
+                        <input type="checkbox" 
+                               id="user_b" 
+                               name="is_user_b" 
+                               value="1"
+                               aria-describedby="user-type-error">
                         <label for="user_b" class="checkbox-card">
                             <div class="option-content">
                                 <div class="option-title">User B</div>
@@ -85,6 +135,8 @@ get_header();
             <button type="submit" class="submit-btn" name="register_user">
                 Create Account
             </button>
+            
+            <p class="form-note"><span class="required">*</span> indicates required fields</p>
         </form>
 
         <div class="form-footer">

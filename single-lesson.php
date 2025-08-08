@@ -259,13 +259,43 @@ get_header();
                 </div>
 
                 <?php 
-                // Display lesson objectives if available
-                $content = get_the_content();
-                if (strpos($content, '<h3>') !== false || strpos($content, '<ul>') !== false) : ?>
-                    <div class="lesson-objectives">
-                        <?php the_content(); ?>
-                    </div>
-                <?php else : ?>
+                // Check if custom objectives are enabled
+                $use_custom_objectives = get_field('use_custom_objectives', $lesson_id);
+
+                if ($use_custom_objectives) {
+                    // Get custom learning objectives
+                    $objectives = array();
+                    for ($i = 1; $i <= 5; $i++) {
+                        $objective = get_field('learning_objective_' . $i, $lesson_id);
+                        if (!empty($objective)) {
+                            $objectives[] = $objective;
+                        }
+                    }
+                    
+                    // Display custom objectives if any exist
+                    if (!empty($objectives)) : ?>
+                        <div class="lesson-objectives">
+                            <h3 class="objectives-title"><?php _e('What you\'ll learn:', 'duinav'); ?></h3>
+                            <ul class="objectives-list">
+                                <?php foreach ($objectives as $objective) : ?>
+                                    <li><?php echo esc_html($objective); ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </div>
+                    <?php else : ?>
+                        <!-- Fallback to default if no custom objectives entered -->
+                        <div class="lesson-objectives">
+                            <h3 class="objectives-title"><?php _e('What you\'ll learn:', 'duinav'); ?></h3>
+                            <ul class="objectives-list">
+                                <li><?php _e('Key concepts and fundamentals', 'duinav'); ?></li>
+                                <li><?php _e('Practical applications and examples', 'duinav'); ?></li>
+                                <li><?php _e('Best practices and recommendations', 'duinav'); ?></li>
+                            </ul>
+                        </div>
+                    <?php endif;
+                } else {
+                    // Display default objectives
+                    ?>
                     <div class="lesson-objectives">
                         <h3 class="objectives-title"><?php _e('What you\'ll learn:', 'duinav'); ?></h3>
                         <ul class="objectives-list">
@@ -274,10 +304,12 @@ get_header();
                             <li><?php _e('Best practices and recommendations', 'duinav'); ?></li>
                         </ul>
                     </div>
-                <?php endif; ?>
+                    <?php
+                }
+                ?>
 
                 <div class="lesson-objectives">
-                    <h3 class="objectives-title"><?php _e('What you\'ll learn:', 'duinav'); ?></h3>
+                    <h3 class="objectives-title"><?php _e('Lesson Content:', 'duinav'); ?></h3>
                     <div class="lesson-full-content">
                         <?php 
                         global $post;

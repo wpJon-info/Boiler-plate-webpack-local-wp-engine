@@ -48,7 +48,12 @@ function duinav_register_states_cpt() {
         'show_ui'            => true,
         'show_in_menu'       => true,
         'query_var'          => true,
-        'rewrite'            => array('slug' => 'state'),
+        'rewrite'            => array(
+            'slug' => 'state',
+            'with_front' => false,
+            'pages' => false,
+            'feeds' => false
+        ),
         'capability_type'    => 'post',
         'has_archive'        => false,
         'hierarchical'       => false,
@@ -100,7 +105,10 @@ function duinav_register_module_cpt() {
         'show_ui'            => true,
         'show_in_menu'       => true,
         'query_var'          => true,
-        'rewrite'            => array('slug' => 'module'),
+        'rewrite'            => array(
+            'slug' => 'state/%state%/module',
+            'with_front' => false
+        ),
         'capability_type'    => 'post',
         'has_archive'        => true,
         'hierarchical'       => false,
@@ -152,7 +160,10 @@ function duinav_register_lesson_cpt() {
         'show_ui'            => true,
         'show_in_menu'       => true,
         'query_var'          => true,
-        'rewrite'            => array('slug' => 'lesson'),
+        'rewrite'            => array(
+            'slug' => 'state/%state%/lesson',
+            'with_front' => false
+        ),
         'capability_type'    => 'post',
         'has_archive'        => true,
         'hierarchical'       => false,
@@ -165,6 +176,130 @@ function duinav_register_lesson_cpt() {
     register_post_type('duinav_lesson', $args);
 }
 add_action('init', 'duinav_register_lesson_cpt');
+
+
+
+
+/**
+ * Add state_view as a query var
+ */
+add_filter('query_vars', 'duinav_add_state_query_vars');
+function duinav_add_state_query_vars($vars) {
+    $vars[] = 'state_view';
+    return $vars;
+}
+
+/**
+ * Add rewrite rules for lessons, modules, and state dashboard
+ */
+add_action('init', 'duinav_add_rewrite_rules', 10);
+function duinav_add_rewrite_rules() {
+    // Add rules for state dashboard pages
+    add_rewrite_rule(
+        '^state/([^/]+)/dashboard/?$',
+        'index.php?duinav_state=$matches[1]&state_view=dashboard',
+        'top'
+    );
+    
+    // Keep the regular state view
+    add_rewrite_rule(
+        '^state/([^/]+)/?$',
+        'index.php?duinav_state=$matches[1]',
+        'top'
+    );
+    
+    // Add rules for lessons with state
+    add_rewrite_rule(
+        '^state/([^/]+)/lesson/([^/]+)/?$',
+        'index.php?duinav_lesson=$matches[2]',
+        'top'
+    );
+    
+    // Add rules for modules with state
+    add_rewrite_rule(
+        '^state/([^/]+)/module/([^/]+)/?$',
+        'index.php?duinav_module=$matches[2]',
+        'top'
+    );
+}
+
+/**
+ * Use dashboard template for state dashboard URLs
+ */
+add_filter('template_include', 'duinav_state_template_router');
+function duinav_state_template_router($template) {
+    // Check if we're viewing a state with dashboard view
+    if (is_singular('duinav_state') && get_query_var('state_view') === 'dashboard') {
+        $dashboard_template = locate_template('page-dashboard.php');
+        if ($dashboard_template) {
+            return $dashboard_template;
+        }
+    }
+    
+    return $template;
+}
+
+/**
+ * Filter permalinks for lessons and modules (NOT states)
+ */
+add_filter('post_type_link', 'duinav_cpt_permalinks', 10, 2);
+function duinav_cpt_permalinks($permalink, $post) {
+    // Handle lessons
+    if ($post->post_type === 'duinav_lesson') {
+        // Get the parent module
+        $parent_type = get_field('parent_type', $post->ID) ?: 'module';
+        
+        if ($parent_type === 'lesson_course') {
+            // For course-based lessons
+            $parent_course = get_field('parent_lesson_course', $post->ID);
+            if ($parent_course) {
+                $parent_module = get_field('parent_module', $parent_course->ID);
+            } else {
+                $parent_module = null;
+            }
+        } else {
+            // For module-based lessons
+            $parent_module = get_field('parent_module', $post->ID);
+        }
+        
+        if (!$parent_module) {
+            // No parent module, remove state placeholder
+            return str_replace('state/%state%/', '', $permalink);
+        }
+        
+        // Get the state from the module
+        $state = get_field('module_state', $parent_module->ID);
+        if (!$state) {
+            // No state, remove state placeholder
+            return str_replace('state/%state%/', '', $permalink);
+        }
+        
+        // Replace the placeholder with actual state slug
+        return str_replace('%state%', $state->post_name, $permalink);
+    }
+    
+    // Handle modules
+    if ($post->post_type === 'duinav_module') {
+        // Get the state from the module
+        $state = get_field('module_state', $post->ID);
+        if (!$state) {
+            // No state, remove state placeholder
+            return str_replace('state/%state%/', '', $permalink);
+        }
+        
+        // Replace the placeholder with actual state slug
+        return str_replace('%state%', $state->post_name, $permalink);
+    }
+    
+    return $permalink;
+}
+
+/**
+ * Helper function to get the dashboard URL for a state
+ */
+function duinav_get_state_dashboard_url($state_id) {
+    return trailingslashit(get_permalink($state_id)) . 'dashboard/';
+}
 
 /**
  * Flush rewrite rules on activation
@@ -314,3 +449,51 @@ function duinav_sortable_columns($columns) {
 }
 add_filter('manage_edit-duinav_module_sortable_columns', 'duinav_sortable_columns');
 add_filter('manage_edit-duinav_lesson_sortable_columns', 'duinav_sortable_columns');
+
+/**
+ * Redirect old lesson URLs to new hierarchical URLs
+ * This ensures backward compatibility
+ */
+add_action('template_redirect', 'duinav_redirect_old_lesson_urls');
+function duinav_redirect_old_lesson_urls() {
+    // Only run on 404 pages
+    if (!is_404()) {
+        return;
+    }
+    
+    // Check if this might be an old lesson URL
+    $request_uri = $_SERVER['REQUEST_URI'];
+    if (preg_match('/^\/lesson\/([^\/]+)\/?$/', $request_uri, $matches)) {
+        $lesson_slug = $matches[1];
+        
+        // Try to find the lesson
+        $lesson = get_page_by_path($lesson_slug, OBJECT, 'duinav_lesson');
+        if ($lesson) {
+            // Get the new URL
+            $new_url = get_permalink($lesson->ID);
+            if ($new_url) {
+                wp_redirect($new_url, 301);
+                exit;
+            }
+        }
+    }
+}
+
+/**
+ * Redirect state base URLs to dashboard
+ */
+add_action('template_redirect', 'duinav_redirect_state_to_dashboard');
+function duinav_redirect_state_to_dashboard() {
+    // Check if we're on a single state page without the dashboard endpoint
+    if (is_singular('duinav_state') && !get_query_var('state_view')) {
+        $current_url = $_SERVER['REQUEST_URI'];
+        
+        // Check if URL doesn't already end with /dashboard
+        if (!preg_match('/\/dashboard\/?$/', $current_url)) {
+            // Redirect to dashboard view
+            $redirect_url = duinav_get_state_dashboard_url(get_the_ID());
+            wp_redirect($redirect_url, 301);
+            exit;
+        }
+    }
+}

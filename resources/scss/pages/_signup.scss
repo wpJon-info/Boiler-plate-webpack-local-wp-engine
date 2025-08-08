@@ -11,6 +11,43 @@
     pointer-events: none !important;
 }
 
+// Required field indicator
+.required {
+    color: #e74c3c;
+    font-weight: bold;
+    margin-left: 2px;
+}
+
+// Field error messages
+.field-error {
+    display: none;
+    color: #e74c3c;
+    font-size: 0.875rem;
+    margin-top: 5px;
+    font-weight: 500;
+}
+
+// Form note
+.form-note {
+    text-align: center;
+    font-size: 0.875rem;
+    color: #666;
+    margin-top: 15px;
+    font-style: italic;
+}
+
+// Invalid field styling
+.form-input[aria-invalid="true"] {
+    border-color: #e74c3c;
+    background-color: #fff8f8;
+}
+
+// User type error
+#user-type-error {
+    margin-bottom: 15px;
+    text-align: center;
+}
+
 
 
 .signup-container {
