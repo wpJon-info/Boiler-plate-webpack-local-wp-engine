@@ -11,6 +11,14 @@ if (!defined('ABSPATH')) {
 }
 
 /**
+ * Include the login AJAX handler from user-authentication.php
+ * The function duinav_ajax_login_handler is already defined there
+ */
+// The AJAX hooks are already added in user-authentication.php:
+// add_action('wp_ajax_nopriv_duinav_ajax_login', 'duinav_ajax_login_handler');
+// add_action('wp_ajax_duinav_ajax_login', 'duinav_ajax_login_handler');
+
+/**
  * Enhanced AJAX handler for user-specific progress updates
  */
 function duinav_ajax_handler() {
@@ -49,6 +57,7 @@ function duinav_ajax_handler() {
             $module_id = intval($_POST['module_id'] ?? 0);
             $lesson_id = intval($_POST['lesson_id'] ?? 0);
             $completed = intval($_POST['completed'] ?? 0) === 1;
+            $state_id = intval($_POST['state_id'] ?? 0) ?: null;
             
             error_log("DUINAV AJAX: Updating Module {$module_id}, Lesson {$lesson_id}, Completed: " . ($completed ? 'true' : 'false'));
             
@@ -65,7 +74,7 @@ function duinav_ajax_handler() {
             }
             
             // Update progress - this returns true/false, not progress array
-            $success = duinav_update_lesson_progress($module_id, $lesson_id, $user_id, $completed);
+            $success = duinav_update_lesson_progress($module_id, $lesson_id, $user_id, $completed, $state_id);
             
             if (!$success) {
                 error_log('DUINAV AJAX ERROR: Failed to update progress');
@@ -75,7 +84,7 @@ function duinav_ajax_handler() {
             error_log('DUINAV AJAX SUCCESS: Progress updated successfully');
             
             // Get updated progress data - this is the key fix
-            $updated_progress = duinav_get_user_progress($user_id);
+            $updated_progress = duinav_get_user_progress($user_id, $state_id);
             
             wp_send_json_success(array(
                 'message' => 'Progress updated successfully',
@@ -96,7 +105,8 @@ function duinav_ajax_handler() {
                 wp_send_json_error('Progress function not available');
             }
             
-            $progress = duinav_get_user_progress($user_id);
+            $state_id = intval($_POST['state_id'] ?? 0) ?: null;
+            $progress = duinav_get_user_progress($user_id, $state_id);
             wp_send_json_success(array(
                 'progress' => $progress,
                 'user_id' => $user_id
@@ -105,6 +115,7 @@ function duinav_ajax_handler() {
             
         case 'get_module_progress':
             $module_id = intval($_POST['module_id'] ?? 0);
+            $state_id = intval($_POST['state_id'] ?? 0) ?: null;
             
             if ($module_id < 1) {
                 wp_send_json_error('Invalid module ID');
@@ -114,7 +125,7 @@ function duinav_ajax_handler() {
                 wp_send_json_error('Module progress function not available');
             }
             
-            $module_progress = duinav_get_module_completion($module_id, $user_id);
+            $module_progress = duinav_get_module_completion($module_id, $user_id, $state_id);
             wp_send_json_success(array(
                 'module_progress' => $module_progress,
                 'module_id' => $module_id,
@@ -127,7 +138,8 @@ function duinav_ajax_handler() {
                 wp_send_json_error('Next lesson function not available');
             }
             
-            $next_lesson = duinav_get_next_lesson($user_id);
+            $state_id = intval($_POST['state_id'] ?? 0) ?: null;
+            $next_lesson = duinav_get_next_lesson($user_id, $state_id);
             wp_send_json_success(array(
                 'next_lesson' => $next_lesson,
                 'user_id' => $user_id

@@ -149,9 +149,39 @@ document.addEventListener('DOMContentLoaded', function() {
         formState.isSubmitting = true;
         
         try {
-            // Submit form via AJAX for better UX
-            const formData = new FormData(elements.form);
+            // Create FormData with explicit field values
+            const formData = new FormData();
+            
+            // Add the main form fields explicitly
+            formData.append('username_email', elements.usernameInput.value.trim());
+            formData.append('password', elements.passwordInput.value);
+            formData.append('remember_me', elements.rememberCheckbox && elements.rememberCheckbox.checked ? '1' : '0');
+            formData.append('login_nonce', elements.nonceField.value);
             formData.append('action', 'duinav_ajax_login');
+            
+            // Add other hidden fields
+            const wpHttpReferer = elements.form.querySelector('input[name="_wp_http_referer"]');
+            if (wpHttpReferer) {
+                formData.append('_wp_http_referer', wpHttpReferer.value);
+            }
+            
+            // Add honeypot fields (should be empty)
+            const honeypotFields = elements.form.querySelectorAll('.duinav-hp');
+            honeypotFields.forEach(field => {
+                formData.append(field.name, field.value);
+            });
+            
+            // Add timestamp
+            const timestampField = document.getElementById('duinav_login_timestamp');
+            if (timestampField) {
+                formData.append('duinav_login_timestamp', timestampField.value);
+            }
+            
+            // Debug log
+            console.log('Sending form data:');
+            for (let [key, value] of formData.entries()) {
+                console.log(key + ':', value);
+            }
             
             const response = await fetch(config.ajaxUrl, {
                 method: 'POST',

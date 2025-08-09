@@ -31,44 +31,19 @@ function duinav_get_dashboard_url($user_id = null) {
         }
     }
     
+    // Default to Florida state for ALL users (including those without a state)
+    $florida_state = get_page_by_path('florida', OBJECT, 'duinav_state');
+    if ($florida_state) {
+        return get_permalink($florida_state) . 'dashboard/';
+    }
+    
     // Then check if there's a state in the session or cookie
     if (isset($_COOKIE['duinav_last_state'])) {
         $state_id = intval($_COOKIE['duinav_last_state']);
         $state_post = get_post($state_id);
         if ($state_post && $state_post->post_type === 'duinav_state') {
-            return get_permalink($state_post);
+            return get_permalink($state_post) . 'dashboard/';
         }
-    }
-    
-    // Check if user has a default state assigned (future feature)
-    // You could add a user meta field for default state
-    if ($user_id) {
-        $user_state = get_user_meta($user_id, 'default_state', true);
-        if ($user_state) {
-            $state_post = get_post($user_state);
-            if ($state_post && $state_post->post_type === 'duinav_state') {
-                return get_permalink($state_post);
-            }
-        }
-    }
-    
-    // Default to Florida state
-    $florida_state = get_page_by_path('florida', OBJECT, 'duinav_state');
-    if ($florida_state) {
-        return get_permalink($florida_state);
-    }
-    
-    // If Florida doesn't exist, check if we only have one state - if so, use it
-    $states = get_posts(array(
-        'post_type' => 'duinav_state',
-        'posts_per_page' => -1,
-        'orderby' => 'title',
-        'order' => 'ASC',
-        'post_status' => 'publish'
-    ));
-    
-    if (count($states) === 1) {
-        return get_permalink($states[0]);
     }
     
     // Fall back to regular dashboard page if it exists
@@ -479,17 +454,9 @@ function duinav_handle_user_registration() {
         }
     }
     
-    // Validate user type selection
-    $is_user_a = isset($_POST['is_user_a']) && $_POST['is_user_a'] === '1';
-    $is_user_b = isset($_POST['is_user_b']) && $_POST['is_user_b'] === '1';
-    
-    if (!$is_user_a && !$is_user_b) {
-        $all_errors[] = 'Please select either User A or User B.';
-    }
-    
-    if ($is_user_a && $is_user_b) {
-        $all_errors[] = 'Please select only one user type.';
-    }
+    // Default to user_a since we removed the selection
+    $is_user_a = true;
+    $is_user_b = false;
     
     // If there are any validation errors, return them all
     if (!empty($all_errors)) {

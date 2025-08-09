@@ -178,12 +178,36 @@ function duinav_enqueue_page_asset($page_name) {
                         $localize_data['stateTitle'] = get_the_title();
                         $localize_data['stateCode'] = get_field('state_selector');
                     }
+                    $localize_data['logoutUrl'] = duinav_get_custom_logout_url();
                     break;
+                    
                 case 'single-lesson':
                     $localize_var = 'duinavSingleLessonData';
                     $localize_data['lessonId'] = get_the_ID();
                     $localize_data['debug'] = WP_DEBUG;
                     break;
+                    
+                case 'login':
+                    $localize_var = 'duinavLoginData';
+                    // This is what your login.js expects
+                    $localize_data = array(
+                        'ajaxurl' => admin_url('admin-ajax.php'),
+                        'nonce' => wp_create_nonce('duinav_ajax_nonce'),
+                        'homeUrl' => home_url(),
+                        'dashboardUrl' => function_exists('duinav_get_dashboard_url') ? duinav_get_dashboard_url() : home_url('/dashboard/')
+                    );
+                    break;
+                    
+                case 'signup':
+                    $localize_var = 'duinavSignupData';
+                    $localize_data = array(
+                        'ajaxurl' => admin_url('admin-ajax.php'),
+                        'nonce' => wp_create_nonce('duinav_ajax_nonce'),
+                        'homeUrl' => home_url(),
+                        'loginUrl' => get_permalink(get_page_by_path('login'))
+                    );
+                    break;
+                    
                 default:
                     $localize_var = "duinav" . ucfirst($page_name) . "Data";
             }
