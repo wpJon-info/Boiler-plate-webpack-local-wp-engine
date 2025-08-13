@@ -23,6 +23,7 @@ module.exports = {
     'js/pages/signup': path.resolve( process.cwd(), 'resources/js/pages', 'signup.js' ),
     'js/pages/single-lesson': path.resolve( process.cwd(), 'resources/js/pages', 'single-lesson.js' ),
     'js/pages/leads': path.resolve( process.cwd(), 'resources/js/pages', 'leads.js' ),
+    'js/pages/footer-page': path.resolve( process.cwd(), 'resources/js/pages', 'footer-page.js' ),
     
     // Main stylesheets - FIXED: Match functions.php expectations
     'style-style': path.resolve( process.cwd(), 'resources/scss', 'style.scss' ),
@@ -35,6 +36,7 @@ module.exports = {
     'pages/signup': path.resolve( process.cwd(), 'resources/scss/pages', '_signup.scss' ),
     'pages/leads': path.resolve( process.cwd(), 'resources/scss/pages', '_leads.scss' ),
     'pages/single-lesson': path.resolve( process.cwd(), 'resources/scss/pages', '_single-lesson.scss' ),
+    'pages/footer-page': path.resolve( process.cwd(), 'resources/scss/pages', '_footer-page.scss' ),
   },
   plugins: [
     // Include WP's plugin config.

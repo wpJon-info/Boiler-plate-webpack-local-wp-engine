@@ -1,0 +1,172 @@
+/*!***************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[4].use[1]!./node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[4].use[2]!./node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[4].use[3]!./resources/scss/pages/_footer-page.scss ***!
+  \***************************************************************************************************************************************************************************************************************************************************************/
+.footer-page-main {
+  background: #f8fafc;
+  min-height: 60vh;
+  padding: 60px 0;
+}
+
+.footer-page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 60px;
+}
+@media (max-width: 968px) {
+  .footer-page-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer-page-content {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 48px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+@media (max-width: 768px) {
+  .footer-page-content {
+    padding: 32px 24px;
+  }
+}
+
+.footer-page-header {
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 2px solid #e5e7eb;
+}
+
+.footer-page-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 16px 0;
+}
+@media (max-width: 768px) {
+  .footer-page-title {
+    font-size: 2rem;
+  }
+}
+
+.breadcrumbs {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+.breadcrumbs a {
+  color: #3b82f6;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.breadcrumbs a:hover {
+  color: #2563eb;
+}
+.breadcrumbs .separator {
+  margin: 0 8px;
+  color: #9ca3af;
+}
+.breadcrumbs .current {
+  color: #6b7280;
+}
+
+.footer-page-body {
+  color: #374151;
+  line-height: 1.8;
+}
+.footer-page-body h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 32px 0 16px 0;
+}
+.footer-page-body h2:first-child {
+  margin-top: 0;
+}
+.footer-page-body h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 24px 0 12px 0;
+}
+.footer-page-body p {
+  margin-bottom: 16px;
+}
+.footer-page-body ul, .footer-page-body ol {
+  margin: 16px 0;
+  padding-left: 24px;
+}
+.footer-page-body ul li, .footer-page-body ol li {
+  margin-bottom: 8px;
+}
+.footer-page-body a {
+  color: #3b82f6;
+  text-decoration: underline;
+}
+.footer-page-body a:hover {
+  color: #2563eb;
+}
+.footer-page-body blockquote {
+  border-left: 4px solid #3b82f6;
+  padding-left: 24px;
+  margin: 24px 0;
+  color: #4b5563;
+  font-style: italic;
+}
+
+.footer-page-meta {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+}
+.footer-page-meta .last-updated {
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin: 0;
+}
+
+@media (max-width: 968px) {
+  .footer-page-sidebar {
+    order: -1;
+  }
+}
+.footer-page-sidebar h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 16px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.footer-page-sidebar h3:not(:first-child) {
+  margin-top: 32px;
+}
+.footer-page-sidebar .footer-pages-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.footer-page-sidebar .footer-pages-list li {
+  margin-bottom: 12px;
+}
+.footer-page-sidebar .footer-pages-list a {
+  color: #6b7280;
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+  display: block;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+.footer-page-sidebar .footer-pages-list a:hover {
+  color: #3b82f6;
+  background: #f3f4f6;
+}
+.footer-page-sidebar .footer-pages-list a.current-page {
+  color: #3b82f6;
+  background: #eff6ff;
+  font-weight: 500;
+}
+
+/*# sourceMappingURL=footer-page.css.map*/

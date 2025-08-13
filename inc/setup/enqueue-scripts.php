@@ -17,17 +17,18 @@ function duinav_scripts() {
     // Load main compiled CSS
     $theme_dir = get_template_directory();
     $css_asset_file = $theme_dir . '/public/style-style.asset.php';
-    $css_file = $theme_dir . '/public/style-style-style.css';
+    $css_file = $theme_dir . '/public/style-style-style.css'; // This matches what webpack generates
     
     if (file_exists($css_asset_file) && file_exists($css_file)) {
         $css_asset = include $css_asset_file;
         wp_enqueue_style(
             'duinav-style',
-            get_theme_file_uri('public/style-style-style.css'),
+            get_theme_file_uri('public/style-style-style.css'), // This matches what webpack generates
             $css_asset['dependencies'],
             $css_asset['version']
         );
     } else {
+        // Fallback to theme root style.css if compiled version doesn't exist
         wp_enqueue_style('duinav-style', get_stylesheet_uri(), array(), _S_VERSION);
     }
     
@@ -107,6 +108,11 @@ function duinav_enqueue_page_specific_assets() {
     
     if (is_page_template('page-signup.php') || is_page('signup') || is_page('register')) {
         duinav_enqueue_page_asset('signup');
+    }
+    
+    // Footer page template assets
+    if (is_page_template('page-templates/footer-page.php')) {
+        duinav_enqueue_page_asset('footer-page');
     }
 }
 
@@ -205,6 +211,16 @@ function duinav_enqueue_page_asset($page_name) {
                         'nonce' => wp_create_nonce('duinav_ajax_nonce'),
                         'homeUrl' => home_url(),
                         'loginUrl' => get_permalink(get_page_by_path('login'))
+                    );
+                    break;
+                    
+                case 'footer-page':
+                    $localize_var = 'duinavFooterPageData';
+                    $localize_data = array(
+                        'ajaxurl' => admin_url('admin-ajax.php'),
+                        'nonce' => wp_create_nonce('duinav_ajax_nonce'),
+                        'pageId' => get_the_ID(),
+                        'homeUrl' => home_url()
                     );
                     break;
                     

@@ -1,0 +1,188 @@
+// Footer Page Template Styles
+// Save this as: resources/scss/pages/_footer-page.scss
+
+.footer-page-main {
+    background: #f8fafc;
+    min-height: 60vh;
+    padding: 60px 0;
+}
+
+.footer-page-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 60px;
+    
+    @media (max-width: 968px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.footer-page-content {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 48px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    
+    @media (max-width: 768px) {
+        padding: 32px 24px;
+    }
+}
+
+.footer-page-header {
+    margin-bottom: 40px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.footer-page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 16px 0;
+    
+    @media (max-width: 768px) {
+        font-size: 2rem;
+    }
+}
+
+.breadcrumbs {
+    font-size: 0.875rem;
+    color: #6b7280;
+    
+    a {
+        color: #3b82f6;
+        text-decoration: none;
+        transition: color 0.2s ease;
+        
+        &:hover {
+            color: #2563eb;
+        }
+    }
+    
+    .separator {
+        margin: 0 8px;
+        color: #9ca3af;
+    }
+    
+    .current {
+        color: #6b7280;
+    }
+}
+
+.footer-page-body {
+    color: #374151;
+    line-height: 1.8;
+    
+    h2 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 32px 0 16px 0;
+        
+        &:first-child {
+            margin-top: 0;
+        }
+    }
+    
+    h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 24px 0 12px 0;
+    }
+    
+    p {
+        margin-bottom: 16px;
+    }
+    
+    ul, ol {
+        margin: 16px 0;
+        padding-left: 24px;
+        
+        li {
+            margin-bottom: 8px;
+        }
+    }
+    
+    a {
+        color: #3b82f6;
+        text-decoration: underline;
+        
+        &:hover {
+            color: #2563eb;
+        }
+    }
+    
+    blockquote {
+        border-left: 4px solid #3b82f6;
+        padding-left: 24px;
+        margin: 24px 0;
+        color: #4b5563;
+        font-style: italic;
+    }
+}
+
+.footer-page-meta {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid #e5e7eb;
+    
+    .last-updated {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin: 0;
+    }
+}
+
+.footer-page-sidebar {
+    @media (max-width: 968px) {
+        order: -1;
+    }
+    
+    h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #111827;
+        margin: 0 0 16px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        
+        &:not(:first-child) {
+            margin-top: 32px;
+        }
+    }
+    
+    .footer-pages-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        
+        li {
+            margin-bottom: 12px;
+        }
+        
+        a {
+            color: #6b7280;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+            display: block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            
+            &:hover {
+                color: #3b82f6;
+                background: #f3f4f6;
+            }
+            
+            &.current-page {
+                color: #3b82f6;
+                background: #eff6ff;
+                font-weight: 500;
+            }
+        }
+    }
+}

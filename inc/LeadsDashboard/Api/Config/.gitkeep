@@ -1,0 +1,2 @@
+# This file ensures the Config directory is tracked in Git
+# while config-production.php remains ignored

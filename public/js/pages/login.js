@@ -1,1 +1,551 @@
-document.addEventListener("DOMContentLoaded",function(){const e={messageTimeout:5e3,debounceDelay:300,minPasswordLength:8,ajaxUrl:window.duinavLoginData?.ajaxurl||"/wp-admin/admin-ajax.php",nonce:window.duinavLoginData?.nonce||""};console.log("Login JS loaded"),console.log("Config:",e),console.log("Available data:",window.duinavLoginData);const t={form:document.getElementById("loginForm"),usernameInput:document.getElementById("username_email"),passwordInput:document.getElementById("password"),submitBtn:document.querySelector(".submit-btn"),rememberCheckbox:document.querySelector('input[name="remember_me"]'),nonceField:document.querySelector('input[name="login_nonce"]'),messages:{container:null,success:document.querySelectorAll(".message.success"),error:document.querySelectorAll(".message.error")}},n={email:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,username:/^[a-zA-Z0-9_-]{3,60}$/,sqlInjection:/(\b(union|select|insert|update|delete|drop|create|alter|exec|script)\b|--|\/\*|\*\/|;)/i,xssPatterns:/<[^>]*>|javascript:|on\w+\s*=/i,dangerousChars:/[<>\"'%;()&\\]/};let s={isSubmitting:!1,errors:{},touched:{}};function a(a){let i=!0,u="";switch(a){case"username":const a=t.usernameInput.value.trim();a?a.length>100?(u="Username or email is too long",i=!1):n.sqlInjection.test(a)||n.xssPatterns.test(a)?(u="Invalid characters detected",i=!1):a.includes("@")?n.email.test(a)||(u="Please enter a valid email address",i=!1):n.username.test(a)||(u="Username can only contain letters, numbers, underscores, and hyphens",i=!1):(u="Username or email is required",i=!1),i?o(t.usernameInput):r(t.usernameInput,u),s.errors.username=i?null:u;break;case"password":const l=t.passwordInput.value;l?l.length<e.minPasswordLength?(u=`Password must be at least ${e.minPasswordLength} characters`,i=!1):l.length>128&&(u="Password is too long",i=!1):(u="Password is required",i=!1),i?o(t.passwordInput):r(t.passwordInput,u),s.errors.password=i?null:u}return i}function r(e,t){e.classList.add("error"),e.setAttribute("aria-invalid","true");const n=e.parentElement.querySelector(".field-error");n&&n.remove();const s=document.createElement("span");s.className="field-error",s.textContent=t,s.setAttribute("role","alert"),e.parentElement.appendChild(s)}function o(e){e.classList.remove("error"),e.setAttribute("aria-invalid","false");const t=e.parentElement.querySelector(".field-error");t&&t.remove()}function i(n,s="info"){const a=document.createElement("div");a.className=`message ${s}`,a.textContent=n,a.setAttribute("role","alert"),a.setAttribute("aria-live","polite"),n.includes("<a")&&(a.innerHTML=n),t.messages.container.appendChild(a),"success"===s&&setTimeout(()=>{a.style.opacity="0",setTimeout(()=>a.remove(),300)},e.messageTimeout)}function u(e){e?(t.submitBtn.classList.add("loading"),t.submitBtn.disabled=!0,t.form.classList.add("is-submitting"),t.usernameInput.disabled=!0,t.passwordInput.disabled=!0):(t.submitBtn.classList.remove("loading"),t.submitBtn.disabled=!1,t.form.classList.remove("is-submitting"),t.usernameInput.disabled=!1,t.passwordInput.disabled=!1)}function l(e,t){let n;return function(...s){clearTimeout(n),n=setTimeout(()=>{clearTimeout(n),e(...s)},t)}}t.form?(function(){const e=document.createElement("div");e.id="login-messages",e.className="login-messages",t.form.parentNode.insertBefore(e,t.form),t.messages.container=e}(),t.form.addEventListener("submit",async function(n){if(n.preventDefault(),console.log("Form submitted via AJAX"),!s.isSubmitting)if(t.messages.container&&(t.messages.container.innerHTML=""),o(t.usernameInput),o(t.passwordInput),s.errors={},function(){const e=a("username"),t=a("password");return e&&t}())if(function(){if(!t.nonceField||!t.nonceField.value)return console.error("Security: No nonce field found"),!1;const e=document.querySelectorAll(".duinav-hp");for(let t of e)if(t.value)return console.warn("Bot detected via honeypot"),!1;const n=document.getElementById("duinav_login_timestamp");return!(n&&Date.now()-parseInt(n.value)<2e3&&(console.warn("Form submitted too quickly"),1))}()){u(!0),s.isSubmitting=!0;try{const n=new FormData;n.append("username_email",t.usernameInput.value.trim()),n.append("password",t.passwordInput.value),n.append("remember_me",t.rememberCheckbox&&t.rememberCheckbox.checked?"1":"0"),n.append("login_nonce",t.nonceField.value),n.append("action","duinav_ajax_login");const s=t.form.querySelector('input[name="_wp_http_referer"]');s&&n.append("_wp_http_referer",s.value),t.form.querySelectorAll(".duinav-hp").forEach(e=>{n.append(e.name,e.value)});const a=document.getElementById("duinav_login_timestamp");a&&n.append("duinav_login_timestamp",a.value),console.log("Sending form data:");for(let[e,t]of n.entries())console.log(e+":",t);const o=await fetch(e.ajaxUrl,{method:"POST",body:n,credentials:"same-origin"}),u=await o.json();if(u.success)i("Login successful! Redirecting...","success"),sessionStorage.setItem("loginSuccess","true"),setTimeout(()=>{window.location.href=u.data?.redirect||"/dashboard"},1e3);else{const e=u.data||{},n=e.message||"Invalid username/email or password.",s=e.code,a=e.field;switch(i(n,"error"),"username_email"===a?(r(t.usernameInput,n),t.usernameInput.focus()):"password"===a&&(r(t.passwordInput,n),t.passwordInput.value="",t.passwordInput.focus()),void 0!==e.remaining_attempts&&e.remaining_attempts<5&&i(`You have ${e.remaining_attempts} login attempts remaining.`,"warning"),s){case"email_not_found":case"username_not_found":const n=document.querySelector(".signup-link a");n&&setTimeout(()=>{const e=document.createElement("div");e.className="message info",e.innerHTML=`New user? <a href="${n.href}">Create an account here</a>`,e.setAttribute("role","alert"),e.setAttribute("aria-live","polite"),t.messages.container.appendChild(e)},500);break;case"wrong_password":const s=document.querySelector(".forgot-password");s&&(s.style.animation="pulse 2s ease-in-out",setTimeout(()=>{s.style.animation=""},2e3));break;case"rate_limited":if(t.form.style.opacity="0.6",t.submitBtn.disabled=!0,e.reset_time){i(`Too many attempts. Try again at ${new Date(1e3*e.reset_time).toLocaleTimeString()}`,"error")}}}}catch(e){console.error("Login error:",e),i("Connection error. Please check your internet and try again.","error")}finally{u(!1),s.isSubmitting=!1}}else i("Security check failed. Please refresh and try again.","error");else Object.values(s.errors).filter(e=>e).length>0&&i("Please correct the errors below and try again.","error")}),t.usernameInput.addEventListener("blur",()=>a("username")),t.usernameInput.addEventListener("input",l(()=>{s.touched.username&&a("username")},e.debounceDelay)),t.passwordInput.addEventListener("blur",()=>a("password")),t.passwordInput.addEventListener("input",l(()=>{s.touched.password&&a("password")},e.debounceDelay)),t.usernameInput.addEventListener("focus",()=>s.touched.username=!0),t.passwordInput.addEventListener("focus",()=>s.touched.password=!0),t.usernameInput.addEventListener("paste",e=>{const s=(e.clipboardData||window.clipboardData).getData("text");n.dangerousChars.test(s)&&(e.preventDefault(),r(t.usernameInput,"Invalid characters detected"))}),t.usernameInput&&!t.usernameInput.value?t.usernameInput.focus():t.passwordInput&&t.passwordInput.focus(),t.messages.success.forEach(t=>{setTimeout(()=>{t.style.opacity="0",setTimeout(()=>t.remove(),300)},e.messageTimeout)}),function(){const e=document.querySelector(".toggle-password"),n=t.passwordInput,s=document.querySelector(".show-icon"),a=document.querySelector(".hide-icon");e&&n&&(e.addEventListener("click",function(){const e="password"===n.getAttribute("type")?"text":"password";n.setAttribute("type",e),"text"===e?(s.style.display="none",a.style.display="inline",this.setAttribute("aria-label","Hide password")):(s.style.display="inline",a.style.display="none",this.setAttribute("aria-label","Show password"))}),t.form.addEventListener("submit",()=>{n.setAttribute("type","password"),s&&a&&(s.style.display="inline",a.style.display="none")}))}(),function(){const e=document.createElement("input");e.type="email",e.name="email_confirm",e.className="duinav-hp",e.tabIndex=-1,e.setAttribute("aria-hidden","true"),e.style.position="absolute",e.style.left="-9999px",t.form.appendChild(e);const n=document.createElement("input");n.type="text",n.name="website",n.className="duinav-hp",n.tabIndex=-1,n.setAttribute("aria-hidden","true"),n.style.position="absolute",n.style.left="-9999px",t.form.appendChild(n)}(),function(){const e=document.createElement("input");e.type="hidden",e.name="duinav_login_timestamp",e.id="duinav_login_timestamp",e.value=Date.now(),t.form.appendChild(e)}(),console.log("Login form initialized successfully")):console.warn("Login form not found"),window.history.replaceState&&window.history.replaceState(null,null,window.location.href)});
+/******/ (() => { // webpackBootstrap
+/*!*************************************!*\
+  !*** ./resources/js/pages/login.js ***!
+  \*************************************/
+// Enhanced Login Page JavaScript with Security & Form Validation
+document.addEventListener('DOMContentLoaded', function () {
+  // Configuration
+  const config = {
+    messageTimeout: 5000,
+    debounceDelay: 300,
+    minPasswordLength: 8,
+    ajaxUrl: window.duinavLoginData?.ajaxurl || '/wp-admin/admin-ajax.php',
+    nonce: window.duinavLoginData?.nonce || ''
+  };
+
+  // Debug - remove after testing
+  console.log('Login JS loaded');
+  console.log('Config:', config);
+  console.log('Available data:', window.duinavLoginData);
+
+  // Cache DOM elements
+  const elements = {
+    form: document.getElementById('loginForm'),
+    usernameInput: document.getElementById('username_email'),
+    passwordInput: document.getElementById('password'),
+    submitBtn: document.querySelector('.submit-btn'),
+    rememberCheckbox: document.querySelector('input[name="remember_me"]'),
+    nonceField: document.querySelector('input[name="login_nonce"]'),
+    messages: {
+      container: null,
+      // Will create dynamically
+      success: document.querySelectorAll('.message.success'),
+      error: document.querySelectorAll('.message.error')
+    }
+  };
+
+  // Validation patterns
+  const patterns = {
+    email: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+    username: /^[a-zA-Z0-9_-]{3,60}$/,
+    // Security patterns to detect malicious input
+    sqlInjection: /(\b(union|select|insert|update|delete|drop|create|alter|exec|script)\b|--|\/\*|\*\/|;)/i,
+    xssPatterns: /<[^>]*>|javascript:|on\w+\s*=/i,
+    dangerousChars: /[<>\"'%;()&\\]/
+  };
+
+  // Form state
+  let formState = {
+    isSubmitting: false,
+    errors: {},
+    touched: {}
+  };
+
+  // Create message container for dynamic messages
+  function createMessageContainer() {
+    const container = document.createElement('div');
+    container.id = 'login-messages';
+    container.className = 'login-messages';
+    elements.form.parentNode.insertBefore(container, elements.form);
+    elements.messages.container = container;
+  }
+
+  // Setup all event listeners
+  function setupEventListeners() {
+    // Form submission
+    elements.form.addEventListener('submit', handleFormSubmit);
+
+    // Real-time validation
+    elements.usernameInput.addEventListener('blur', () => validateField('username'));
+    elements.usernameInput.addEventListener('input', debounce(() => {
+      if (formState.touched.username) validateField('username');
+    }, config.debounceDelay));
+    elements.passwordInput.addEventListener('blur', () => validateField('password'));
+    elements.passwordInput.addEventListener('input', debounce(() => {
+      if (formState.touched.password) validateField('password');
+    }, config.debounceDelay));
+
+    // Mark fields as touched
+    elements.usernameInput.addEventListener('focus', () => formState.touched.username = true);
+    elements.passwordInput.addEventListener('focus', () => formState.touched.password = true);
+
+    // Prevent copy/paste in username field (optional security measure)
+    elements.usernameInput.addEventListener('paste', e => {
+      const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+      if (patterns.dangerousChars.test(pastedText)) {
+        e.preventDefault();
+        showFieldError(elements.usernameInput, 'Invalid characters detected');
+      }
+    });
+  }
+
+  // Setup password visibility toggle
+  function setupPasswordToggle() {
+    const toggleBtn = document.querySelector('.toggle-password');
+    const passwordInput = elements.passwordInput;
+    const showIcon = document.querySelector('.show-icon');
+    const hideIcon = document.querySelector('.hide-icon');
+    if (toggleBtn && passwordInput) {
+      toggleBtn.addEventListener('click', function () {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        if (type === 'text') {
+          showIcon.style.display = 'none';
+          hideIcon.style.display = 'inline';
+          this.setAttribute('aria-label', 'Hide password');
+        } else {
+          showIcon.style.display = 'inline';
+          hideIcon.style.display = 'none';
+          this.setAttribute('aria-label', 'Show password');
+        }
+      });
+
+      // Ensure password is hidden when form is submitted
+      elements.form.addEventListener('submit', () => {
+        passwordInput.setAttribute('type', 'password');
+        if (showIcon && hideIcon) {
+          showIcon.style.display = 'inline';
+          hideIcon.style.display = 'none';
+        }
+      });
+    }
+  }
+
+  // Handle form submission
+  async function handleFormSubmit(e) {
+    e.preventDefault();
+    console.log('Form submitted via AJAX');
+    if (formState.isSubmitting) return;
+
+    // Clear previous messages and errors
+    clearMessages();
+    clearAllFieldErrors();
+
+    // Validate all fields
+    const isValid = validateForm();
+    if (!isValid) {
+      showValidationErrors();
+      return;
+    }
+
+    // Check for security threats
+    if (!securityCheck()) {
+      showMessage('Security check failed. Please refresh and try again.', 'error');
+      return;
+    }
+
+    // Set loading state
+    setLoadingState(true);
+    formState.isSubmitting = true;
+    try {
+      // Create FormData with explicit field values
+      const formData = new FormData();
+
+      // Add the main form fields explicitly
+      formData.append('username_email', elements.usernameInput.value.trim());
+      formData.append('password', elements.passwordInput.value);
+      formData.append('remember_me', elements.rememberCheckbox && elements.rememberCheckbox.checked ? '1' : '0');
+      formData.append('login_nonce', elements.nonceField.value);
+      formData.append('action', 'duinav_ajax_login');
+
+      // Add other hidden fields
+      const wpHttpReferer = elements.form.querySelector('input[name="_wp_http_referer"]');
+      if (wpHttpReferer) {
+        formData.append('_wp_http_referer', wpHttpReferer.value);
+      }
+
+      // Add honeypot fields (should be empty)
+      const honeypotFields = elements.form.querySelectorAll('.duinav-hp');
+      honeypotFields.forEach(field => {
+        formData.append(field.name, field.value);
+      });
+
+      // Add timestamp
+      const timestampField = document.getElementById('duinav_login_timestamp');
+      if (timestampField) {
+        formData.append('duinav_login_timestamp', timestampField.value);
+      }
+
+      // Debug log
+      console.log('Sending form data:');
+      for (let [key, value] of formData.entries()) {
+        console.log(key + ':', value);
+      }
+      const response = await fetch(config.ajaxUrl, {
+        method: 'POST',
+        body: formData,
+        credentials: 'same-origin'
+      });
+      const data = await response.json();
+      if (data.success) {
+        showMessage('Login successful! Redirecting...', 'success');
+        // Store success in session storage for dashboard welcome message
+        sessionStorage.setItem('loginSuccess', 'true');
+        setTimeout(() => {
+          window.location.href = data.data?.redirect || '/dashboard';
+        }, 1000);
+      } else {
+        // Handle specific error types
+        const errorData = data.data || {};
+        const errorMessage = errorData.message || 'Invalid username/email or password.';
+        const errorCode = errorData.code;
+        const errorField = errorData.field;
+
+        // Show the main error message
+        showMessage(errorMessage, 'error');
+
+        // Highlight the specific field with error
+        if (errorField === 'username_email') {
+          showFieldError(elements.usernameInput, errorMessage);
+          elements.usernameInput.focus();
+        } else if (errorField === 'password') {
+          showFieldError(elements.passwordInput, errorMessage);
+          // Clear password field on error
+          elements.passwordInput.value = '';
+          elements.passwordInput.focus();
+        }
+
+        // Show remaining attempts if provided
+        if (errorData.remaining_attempts !== undefined && errorData.remaining_attempts < 5) {
+          showMessage(`You have ${errorData.remaining_attempts} login attempts remaining.`, 'warning');
+        }
+
+        // Handle specific error codes
+        switch (errorCode) {
+          case 'email_not_found':
+          case 'username_not_found':
+            // Optionally offer to go to signup
+            const signupLink = document.querySelector('.signup-link a');
+            if (signupLink) {
+              setTimeout(() => {
+                const signupMessage = document.createElement('div');
+                signupMessage.className = 'message info';
+                signupMessage.innerHTML = `New user? <a href="${signupLink.href}">Create an account here</a>`;
+                signupMessage.setAttribute('role', 'alert');
+                signupMessage.setAttribute('aria-live', 'polite');
+                elements.messages.container.appendChild(signupMessage);
+              }, 500);
+            }
+            break;
+          case 'wrong_password':
+            // Optionally highlight forgot password link
+            const forgotLink = document.querySelector('.forgot-password');
+            if (forgotLink) {
+              forgotLink.style.animation = 'pulse 2s ease-in-out';
+              // Remove animation after it completes
+              setTimeout(() => {
+                forgotLink.style.animation = '';
+              }, 2000);
+            }
+            break;
+          case 'rate_limited':
+            // Disable form for rate limiting
+            elements.form.style.opacity = '0.6';
+            elements.submitBtn.disabled = true;
+            if (errorData.reset_time) {
+              const resetDate = new Date(errorData.reset_time * 1000);
+              const timeString = resetDate.toLocaleTimeString();
+              showMessage(`Too many attempts. Try again at ${timeString}`, 'error');
+            }
+            break;
+        }
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      showMessage('Connection error. Please check your internet and try again.', 'error');
+    } finally {
+      setLoadingState(false);
+      formState.isSubmitting = false;
+    }
+  }
+
+  // Clear all field errors
+  function clearAllFieldErrors() {
+    clearFieldError(elements.usernameInput);
+    clearFieldError(elements.passwordInput);
+    formState.errors = {};
+  }
+
+  // Validate entire form
+  function validateForm() {
+    const usernameValid = validateField('username');
+    const passwordValid = validateField('password');
+    return usernameValid && passwordValid;
+  }
+
+  // Validate individual field
+  function validateField(fieldName) {
+    let isValid = true;
+    let errorMessage = '';
+    switch (fieldName) {
+      case 'username':
+        const usernameValue = elements.usernameInput.value.trim();
+        if (!usernameValue) {
+          errorMessage = 'Username or email is required';
+          isValid = false;
+        } else if (usernameValue.length > 100) {
+          errorMessage = 'Username or email is too long';
+          isValid = false;
+        } else if (patterns.sqlInjection.test(usernameValue) || patterns.xssPatterns.test(usernameValue)) {
+          errorMessage = 'Invalid characters detected';
+          isValid = false;
+        } else if (usernameValue.includes('@')) {
+          // Validate as email
+          if (!patterns.email.test(usernameValue)) {
+            errorMessage = 'Please enter a valid email address';
+            isValid = false;
+          }
+        } else {
+          // Validate as username
+          if (!patterns.username.test(usernameValue)) {
+            errorMessage = 'Username can only contain letters, numbers, underscores, and hyphens';
+            isValid = false;
+          }
+        }
+        if (isValid) {
+          clearFieldError(elements.usernameInput);
+        } else {
+          showFieldError(elements.usernameInput, errorMessage);
+        }
+        formState.errors.username = !isValid ? errorMessage : null;
+        break;
+      case 'password':
+        const passwordValue = elements.passwordInput.value;
+        if (!passwordValue) {
+          errorMessage = 'Password is required';
+          isValid = false;
+        } else if (passwordValue.length < config.minPasswordLength) {
+          errorMessage = `Password must be at least ${config.minPasswordLength} characters`;
+          isValid = false;
+        } else if (passwordValue.length > 128) {
+          errorMessage = 'Password is too long';
+          isValid = false;
+        }
+        if (isValid) {
+          clearFieldError(elements.passwordInput);
+        } else {
+          showFieldError(elements.passwordInput, errorMessage);
+        }
+        formState.errors.password = !isValid ? errorMessage : null;
+        break;
+    }
+    return isValid;
+  }
+
+  // Security check
+  function securityCheck() {
+    // Check if nonce exists
+    if (!elements.nonceField || !elements.nonceField.value) {
+      console.error('Security: No nonce field found');
+      return false;
+    }
+
+    // Check honeypot fields
+    const honeypotFields = document.querySelectorAll('.duinav-hp');
+    for (let field of honeypotFields) {
+      if (field.value) {
+        // Bot detected
+        console.warn('Bot detected via honeypot');
+        return false;
+      }
+    }
+
+    // Check submission time (form should take at least 2 seconds to fill)
+    const timestampField = document.getElementById('duinav_login_timestamp');
+    if (timestampField) {
+      const submissionTime = Date.now() - parseInt(timestampField.value);
+      if (submissionTime < 2000) {
+        console.warn('Form submitted too quickly');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Show field error
+  function showFieldError(field, message) {
+    field.classList.add('error');
+    field.setAttribute('aria-invalid', 'true');
+
+    // Remove existing error message
+    const existingError = field.parentElement.querySelector('.field-error');
+    if (existingError) existingError.remove();
+
+    // Add new error message
+    const errorElement = document.createElement('span');
+    errorElement.className = 'field-error';
+    errorElement.textContent = message;
+    errorElement.setAttribute('role', 'alert');
+    field.parentElement.appendChild(errorElement);
+  }
+
+  // Clear field error
+  function clearFieldError(field) {
+    field.classList.remove('error');
+    field.setAttribute('aria-invalid', 'false');
+    const errorElement = field.parentElement.querySelector('.field-error');
+    if (errorElement) errorElement.remove();
+  }
+
+  // Show validation errors
+  function showValidationErrors() {
+    const errors = Object.values(formState.errors).filter(error => error);
+    if (errors.length > 0) {
+      showMessage('Please correct the errors below and try again.', 'error');
+    }
+  }
+
+  // Show message
+  function showMessage(message, type = 'info') {
+    const messageElement = document.createElement('div');
+    messageElement.className = `message ${type}`;
+    messageElement.textContent = message;
+    messageElement.setAttribute('role', 'alert');
+    messageElement.setAttribute('aria-live', 'polite');
+
+    // For messages with HTML content (like links)
+    if (message.includes('<a')) {
+      messageElement.innerHTML = message;
+    }
+    elements.messages.container.appendChild(messageElement);
+
+    // Auto-dismiss success messages
+    if (type === 'success') {
+      setTimeout(() => {
+        messageElement.style.opacity = '0';
+        setTimeout(() => messageElement.remove(), 300);
+      }, config.messageTimeout);
+    }
+  }
+
+  // Clear all messages
+  function clearMessages() {
+    if (elements.messages.container) {
+      elements.messages.container.innerHTML = '';
+    }
+  }
+
+  // Set loading state
+  function setLoadingState(isLoading) {
+    if (isLoading) {
+      elements.submitBtn.classList.add('loading');
+      elements.submitBtn.disabled = true;
+      elements.form.classList.add('is-submitting');
+      // Disable form inputs
+      elements.usernameInput.disabled = true;
+      elements.passwordInput.disabled = true;
+    } else {
+      elements.submitBtn.classList.remove('loading');
+      elements.submitBtn.disabled = false;
+      elements.form.classList.remove('is-submitting');
+      // Re-enable form inputs
+      elements.usernameInput.disabled = false;
+      elements.passwordInput.disabled = false;
+    }
+  }
+
+  // Handle initial focus
+  function handleInitialFocus() {
+    if (elements.usernameInput && !elements.usernameInput.value) {
+      elements.usernameInput.focus();
+    } else if (elements.passwordInput) {
+      elements.passwordInput.focus();
+    }
+  }
+
+  // Setup message handling for existing messages
+  function setupMessageHandling() {
+    // Auto-dismiss existing success messages
+    elements.messages.success.forEach(message => {
+      setTimeout(() => {
+        message.style.opacity = '0';
+        setTimeout(() => message.remove(), 300);
+      }, config.messageTimeout);
+    });
+  }
+
+  // Add honeypot fields for bot protection
+  function addHoneypotFields() {
+    // Email honeypot
+    const emailHoneypot = document.createElement('input');
+    emailHoneypot.type = 'email';
+    emailHoneypot.name = 'email_confirm';
+    emailHoneypot.className = 'duinav-hp';
+    emailHoneypot.tabIndex = -1;
+    emailHoneypot.setAttribute('aria-hidden', 'true');
+    emailHoneypot.style.position = 'absolute';
+    emailHoneypot.style.left = '-9999px';
+    elements.form.appendChild(emailHoneypot);
+
+    // Website honeypot
+    const websiteHoneypot = document.createElement('input');
+    websiteHoneypot.type = 'text';
+    websiteHoneypot.name = 'website';
+    websiteHoneypot.className = 'duinav-hp';
+    websiteHoneypot.tabIndex = -1;
+    websiteHoneypot.setAttribute('aria-hidden', 'true');
+    websiteHoneypot.style.position = 'absolute';
+    websiteHoneypot.style.left = '-9999px';
+    elements.form.appendChild(websiteHoneypot);
+  }
+
+  // Add timestamp field
+  function addTimestampField() {
+    const timestampField = document.createElement('input');
+    timestampField.type = 'hidden';
+    timestampField.name = 'duinav_login_timestamp';
+    timestampField.id = 'duinav_login_timestamp';
+    timestampField.value = Date.now();
+    elements.form.appendChild(timestampField);
+  }
+
+  // Utility: Debounce function
+  function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
+  }
+
+  // Initialize
+  function init() {
+    if (!elements.form) {
+      console.warn('Login form not found');
+      return;
+    }
+    createMessageContainer();
+    setupEventListeners();
+    handleInitialFocus();
+    setupMessageHandling();
+    setupPasswordToggle();
+    addHoneypotFields();
+    addTimestampField();
+    console.log('Login form initialized successfully');
+  }
+
+  // Start the app
+  init();
+
+  // Prevent form resubmission on page refresh
+  if (window.history.replaceState) {
+    window.history.replaceState(null, null, window.location.href);
+  }
+});
+/******/ })()
+;
+//# sourceMappingURL=login.js.map

@@ -25,3 +25,15 @@ function duinav_widgets_init() {
     ));
 }
 add_action('widgets_init', 'duinav_widgets_init');
+
+
+/**
+ * Register navigation menus
+ */
+function duinav_register_nav_menus() {
+    register_nav_menus( array(
+        'primary' => esc_html__( 'Primary Menu', 'duinav' ),
+        'footer'  => esc_html__( 'Footer Menu', 'duinav' ),
+    ) );
+}
+add_action( 'after_setup_theme', 'duinav_register_nav_menus' );

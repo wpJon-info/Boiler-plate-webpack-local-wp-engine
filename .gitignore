@@ -1,3 +1,29 @@
+# DUINAV Leads Configuration
+/inc/LeadsDashboard/Config/config-production.php
+/inc/LeadsDashboard/Config/config-local.php
+/inc/LeadsDashboard/Config/*-keys.php
+/inc/LeadsDashboard/Config/*-secrets.php
+
+# API Keys file (if you store them separately)
+/duinav-leads-api-keys.php
+
+# Debug logs
+/duinav-leads-debug.log
+/wp-content/duinav-leads-debug.log
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Node.js dependencies (ESSENTIAL - never commit these)
 node_modules/
 

@@ -95,6 +95,7 @@ duinav_require('api/ajax-handlers.php');
 // Admin-specific functionality
 if (is_admin()) {
     duinav_require('admin/debug-functions.php');
+    duinav_require('admin/user-state.php');
 }
 
 // ===================================
@@ -194,24 +195,159 @@ function duinav_track_lesson_views() {
 add_action('wp_head', 'duinav_track_lesson_views');
 
 // ===================================
-// STATE POST TYPE TEMPLATE SUPPORT
+// LEADS DASHBOARD SYSTEM
 // ===================================
 
-/**
- * States CPT uses the dashboard template automatically
- * via single-duinav_state.php template file
- * 
- * States allow for state-specific module organization
- * Each state can have its own set of modules and lessons
- */
+// Database
+duinav_require('LeadsDashboard/Database/Migrations.php');
+duinav_require('LeadsDashboard/Database/MigrationHooks.php');
+\DUINAV\LeadsDashboard\Database\MigrationHooks::init();
 
+// API
+duinav_require('LeadsDashboard/Api/ApiLoader.php');
+\DUINAV\LeadsDashboard\Api\ApiLoader::init();
+
+// Admin Interface
+duinav_require('LeadsDashboard/Admin/ApiKeyManager.php');
+\DUINAV\LeadsDashboard\Admin\ApiKeyManager::init();
+
+// Batch Processor and Parser
+duinav_require('LeadsDashboard/Processing/BatchProcessor.php');
+duinav_require('LeadsDashboard/Processing/WhitepagesParser.php');
+\DUINAV\LeadsDashboard\Processing\BatchProcessor::init();
+
+// Auto-trigger cron if enabled in settings
+add_action('admin_init', function() {
+    $settings = get_option('duinav_leads_settings', array());
+    if (isset($settings['auto_trigger_cron']) && $settings['auto_trigger_cron']) {
+        if (!defined('DOING_CRON') && !wp_doing_ajax()) {
+            spawn_cron();
+        }
+    }
+});
 
 // ===================================
-// ADMIN & DEBUG
+// TEMPORARY DEBUG FUNCTIONS
 // ===================================
 
-// Admin-specific functionality
-if (is_admin()) {
-    duinav_require('admin/debug-functions.php');
-    duinav_require('admin/user-state.php');  // ADD THIS LINE
-}
+// Process existing batch
+add_action('init', function() {
+    if (isset($_GET['process_old_batch']) && current_user_can('manage_options')) {
+        global $wpdb;
+        $batch = $wpdb->get_row("
+            SELECT batch_id 
+            FROM {$wpdb->prefix}duinav_leads_daily_batches 
+            WHERE processing_status = 'received' 
+            ORDER BY id DESC 
+            LIMIT 1
+        ");
+        
+        if ($batch) {
+            error_log('[MANUAL TRIGGER] Found batch: ' . $batch->batch_id);
+            do_action('duinav_process_leads_batch', $batch->batch_id);
+            wp_die('Processing triggered for batch: ' . $batch->batch_id . '<br>Check wp-content/debug.log for results');
+        } else {
+            wp_die('No unprocessed batches found');
+        }
+    }
+});
+
+// Check batch status
+add_action('init', function() {
+    if (isset($_GET['check_batch_status']) && current_user_can('manage_options')) {
+        global $wpdb;
+        $batches = $wpdb->get_results("
+            SELECT * FROM {$wpdb->prefix}duinav_leads_daily_batches 
+            ORDER BY id DESC 
+            LIMIT 5
+        ");
+        
+        echo '<h2>Batch Status</h2>';
+        echo '<table border="1" cellpadding="5">';
+        echo '<tr><th>Date</th><th>Batch ID</th><th>Status</th><th>Total</th><th>Processed</th><th>Failed</th><th>Time</th></tr>';
+        
+        foreach ($batches as $batch) {
+            echo '<tr>';
+            echo '<td>' . $batch->batch_date . '</td>';
+            echo '<td>' . substr($batch->batch_id, 0, 8) . '...</td>';
+            echo '<td>' . $batch->processing_status . '</td>';
+            echo '<td>' . $batch->total_leads . '</td>';
+            echo '<td>' . $batch->processed_leads . '</td>';
+            echo '<td>' . $batch->failed_leads . '</td>';
+            echo '<td>' . ($batch->processing_time_seconds ?: '-') . '</td>';
+            echo '</tr>';
+        }
+        
+        echo '</table>';
+        wp_die();
+    }
+});
+
+// Check latest batch
+add_action('init', function() {
+    if (isset($_GET['check_latest_batch']) && current_user_can('manage_options')) {
+        global $wpdb;
+        
+        // Get the most recent batch
+        $batch = $wpdb->get_row("
+            SELECT * FROM {$wpdb->prefix}duinav_leads_daily_batches 
+            ORDER BY id DESC 
+            LIMIT 1
+        ");
+        
+        echo '<h2>Latest Batch Details</h2>';
+        echo '<pre>';
+        print_r($batch);
+        echo '</pre>';
+        
+        // Check leads in database
+        $lead_count = $wpdb->get_var("
+            SELECT COUNT(*) FROM {$wpdb->prefix}duinav_leads_data
+        ");
+        
+        echo '<h2>Total Leads in Database: ' . $lead_count . '</h2>';
+        
+        // Show recent leads
+        $recent_leads = $wpdb->get_results("
+            SELECT id, defendant_name, state, city, primary_email, created_at 
+            FROM {$wpdb->prefix}duinav_leads_data 
+            ORDER BY id DESC 
+            LIMIT 10
+        ");
+        
+        echo '<h2>Recent Leads</h2>';
+        echo '<pre>';
+        print_r($recent_leads);
+        echo '</pre>';
+        
+        // Check if batch data still exists for processing
+        if ($batch) {
+            $batch_data = get_option('duinav_leads_batch_' . $batch->batch_id);
+            echo '<h2>Batch Data Status</h2>';
+            echo '<pre>';
+            print_r($batch_data ? 'Data exists (' . count($batch_data) . ' leads)' : 'Data cleaned up (normal after processing)');
+            echo '</pre>';
+        }
+        
+        wp_die();
+    }
+});
+
+// View all leads
+add_action('init', function() {
+    if (isset($_GET['view_all_leads']) && current_user_can('manage_options')) {
+        global $wpdb;
+        
+        $leads = $wpdb->get_results("
+            SELECT * FROM {$wpdb->prefix}duinav_leads_data 
+            ORDER BY id DESC
+        ");
+        
+        echo '<h2>All Leads in Database</h2>';
+        echo '<pre>';
+        print_r($leads);
+        echo '</pre>';
+        wp_die();
+    }
+});
+
