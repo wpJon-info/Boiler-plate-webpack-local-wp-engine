@@ -1,9 +1,1 @@
-/******/ (() => { // webpackBootstrap
-/*!*******************************************!*\
-  !*** ./resources/js/pages/footer-page.js ***!
-  \*******************************************/
-// Footer page JavaScript (if needed)
-console.log('Footer page loaded');
-/******/ })()
-;
-//# sourceMappingURL=footer-page.js.map
+console.log("Footer page loaded");

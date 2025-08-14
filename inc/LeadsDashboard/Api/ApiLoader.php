@@ -79,6 +79,29 @@ class ApiLoader {
      * Add API info to REST index
      */
     public static function add_api_info($response) {
+        // Check if $response is a WP_REST_Response object
+        if (is_object($response) && $response instanceof \WP_REST_Response) {
+            // Get the data from the response object
+            $data = $response->get_data();
+            
+            // Add our API info
+            $data['duinav_leads'] = array(
+                'name'        => 'DUINAV Leads API',
+                'description' => 'API for ingesting lead data batches',
+                'version'     => '1.0.0',
+                'endpoints'   => array(
+                    'ingest-batch' => rest_url('leads/v1/ingest-batch'),
+                    'health'       => rest_url('leads/v1/health'),
+                ),
+            );
+            
+            // Set the modified data back to the response
+            $response->set_data($data);
+            
+            return $response;
+        }
+        
+        // If it's not a WP_REST_Response object, treat it as an array (backward compatibility)
         $response['duinav_leads'] = array(
             'name'        => 'DUINAV Leads API',
             'description' => 'API for ingesting lead data batches',

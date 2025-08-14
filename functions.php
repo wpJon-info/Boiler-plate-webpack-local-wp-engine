@@ -208,8 +208,8 @@ duinav_require('LeadsDashboard/Api/ApiLoader.php');
 \DUINAV\LeadsDashboard\Api\ApiLoader::init();
 
 // Admin Interface
-duinav_require('LeadsDashboard/Admin/ApiKeyManager.php');
-\DUINAV\LeadsDashboard\Admin\ApiKeyManager::init();
+// duinav_require('LeadsDashboard/Admin/ApiKeyManager.php');
+// \DUINAV\LeadsDashboard\Admin\ApiKeyManager::init();
 
 // Batch Processor and Parser
 duinav_require('LeadsDashboard/Processing/BatchProcessor.php');
@@ -348,6 +348,28 @@ add_action('init', function() {
         print_r($leads);
         echo '</pre>';
         wp_die();
+    }
+});
+
+
+
+// Add this temporarily to your theme's functions.php
+add_action('admin_notices', function() {
+    if (isset($_GET['post']) && isset($_GET['action']) && $_GET['action'] === 'edit') {
+        $post_id = intval($_GET['post']);
+        $post = get_post($post_id);
+        
+        if ($post && in_array($post->post_type, array('duinav_state', 'duinav_module', 'duinav_lesson'))) {
+            $current_user = wp_get_current_user();
+            echo '<div class="notice notice-info">';
+            echo '<p>Post Type: ' . $post->post_type . '</p>';
+            echo '<p>Current User: ' . $current_user->user_login . ' (ID: ' . $current_user->ID . ')</p>';
+            echo '<p>User Roles: ' . implode(', ', $current_user->roles) . '</p>';
+            echo '<p>Can Edit Post: ' . (current_user_can('edit_post', $post_id) ? 'YES' : 'NO') . '</p>';
+            echo '<p>Can Edit Posts: ' . (current_user_can('edit_posts') ? 'YES' : 'NO') . '</p>';
+            echo '<p>Is Admin: ' . (current_user_can('manage_options') ? 'YES' : 'NO') . '</p>';
+            echo '</div>';
+        }
     }
 });
 

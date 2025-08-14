@@ -1,1 +1,0 @@
-{"version":3,"file":"js/pages/footer-page.js","mappings":";;;;AAAA;AACAA,OAAO,CAACC,GAAG,CAAC,oBAAoB,CAAC,C","sources":["webpack://duinav/./resources/js/pages/footer-page.js"],"sourcesContent":["// Footer page JavaScript (if needed)\nconsole.log('Footer page loaded');"],"names":["console","log"],"sourceRoot":""}

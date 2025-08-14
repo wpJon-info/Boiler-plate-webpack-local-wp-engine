@@ -598,25 +598,26 @@ curl -X POST https://<?php echo esc_html($_SERVER['HTTP_HOST']); ?>/wp-json/lead
             return;
         }
         
-        ?>
-        <style>
-            .card {
-                background: #fff;
-                border: 1px solid #ccd0d4;
-                padding: 20px;
-                margin-top: 20px;
-                box-shadow: 0 1px 1px rgba(0,0,0,.04);
-            }
-            .api-key-display {
-                margin: 10px 0;
-            }
-            .button-link-delete {
-                color: #a00;
-            }
-            .button-link-delete:hover {
-                color: #dc3232;
-            }
-        </style>
-        <?php
+        // Add inline styles properly
+        add_action('admin_head', function() {
+            echo '<style>
+                .card {
+                    background: #fff;
+                    border: 1px solid #ccd0d4;
+                    padding: 20px;
+                    margin-top: 20px;
+                    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+                }
+                .api-key-display {
+                    margin: 10px 0;
+                }
+                .button-link-delete {
+                    color: #a00;
+                }
+                .button-link-delete:hover {
+                    color: #dc3232;
+                }
+            </style>';
+        });
     }
-}
+} // This closing brace was missing!
