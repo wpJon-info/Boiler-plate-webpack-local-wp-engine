@@ -208,8 +208,8 @@ duinav_require('LeadsDashboard/Api/ApiLoader.php');
 \DUINAV\LeadsDashboard\Api\ApiLoader::init();
 
 // Admin Interface
-// duinav_require('LeadsDashboard/Admin/ApiKeyManager.php');
-// \DUINAV\LeadsDashboard\Admin\ApiKeyManager::init();
+duinav_require('LeadsDashboard/Admin/ApiKeyManager.php');
+\DUINAV\LeadsDashboard\Admin\ApiKeyManager::init();
 
 // Batch Processor and Parser
 duinav_require('LeadsDashboard/Processing/BatchProcessor.php');

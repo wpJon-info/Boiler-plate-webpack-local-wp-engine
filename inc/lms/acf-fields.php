@@ -478,6 +478,53 @@ function duinav_register_lesson_fields() {
 add_action('acf/init', 'duinav_register_lesson_fields');
 
 /**
+ * Register ACF Field Group for Lesson Summary
+ */
+function duinav_register_lesson_summary_field() {
+    if (!function_exists('acf_add_local_field_group')) {
+        return;
+    }
+
+    acf_add_local_field_group(array(
+        'key' => 'group_lesson_summary',
+        'title' => 'Lesson Summary',
+        'fields' => array(
+            array(
+                'key' => 'field_lesson_summary',
+                'label' => 'Lesson Summary',
+                'name' => 'lesson_summary',
+                'type' => 'textarea',
+                'instructions' => 'Provide a brief summary of what this lesson covers. This appears before the lesson objectives.',
+                'required' => 0,
+                'default_value' => '',
+                'placeholder' => 'Enter a concise summary of the lesson content...',
+                'maxlength' => 1000,
+                'rows' => 6,
+                'new_lines' => 'wpautop',
+            ),
+        ),
+        'location' => array(
+            array(
+                array(
+                    'param' => 'post_type',
+                    'operator' => '==',
+                    'value' => 'duinav_lesson',
+                ),
+            ),
+        ),
+        'menu_order' => 1,
+        'position' => 'normal',
+        'style' => 'default',
+        'label_placement' => 'top',
+        'instruction_placement' => 'label',
+        'hide_on_screen' => '',
+        'active' => true,
+        'description' => 'Summary content for the lesson',
+    ));
+}
+add_action('acf/init', 'duinav_register_lesson_summary_field');
+
+/**
  * Auto-populate lesson order field based on existing lessons in the same parent
  */
 function duinav_auto_populate_lesson_order($field) {
@@ -710,7 +757,7 @@ acf_add_local_field_group(array(
             ),
         ),
     ),
-    'menu_order' => 5,
+    'menu_order' => 2,
     'position' => 'normal',
     'style' => 'default',
     'label_placement' => 'top',

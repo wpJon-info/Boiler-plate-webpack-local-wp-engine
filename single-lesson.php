@@ -259,6 +259,20 @@ get_header();
                 </div>
 
                 <?php 
+                // Get lesson summary field
+                $lesson_summary = get_field('lesson_summary', $lesson_id);
+
+                // Only display the summary section if content exists
+                if ($lesson_summary) : ?>
+                    <div class="lesson-objectives">
+                        <h3 class="objectives-title"><?php _e('Lesson Summary:', 'duinav'); ?></h3>
+                        <div class="lesson-full-content">
+                            <?php echo wp_kses_post($lesson_summary); ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <?php 
                 // Check if custom objectives are enabled
                 $use_custom_objectives = get_field('use_custom_objectives', $lesson_id);
 
@@ -308,7 +322,7 @@ get_header();
                 }
                 ?>
 
-                <div class="lesson-objectives">
+                <div class="lesson-objectives lesson-content-section">
                     <h3 class="objectives-title"><?php _e('Lesson Content:', 'duinav'); ?></h3>
                     <div class="lesson-full-content">
                         <?php 
