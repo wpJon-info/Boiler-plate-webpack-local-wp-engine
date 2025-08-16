@@ -1,36 +1,22 @@
-// Header component styles
-
-
-
-// @import '../variables';
-// @import '../mixins';
-
-// Additional header variables
-$blue-primary: #3b82f6;
-$blue-secondary: #2563eb;
-$text-dark: #1f2937;
-$border-light: #e5e7eb;
-$white: #ffffff;
-
-// Promo Banner
+// Extract header styles from your compiled CSS
 .promo-banner {
-  background: linear-gradient(135deg, $blue-primary 0%, #1d4ed8 100%);
-  color: $white;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
   text-align: center;
   padding: 12px 20px;
   font-size: 14px;
   font-weight: 500;
   position: relative;
   overflow: hidden;
-
+  
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: -100%;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
     animation: shimmer 3s infinite;
   }
 }
@@ -40,24 +26,22 @@ $white: #ffffff;
   100% { left: 100%; }
 }
 
-// Header
 .site-header.header {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(20px);
-  border-bottom: 1px solid $border-light;
+  border-bottom: 1px solid $border-color;
   position: sticky;
   top: 0;
   z-index: 100;
-
+  
   .nav {
-    max-width: 1400px;
+    max-width: $container-max-width;
     margin: 0 auto;
     padding: 16px 24px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-
-    // Site branding - matches your header.php structure
+    
     .site-branding {
       .logo {
         font-size: 24px;
@@ -66,18 +50,18 @@ $white: #ffffff;
         a {
           color: $text-dark;
           text-decoration: none;
-
+          
           &:hover {
             color: $text-dark;
             text-decoration: none;
           }
         }
-
+        
         .accent {
-          color: $blue-primary;
+          color: $primary-color;
         }
       }
-
+      
       .site-title {
         margin: 0;
         font-size: 24px;
@@ -86,135 +70,114 @@ $white: #ffffff;
         a {
           color: $text-dark;
           text-decoration: none;
-
+          
           &:hover {
             color: $text-dark;
             text-decoration: none;
           }
         }
       }
-
+      
       .site-description {
         margin: 0;
         font-size: 0.875rem;
-        color: #6b7280;
+        color: $text-light;
       }
     }
-
-    // Main navigation - targets the UL that WordPress creates
+    
     .main-navigation {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       gap: 2rem;
-
+      
       li {
         a {
           color: $text-dark;
           text-decoration: none;
           font-weight: 500;
           transition: color 0.2s ease;
-
+          
           &:hover {
-            color: $blue-primary;
+            color: $primary-color;
           }
         }
-
+        
         &.current-menu-item a,
         &.current_page_item a {
-          color: $blue-primary;
+          color: $primary-color;
         }
       }
     }
-
-    // Header CTA - Updated for both buttons
+    
     .header-cta {
       display: flex;
       align-items: center;
-      gap: 12px; // Space between buttons
-
+      gap: 12px;
+      
       .nav-cta {
-        background: $blue-primary;
-        color: $white;
-        padding: 10px 24px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 14px;
-        transition: all 0.2s ease;
-
-        &:hover {
-          background: $blue-secondary;
-          transform: translateY(-1px);
-          color: $white;
-          text-decoration: none;
-        }
+        @include button-style($primary-color);
       }
-
-      // Login button styles
+      
       .nav-login {
         background: transparent;
         color: $text-dark;
-        border: 1px solid $border-light;
+        border: 1px solid $border-color;
         padding: 10px 24px;
-        border-radius: 8px;
+        border-radius: $border-radius;
         text-decoration: none;
         font-weight: 600;
         font-size: 14px;
-        transition: all 0.2s ease;
-
+        transition: $transition-base;
+        
         &:hover {
           background: #f9fafb;
-          border-color: $blue-primary;
-          color: $blue-primary;
+          border-color: $primary-color;
+          color: $primary-color;
           text-decoration: none;
           transform: translateY(-1px);
         }
       }
     }
-
-    // Menu toggle for mobile
+    
     .menu-toggle {
       display: none;
       background: none;
-      border: 1px solid $border-light;
+      border: 1px solid $border-color;
       padding: 8px 12px;
       border-radius: 4px;
       cursor: pointer;
       color: $text-dark;
       font-size: 14px;
-
-      @media (max-width: 768px) {
+      
+      @include breakpoint(mobile) {
         display: block;
       }
     }
-  }
-
-  // Mobile responsive
-  @media (max-width: 768px) {
-    .nav {
+    
+    @include breakpoint(mobile) {
       flex-wrap: wrap;
       gap: 1rem;
-
+      
       .main-navigation {
         width: 100%;
         order: 3;
         flex-direction: column;
         gap: 1rem;
         padding: 1rem 0;
-
+        
         &.toggled {
           display: flex;
         }
-
+        
         &:not(.toggled) {
           display: none;
         }
       }
-
+      
       .header-cta {
-        gap: 8px; // Smaller gap on mobile
+        gap: 8px;
         
         .nav-cta,
         .nav-login {
@@ -226,7 +189,6 @@ $white: #ffffff;
   }
 }
 
-// Custom logo support
 .custom-logo-link {
   display: inline-block;
   
@@ -236,7 +198,6 @@ $white: #ffffff;
   }
 }
 
-// Skip link
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -244,7 +205,7 @@ $white: #ffffff;
   width: 1px;
   height: 1px;
   overflow: hidden;
-
+  
   &:focus {
     position: absolute;
     left: 6px;
@@ -253,21 +214,9 @@ $white: #ffffff;
     width: auto;
     height: auto;
     padding: 8px 16px;
-    background: $blue-primary;
-    color: $white;
+    background: $primary-color;
+    color: #ffffff;
     text-decoration: none;
     border-radius: 4px;
-  }
-}
-
-// Hide WordPress menu on mobile (if you want this behavior)
-@media (max-width: 768px) {
-  .main-navigation,
-  #primary-menu {
-    display: none !important;
-  }
-  
-  .menu-toggle {
-    display: none !important;
   }
 }

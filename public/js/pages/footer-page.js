@@ -1,1 +1,0 @@
-console.log("Footer page loaded");

@@ -331,6 +331,12 @@ function duinav_check_honeypot() {
     $min_time = isset($_POST['login_user']) ? 2 : 3;
     $timestamp_field = isset($_POST['duinav_login_timestamp']) ? 'duinav_login_timestamp' : 'duinav_registration_time';
     
+    // Check for password reset timestamp
+    if (isset($_POST['request_reset'])) {
+        $min_time = 2;
+        $timestamp_field = 'duinav_reset_timestamp';
+    }
+    
     if (isset($_POST[$timestamp_field])) {
         $submission_time = intval($_POST[$timestamp_field]);
         $current_time = time();

@@ -1,16 +1,17 @@
 // Colors
-$primary-color: #3498db;
-$secondary-color: #2ecc71;
-$accent-color: #e74c3c;
-$text-color: #333;
-$light-gray: #f8f9fa;
-$border-color: #dee2e6;
-$hover-color: #e9ecef;
+$primary-color: #3b82f6;
+$secondary-color: #1f2937;
+$text-color: #404040;
+$text-light: #6b7280;
+$text-dark: #1f2937;
+$background-light: #ecf0f1;
+$border-color: #e5e7eb;
+$success-color: #27ae60;
+$warning-color: #f39c12;
 
 // Typography
-$font-family-base: 'Helvetica Neue', Arial, sans-serif;
-$font-family-heading: 'Georgia', serif;
-$font-size-base: 16px;
+$font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+$font-size-base: 1rem;
 $line-height-base: 1.5;
 
 // Spacing
@@ -18,18 +19,14 @@ $spacing-xs: 0.25rem;
 $spacing-sm: 0.5rem;
 $spacing-md: 1rem;
 $spacing-lg: 1.5rem;
-$spacing-xl: 3rem;
+$spacing-xl: 2rem;
+$spacing-xxl: 3rem;
 
-// Breakpoints
-$breakpoint-sm: 576px;
-$breakpoint-md: 768px;
-$breakpoint-lg: 992px;
-$breakpoint-xl: 1200px;
+// Layout
+$container-max-width: 1400px;
+$header-height: 80px;
 
-// Z-index layers
-$z-dropdown: 1000;
-$z-sticky: 1020;
-$z-fixed: 1030;
-$z-modal: 1040;
-$z-popover: 1060;
-$z-tooltip: 1070;
+// Other
+$border-radius: 8px;
+$box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+$transition-base: all 0.3s ease;

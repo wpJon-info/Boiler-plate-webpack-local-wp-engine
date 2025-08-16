@@ -1,39 +1,30 @@
 {
-  "name": "duinav",
+  "name": "duinav-theme",
   "version": "1.0.0",
-  "description": "Duinav theme based on Underscores with modern build process",
-  "author": "Your Name",
-  "license": "GPL-2.0-or-later",
-  "keywords": [
-    "WordPress",
-    "Theme"
-  ],
-  "devDependencies": {
-    "@wordpress/scripts": "^27.9.0",
-    "path": "^0.12.7",
-    "rtlcss": "^3.5.0",
-    "webpack-remove-empty-scripts": "^0.8.4"
-  },
-  "rtlcssConfig": {
-    "options": {
-      "autoRename": false,
-      "autoRenameStrict": false,
-      "blacklist": {},
-      "clean": true,
-      "greedy": false,
-      "processUrls": false,
-      "stringMap": []
-    },
-    "plugins": [],
-    "map": false
-  },
+  "description": "DUINav WordPress Theme",
+  "main": "index.js",
   "scripts": {
-    "start": "wp-scripts start --webpack-src-dir=resources --output-path=public",
-    "build": "wp-scripts build --webpack-src-dir=resources --output-path=public",
-    "format": "wp-scripts format",
+    "start": "wp-scripts start",
+    "build": "wp-scripts build",
     "lint:css": "wp-scripts lint-style",
     "lint:js": "wp-scripts lint-js",
-    "compile:rtl": "rtlcss public/css/style.css public/css/style-rtl.css",
-    "bundle": "dir-archiver --src . --dest ../_s.zip --exclude .DS_Store .stylelintrc.json .eslintrc .git .gitattributes .github .gitignore README.md composer.json composer.lock node_modules vendor package-lock.json package.json .travis.yml phpcs.xml.dist resources public style.css.map yarn.lock"
+    "packages-update": "wp-scripts packages-update"
+  },
+  "keywords": [
+    "WordPress",
+    "theme"
+  ],
+  "author": "DUINav",
+  "license": "GPL-2.0-or-later",
+  "devDependencies": {
+    "@wordpress/scripts": "^26.0.0",
+    "autoprefixer": "^10.4.16",
+    "css-loader": "^6.8.1",
+    "postcss": "^8.4.32",
+    "postcss-loader": "^7.3.3",
+    "sass": "^1.69.5",
+    "sass-loader": "^13.3.2",
+    "webpack-cli": "^6.0.1",
+    "webpack-remove-empty-scripts": "^1.0.4"
   }
 }

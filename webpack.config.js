@@ -10,6 +10,16 @@ const path = require( 'path' );
 // Add any new entry points by extending the webpack config.
 module.exports = {
   ...defaultConfig,
+  
+  // Add output configuration to use 'build' instead of 'public'
+  output: {
+    ...defaultConfig.output,
+    path: path.resolve( __dirname, 'build' ),
+  },
+  
+  // Ignore source map warnings
+  ignoreWarnings: [/Failed to parse source map/],
+  
   entry: {
     // Main theme assets
     'js/theme': path.resolve( process.cwd(), 'resources/js', 'theme.js' ),
@@ -24,12 +34,14 @@ module.exports = {
     'js/pages/single-lesson': path.resolve( process.cwd(), 'resources/js/pages', 'single-lesson.js' ),
     'js/pages/leads': path.resolve( process.cwd(), 'resources/js/pages', 'leads.js' ),
     'js/pages/footer-page': path.resolve( process.cwd(), 'resources/js/pages', 'footer-page.js' ),
+    'js/pages/lost-password': path.resolve( process.cwd(), 'resources/js/pages', 'lost-password.js' ),
+    'js/pages/reset-password': path.resolve( process.cwd(), 'resources/js/pages', 'reset-password.js' ),
     
-    // Main stylesheets - FIXED: Match functions.php expectations
-    'style-style': path.resolve( process.cwd(), 'resources/scss', 'style.scss' ),
+    // Main stylesheets - FIXED: Changed from 'style-style' to 'style'
+    'style-index': path.resolve( process.cwd(), 'resources/scss', 'style.scss' ),
     'editor': path.resolve( process.cwd(), 'resources/scss', 'editor.scss' ),
     
-    // Page-specific stylesheets - FIXED: Match functions.php expectations
+    // Page-specific stylesheets
     'pages/home': path.resolve( process.cwd(), 'resources/scss/pages', '_home.scss' ),
     'pages/dashboard': path.resolve( process.cwd(), 'resources/scss/pages', '_dashboard.scss' ),
     'pages/login': path.resolve( process.cwd(), 'resources/scss/pages', '_login.scss' ),
@@ -37,7 +49,11 @@ module.exports = {
     'pages/leads': path.resolve( process.cwd(), 'resources/scss/pages', '_leads.scss' ),
     'pages/single-lesson': path.resolve( process.cwd(), 'resources/scss/pages', '_single-lesson.scss' ),
     'pages/footer-page': path.resolve( process.cwd(), 'resources/scss/pages', '_footer-page.scss' ),
+    'pages/lost-password': path.resolve( process.cwd(), 'resources/scss/pages', '_lost-password.scss' ),
+    'pages/reset-password': path.resolve( process.cwd(), 'resources/scss/pages', '_reset-password.scss' ),
+    'pages/password-reset-confirmed': path.resolve( process.cwd(), 'resources/scss/pages', '_password-reset-confirmed.scss' ),
   },
+  
   plugins: [
     // Include WP's plugin config.
     ...defaultConfig.plugins,

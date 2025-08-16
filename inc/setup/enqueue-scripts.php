@@ -10,37 +10,45 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+
+
+
+
+
 /**
  * Enqueue scripts and styles with modern build process
  */
 function duinav_scripts() {
     // Load main compiled CSS
     $theme_dir = get_template_directory();
-    $css_asset_file = $theme_dir . '/public/style-style.asset.php';
-    $css_file = $theme_dir . '/public/style-style-style.css'; // This matches what webpack generates
+    $css_file = $theme_dir . '/build/style-style-index.css';
     
-    if (file_exists($css_asset_file) && file_exists($css_file)) {
-        $css_asset = include $css_asset_file;
+    if (file_exists($css_file)) {
         wp_enqueue_style(
             'duinav-style',
-            get_theme_file_uri('public/style-style-style.css'), // This matches what webpack generates
-            $css_asset['dependencies'],
-            $css_asset['version']
+            get_theme_file_uri('build/style-style-index.css'),
+            array(),
+            filemtime($css_file)
         );
     } else {
         // Fallback to theme root style.css if compiled version doesn't exist
         wp_enqueue_style('duinav-style', get_stylesheet_uri(), array(), _S_VERSION);
     }
+
+
+
+
+
     
     // Load main compiled JavaScript
-    $js_asset_file = $theme_dir . '/public/js/theme.asset.php';
-    $js_file = $theme_dir . '/public/js/theme.js';
+    $js_asset_file = $theme_dir . '/build/js/theme.asset.php';
+    $js_file = $theme_dir . '/build/js/theme.js';
     
     if (file_exists($js_asset_file) && file_exists($js_file)) {
         $js_asset = include $js_asset_file;
         wp_enqueue_script(
             'duinav-theme-script',
-            get_theme_file_uri('public/js/theme.js'),
+            get_theme_file_uri('build/js/theme.js'),
             $js_asset['dependencies'],
             $js_asset['version'],
             true
@@ -73,6 +81,11 @@ add_action('wp_enqueue_scripts', 'duinav_scripts');
  */
 function duinav_enqueue_page_specific_assets() {
     $theme_dir = get_template_directory();
+
+    // Password Reset Confirmed page assets
+    if (is_page_template('page-password-reset-confirmed.php') || is_page('password-reset-confirmed')) {
+        duinav_enqueue_page_asset('password-reset-confirmed');
+    }
     
     // Dashboard page assets - UPDATED to include state posts
     if (is_page_template('page-dashboard.php') || 
@@ -114,6 +127,16 @@ function duinav_enqueue_page_specific_assets() {
     if (is_page_template('page-templates/footer-page.php')) {
         duinav_enqueue_page_asset('footer-page');
     }
+    
+    // Lost password page assets
+    if (is_page_template('page-lost-password.php') || is_page('lost-password')) {
+        duinav_enqueue_page_asset('lost-password');
+    }
+    
+    // Reset password page assets
+    if (is_page_template('page-reset-password.php') || is_page('reset-password')) {
+        duinav_enqueue_page_asset('reset-password');
+    }
 }
 
 /**
@@ -123,28 +146,28 @@ function duinav_enqueue_page_asset($page_name) {
     $theme_dir = get_template_directory();
     
     // Enqueue page-specific CSS
-    $css_asset_file = $theme_dir . "/public/pages/{$page_name}.asset.php";
-    $css_file = $theme_dir . "/public/pages/{$page_name}.css";
+    $css_asset_file = $theme_dir . "/build/pages/{$page_name}.asset.php";
+    $css_file = $theme_dir . "/build/pages/{$page_name}.css";
     
     if (file_exists($css_asset_file) && file_exists($css_file)) {
         $css_asset = include $css_asset_file;
         wp_enqueue_style(
             "duinav-{$page_name}-style",
-            get_theme_file_uri("public/pages/{$page_name}.css"),
+            get_theme_file_uri("build/pages/{$page_name}.css"),
             array_merge(array('duinav-style'), $css_asset['dependencies']),
             $css_asset['version']
         );
     }
     
     // Enqueue page-specific JavaScript
-    $js_asset_file = $theme_dir . "/public/js/pages/{$page_name}.asset.php";
-    $js_file = $theme_dir . "/public/js/pages/{$page_name}.js";
+    $js_asset_file = $theme_dir . "/build/js/pages/{$page_name}.asset.php";
+    $js_file = $theme_dir . "/build/js/pages/{$page_name}.js";
     
     if (file_exists($js_asset_file) && file_exists($js_file)) {
         $js_asset = include $js_asset_file;
         wp_enqueue_script(
             "duinav-{$page_name}-script",
-            get_theme_file_uri("public/js/pages/{$page_name}.js"),
+            get_theme_file_uri("build/js/pages/{$page_name}.js"),
             array(), // Using vanilla JS - no jQuery dependency
             $js_asset['version'],
             true
@@ -221,6 +244,36 @@ function duinav_enqueue_page_asset($page_name) {
                         'nonce' => wp_create_nonce('duinav_ajax_nonce'),
                         'pageId' => get_the_ID(),
                         'homeUrl' => home_url()
+                    );
+                    break;
+                    
+                case 'lost-password':
+                    $localize_var = 'duinavLostPasswordData';
+                    $localize_data = array(
+                        'ajaxurl' => admin_url('admin-ajax.php'),
+                        'nonce' => wp_create_nonce('duinav_ajax_nonce'),
+                        'homeUrl' => home_url(),
+                        'loginUrl' => get_permalink(get_page_by_path('login'))
+                    );
+                    break;
+                    
+                case 'reset-password':
+                    $localize_var = 'duinavResetPasswordData';
+                    $localize_data = array(
+                        'ajaxurl' => admin_url('admin-ajax.php'),
+                        'nonce' => wp_create_nonce('duinav_ajax_nonce'),
+                        'homeUrl' => home_url(),
+                        'loginUrl' => get_permalink(get_page_by_path('login'))
+                    );
+                    break;
+                    
+                case 'password-reset-confirmed':
+                    $localize_var = 'duinavPasswordResetConfirmedData';
+                    $localize_data = array(
+                        'ajaxurl' => admin_url('admin-ajax.php'),
+                        'nonce' => wp_create_nonce('duinav_ajax_nonce'),
+                        'homeUrl' => home_url(),
+                        'loginUrl' => get_permalink(get_page_by_path('login'))
                     );
                     break;
                     

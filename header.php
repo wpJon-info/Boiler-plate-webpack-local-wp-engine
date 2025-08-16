@@ -17,6 +17,71 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="profile" href="https://gmpg.org/xfn/11">
 
+	<?php
+	// Temporary debug
+	global $wp_styles;
+	echo "<!-- CSS DEBUG INFO\n";
+	echo "Theme directory: " . get_template_directory() . "\n";
+	echo "Theme URI: " . get_template_directory_uri() . "\n";
+	echo "\nEnqueued styles:\n";
+	if (!empty($wp_styles->queue)) {
+		foreach($wp_styles->queue as $handle) {
+			if (isset($wp_styles->registered[$handle])) {
+				$style = $wp_styles->registered[$handle];
+				echo "- " . $handle . ': ' . $style->src . "\n";
+			}
+		}
+	} else {
+		echo "- No styles enqueued!\n";
+	}
+	echo "\nPage info:\n";
+	echo "Is front page: " . (is_front_page() ? 'YES' : 'NO') . "\n";
+	echo "Is home: " . (is_home() ? 'YES' : 'NO') . "\n";
+	echo "Page template: " . get_page_template_slug() . "\n";
+	echo "Page ID: " . get_the_ID() . "\n";
+	
+	// Check if files exist
+	$theme_dir = get_template_directory();
+	echo "\nFile checks:\n";
+	echo "Main CSS exists: " . (file_exists($theme_dir . '/build/style-style.css') ? 'YES' : 'NO') . "\n";
+	echo "Home CSS exists: " . (file_exists($theme_dir . '/build/pages/home.css') ? 'YES' : 'NO') . "\n";
+	echo "-->\n";
+	?>
+	<?php
+
+
+// TEMPORARY - Direct CSS include test
+// $css_file = get_template_directory() . '/build/style-style-index.css';
+// if (file_exists($css_file)) {
+//     echo '<link rel="stylesheet" href="' . get_template_directory_uri() . '/build/style-style-index.css?v=' . time() . '">';
+//     echo '<!-- DIRECT CSS INCLUDE WORKED -->';
+// } else {
+//     echo '<!-- CSS FILE NOT FOUND AT: ' . $css_file . ' -->';
+//     // Let's check what files actually exist
+//     $build_dir = get_template_directory() . '/build/';
+//     if (is_dir($build_dir)) {
+//         echo '<!-- Files in build dir: ';
+//         $files = scandir($build_dir);
+//         foreach($files as $file) {
+//             if (strpos($file, 'style') !== false && strpos($file, '.css') !== false) {
+//                 echo $file . ' ';
+//             }
+//         }
+//         echo '-->';
+//     }
+// }
+?>
+
+<?php wp_head(); ?>
+
+
+
+
+
+
+
+
+
 	<?php wp_head(); ?>
 </head>
 
@@ -119,4 +184,5 @@
 				<?php endif; ?>
 			</div>
 		</nav><!-- #site-navigation -->
+		
 	</header><!-- #masthead -->

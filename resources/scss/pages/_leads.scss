@@ -4,49 +4,94 @@
  */
 
 // Variables
-$primary-color: #2563eb;
-$secondary-color: #64748b;
-$success-color: #059669;
-$warning-color: #d97706;
-$error-color: #dc2626;
-$bg-light: #f8fafc;
-$bg-white: #ffffff;
-$border-color: #e2e8f0;
-$text-primary: #0f172a;
-$text-secondary: #64748b;
-$shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+$color-bg-primary: #f8fafc;
+$color-bg-white: #ffffff;
+$color-text-primary: #0f172a;
+$color-text-secondary: #64748b;
+$color-text-muted: #64748b;
+$color-border: #e2e8f0;
+$color-primary: #2563eb;
+$color-primary-hover: darken($color-primary, 5%);
+$color-secondary: #64748b;
+$color-secondary-hover: lighten($color-secondary, 10%);
+
+// Status Colors
+$status-colors: (
+  new: (#fef3c7, #92400e, #fbbf24),
+  contacted: (#dbeafe, #1e40af, #3b82f6),
+  qualified: (#fce7f3, #be185d, #ec4899),
+  converted: (#d1fae5, #047857, #10b981),
+  lost: (#fee2e2, #dc2626, #f87171)
+);
+
+// Notification Colors
+$notification-colors: (
+  success: (#d1fae5, #047857, #10b981),
+  error: (#fee2e2, #dc2626, #f87171),
+  info: (#dbeafe, #1e40af, #3b82f6)
+);
+
+// Spacing
+$spacing-sm: 0.5rem;
+$spacing-md: 1rem;
+$spacing-lg: 1.5rem;
+$spacing-xl: 2rem;
+
+// Border Radius
+$radius-sm: 4px;
+$radius-md: 6px;
+$radius-lg: 12px;
+$radius-full: 50%;
+
+// Shadows
+$shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
 $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 
-// Leads Dashboard Wrapper
+// Mixins
+@mixin card-style {
+  background: $color-bg-white;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-sm;
+  border: 1px solid $color-border;
+}
+
+@mixin focus-style {
+  outline: none;
+  border-color: $color-primary;
+  box-shadow: 0 0 0 3px rgba($color-primary, 0.1);
+}
+
+// Main Wrapper
 .leads-dashboard-wrapper {
-  background: $bg-light;
+  background: $color-bg-primary;
   min-height: 100vh;
-  padding: 2rem 0;
+  padding: $spacing-xl 0;
 
   .container {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 0 1rem;
+    padding: 0 $spacing-md;
   }
 }
 
 // Dashboard Header
 .dashboard-header {
-  margin-bottom: 2rem;
+  margin-bottom: $spacing-xl;
 
   .header-content {
     text-align: center;
-    margin-bottom: 2rem;
+    margin-bottom: $spacing-xl;
 
     .dashboard-title {
       font-size: 2.5rem;
       font-weight: 700;
-      color: $text-primary;
-      margin: 0 0 0.5rem 0;
+      color: $color-text-primary;
+      margin: 0 0 $spacing-sm 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 1rem;
+      gap: $spacing-md;
 
       .icon {
         font-size: 2rem;
@@ -55,7 +100,7 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 
     .dashboard-subtitle {
       font-size: 1.125rem;
-      color: $text-secondary;
+      color: $color-text-secondary;
       margin: 0;
     }
   }
@@ -65,14 +110,14 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 .summary-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
+  gap: $spacing-lg;
+  margin-bottom: $spacing-xl;
 
   &.loading {
     .summary-card {
       .card-number {
-        background: $border-color;
-        border-radius: 4px;
+        background: $color-border;
+        border-radius: $radius-sm;
         animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
       }
     }
@@ -80,14 +125,11 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 }
 
 .summary-card {
-  background: $bg-white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: $shadow;
-  border: 1px solid $border-color;
+  @include card-style;
+  padding: $spacing-lg;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: $spacing-md;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
@@ -102,8 +144,8 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
     display: flex;
     align-items: center;
     justify-content: center;
-    background: $bg-light;
-    border-radius: 50%;
+    background: $color-bg-primary;
+    border-radius: $radius-full;
   }
 
   .card-content {
@@ -112,13 +154,13 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
     .card-number {
       font-size: 2rem;
       font-weight: 700;
-      color: $text-primary;
+      color: $color-text-primary;
       line-height: 1;
     }
 
     .card-label {
       font-size: 0.875rem;
-      color: $text-secondary;
+      color: $color-text-secondary;
       margin-top: 0.25rem;
     }
   }
@@ -126,75 +168,70 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 
 // Dashboard Controls
 .dashboard-controls {
-  background: $bg-white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
-  box-shadow: $shadow;
-  border: 1px solid $border-color;
+  @include card-style;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-lg;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 1rem;
+  gap: $spacing-md;
 
   .filters-section {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: $spacing-md;
     align-items: flex-end;
   }
 
   .controls-section {
     display: flex;
-    gap: 1rem;
+    gap: $spacing-md;
     align-items: center;
   }
 
   .filter-group {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: $spacing-sm;
     min-width: 120px;
 
     label {
       font-size: 0.875rem;
       font-weight: 500;
-      color: $text-primary;
+      color: $color-text-primary;
     }
   }
 
   .filter-input,
   .filter-select {
-    padding: 0.5rem 0.75rem;
-    border: 1px solid $border-color;
-    border-radius: 6px;
+    padding: $spacing-sm 0.75rem;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
     font-size: 0.875rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
     &:focus {
-      outline: none;
-      border-color: $primary-color;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      @include focus-style;
     }
   }
 
   .view-controls {
     display: flex;
-    gap: 0.5rem;
+    gap: $spacing-sm;
     align-items: center;
   }
 }
 
-// Buttons
+// Button Styles
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  gap: $spacing-sm;
+  padding: $spacing-sm $spacing-md;
   border: none;
-  border-radius: 6px;
+  border-radius: $radius-md;
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
@@ -208,31 +245,31 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
   }
 
   &.btn-primary {
-    background: $primary-color;
+    background: $color-primary;
     color: white;
 
     &:hover:not(:disabled) {
-      background: darken($primary-color, 5%);
+      background: darken($color-primary, 10%);
     }
   }
 
   &.btn-secondary {
-    background: $secondary-color;
+    background: $color-secondary;
     color: white;
 
     &:hover:not(:disabled) {
-      background: darken($secondary-color, 5%);
+      background: lighten($color-secondary, 10%);
     }
   }
 
   &.btn-outline {
     background: transparent;
-    color: $text-primary;
-    border: 1px solid $border-color;
+    color: $color-text-primary;
+    border: 1px solid $color-border;
 
     &:hover:not(:disabled) {
-      background: $bg-light;
-      border-color: darken($border-color, 10%);
+      background: $color-bg-primary;
+      border-color: darken($color-border, 10%);
     }
   }
 
@@ -246,14 +283,11 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
   }
 }
 
-// Table
+// Leads Table
 .leads-table-wrapper {
-  background: $bg-white;
-  border-radius: 12px;
-  box-shadow: $shadow;
-  border: 1px solid $border-color;
+  @include card-style;
   overflow: hidden;
-  margin-bottom: 1.5rem;
+  margin-bottom: $spacing-lg;
 
   .table-container {
     overflow-x: auto;
@@ -268,25 +302,25 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
   font-size: 0.875rem;
 
   thead {
-    background: $bg-light;
-    border-bottom: 1px solid $border-color;
+    background: $color-bg-primary;
+    border-bottom: 1px solid $color-border;
 
     th {
-      padding: 1rem;
+      padding: $spacing-md;
       text-align: left;
       font-weight: 600;
-      color: $text-primary;
-      border-bottom: 1px solid $border-color;
+      color: $color-text-primary;
+      border-bottom: 1px solid $color-border;
     }
   }
 
   tbody {
     tr {
-      border-bottom: 1px solid $border-color;
+      border-bottom: 1px solid $color-border;
       transition: background-color 0.2s ease;
 
       &:hover {
-        background: $bg-light;
+        background: $color-bg-primary;
       }
 
       &:last-child {
@@ -295,13 +329,13 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
     }
 
     td {
-      padding: 1rem;
+      padding: $spacing-md;
       vertical-align: top;
     }
   }
 }
 
-// Lead Row Components
+// Lead Info
 .lead-info {
   display: flex;
   align-items: center;
@@ -311,7 +345,7 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
     .avatar {
       width: 40px;
       height: 40px;
-      border-radius: 50%;
+      border-radius: $radius-full;
       object-fit: cover;
     }
   }
@@ -319,23 +353,24 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
   .lead-details {
     .lead-name {
       font-weight: 600;
-      color: $text-primary;
+      color: $color-text-primary;
     }
 
     .lead-id {
       font-size: 0.75rem;
-      color: $text-secondary;
+      color: $color-text-secondary;
     }
   }
 }
 
+// Contact Info
 .contact-info {
   .email,
   .phone,
   .address {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: $spacing-sm;
     margin-bottom: 0.25rem;
 
     .icon {
@@ -343,7 +378,7 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
     }
 
     a {
-      color: $primary-color;
+      color: $color-primary;
       text-decoration: none;
 
       &:hover {
@@ -352,7 +387,7 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
     }
 
     .no-phone {
-      color: $text-secondary;
+      color: $color-text-secondary;
       font-style: italic;
       font-size: 0.75rem;
     }
@@ -360,78 +395,79 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 
   .address {
     span:not(.icon) {
-      color: $text-secondary;
+      color: $color-text-secondary;
       font-size: 0.75rem;
       line-height: 1.3;
     }
   }
 }
 
+// Badges
 .course-badge,
 .source-badge {
   display: inline-block;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
+  padding: 0.25rem $spacing-sm;
+  border-radius: $radius-sm;
   font-size: 0.75rem;
   font-weight: 500;
-  background: $bg-light;
-  color: $text-secondary;
-  border: 1px solid $border-color;
+  background: $color-bg-primary;
+  color: $color-text-secondary;
+  border: 1px solid $color-border;
 }
 
+// Status & Source Select
 .status-select,
 .source-select {
-  padding: 0.375rem 0.5rem;
-  border: 1px solid $border-color;
-  border-radius: 4px;
+  padding: 0.375rem $spacing-sm;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
   font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.status-select {
-  &.status-new { background: #fef3c7; color: #92400e; border-color: #fbbf24; }
-  &.status-contacted { background: #dbeafe; color: #1e40af; border-color: #3b82f6; }
-  &.status-qualified { background: #fce7f3; color: #be185d; border-color: #ec4899; }
-  &.status-converted { background: #d1fae5; color: #047857; border-color: #10b981; }
-  &.status-lost { background: #fee2e2; color: #dc2626; border-color: #f87171; }
+// Status Colors
+@each $status, $colors in $status-colors {
+  .status-select.status-#{$status} {
+    background: nth($colors, 1);
+    color: nth($colors, 2);
+    border-color: nth($colors, 3);
+  }
+
+  .status-badge.status-#{$status} {
+    background: nth($colors, 1);
+    color: nth($colors, 2);
+  }
 }
 
 .source-select {
-  background: $bg-white;
-  color: $text-primary;
-  
+  background: $color-bg-white;
+  color: $color-text-primary;
+
   &:focus {
-    outline: none;
-    border-color: $primary-color;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    @include focus-style;
   }
 }
 
 .status-badge {
   display: inline-block;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
+  padding: 0.25rem $spacing-sm;
+  border-radius: $radius-sm;
   font-size: 0.75rem;
   font-weight: 500;
-
-  &.status-new { background: #fef3c7; color: #92400e; }
-  &.status-contacted { background: #dbeafe; color: #1e40af; }
-  &.status-qualified { background: #fce7f3; color: #be185d; }
-  &.status-converted { background: #d1fae5; color: #047857; }
-  &.status-lost { background: #fee2e2; color: #dc2626; }
 }
 
+// Date Info
 .date-info {
   .created-date {
     font-weight: 500;
-    color: $text-primary;
+    color: $color-text-primary;
   }
 
   .time-ago {
     font-size: 0.75rem;
-    color: $text-secondary;
+    color: $color-text-secondary;
   }
 }
 
@@ -445,70 +481,67 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
   justify-content: center;
   padding: 3rem;
   text-align: center;
-  color: $text-secondary;
+  color: $color-text-secondary;
 
   .loading-spinner {
     width: 2rem;
     height: 2rem;
-    border: 2px solid $border-color;
-    border-top: 2px solid $primary-color;
-    border-radius: 50%;
+    border: 2px solid $color-border;
+    border-top: 2px solid $color-primary;
+    border-radius: $radius-full;
     animation: spin 1s linear infinite;
-    margin-bottom: 1rem;
+    margin-bottom: $spacing-md;
   }
 
   .empty-icon,
   .error-icon {
     font-size: 3rem;
-    margin-bottom: 1rem;
+    margin-bottom: $spacing-md;
   }
 
   h3 {
-    margin: 0 0 0.5rem 0;
-    color: $text-primary;
+    margin: 0 0 $spacing-sm 0;
+    color: $color-text-primary;
   }
 
   p {
-    margin: 0 0 1rem 0;
+    margin: 0 0 $spacing-md 0;
   }
 }
 
 // Pagination
 .pagination-wrapper {
-  background: $bg-white;
-  border-radius: 12px;
-  padding: 1rem 1.5rem;
-  box-shadow: $shadow;
-  border: 1px solid $border-color;
+  @include card-style;
+  padding: $spacing-md $spacing-lg;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: $spacing-md;
 
   .pagination-info {
-    color: $text-secondary;
+    color: $color-text-secondary;
     font-size: 0.875rem;
   }
 
   .pagination-controls {
     display: flex;
-    gap: 0.5rem;
+    gap: $spacing-sm;
     align-items: center;
 
     .pagination-btn {
       min-width: 2.5rem;
       height: 2.5rem;
-      padding: 0.5rem;
-      
+      padding: $spacing-sm;
+
       &.btn-primary {
         font-weight: 600;
       }
     }
 
     .pagination-ellipsis {
-      padding: 0 0.5rem;
-      color: $text-secondary;
+      padding: 0 $spacing-sm;
+      color: $color-text-secondary;
     }
   }
 }
@@ -525,11 +558,11 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: $spacing-md;
 
   .modal-content {
-    background: $bg-white;
-    border-radius: 12px;
+    background: $color-bg-white;
+    border-radius: $radius-lg;
     max-width: 600px;
     width: 100%;
     max-height: 90vh;
@@ -537,15 +570,15 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
     box-shadow: $shadow-lg;
 
     .modal-header {
-      padding: 1.5rem;
-      border-bottom: 1px solid $border-color;
+      padding: $spacing-lg;
+      border-bottom: 1px solid $color-border;
       display: flex;
       justify-content: space-between;
       align-items: center;
 
       h3 {
         margin: 0;
-        color: $text-primary;
+        color: $color-text-primary;
       }
 
       .modal-close {
@@ -553,42 +586,43 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
         border: none;
         font-size: 1.5rem;
         cursor: pointer;
-        color: $text-secondary;
+        color: $color-text-secondary;
         padding: 0;
         width: 2rem;
         height: 2rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 4px;
+        border-radius: $radius-sm;
 
         &:hover {
-          background: $bg-light;
-          color: $text-primary;
+          background: $color-bg-primary;
+          color: $color-text-primary;
         }
       }
     }
 
     .modal-body {
-      padding: 1.5rem;
+      padding: $spacing-lg;
     }
   }
 }
 
+// Lead Details Modal Content
 .lead-details-content {
   .lead-header {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid $border-color;
+    gap: $spacing-md;
+    margin-bottom: $spacing-xl;
+    padding-bottom: $spacing-md;
+    border-bottom: 1px solid $color-border;
 
     .lead-avatar-large {
       .avatar {
         width: 80px;
         height: 80px;
-        border-radius: 50%;
+        border-radius: $radius-full;
         object-fit: cover;
       }
     }
@@ -596,12 +630,12 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
     .lead-info {
       h3 {
         margin: 0 0 0.25rem 0;
-        color: $text-primary;
+        color: $color-text-primary;
       }
 
       .lead-id {
-        margin: 0 0 0.5rem 0;
-        color: $text-secondary;
+        margin: 0 0 $spacing-sm 0;
+        color: $color-text-secondary;
         font-size: 0.875rem;
       }
     }
@@ -609,8 +643,8 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 
   .lead-details-grid {
     display: grid;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
+    gap: $spacing-lg;
+    margin-bottom: $spacing-xl;
 
     .detail-section {
       &.full-width {
@@ -618,8 +652,8 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
       }
 
       h4 {
-        margin: 0 0 1rem 0;
-        color: $text-primary;
+        margin: 0 0 $spacing-md 0;
+        color: $color-text-primary;
         font-size: 1rem;
       }
 
@@ -629,15 +663,15 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 
         label {
           font-weight: 500;
-          color: $text-secondary;
+          color: $color-text-secondary;
           min-width: 120px;
         }
 
         span {
-          color: $text-primary;
+          color: $color-text-primary;
 
           a {
-            color: $primary-color;
+            color: $color-primary;
             text-decoration: none;
 
             &:hover {
@@ -648,10 +682,10 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
       }
 
       .notes-content {
-        background: $bg-light;
-        padding: 1rem;
-        border-radius: 6px;
-        border: 1px solid $border-color;
+        background: $color-bg-primary;
+        padding: $spacing-md;
+        border-radius: $radius-md;
+        border: 1px solid $color-border;
         line-height: 1.5;
       }
     }
@@ -659,7 +693,7 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 
   .modal-actions {
     display: flex;
-    gap: 1rem;
+    gap: $spacing-md;
     flex-wrap: wrap;
   }
 }
@@ -667,34 +701,24 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 // Notifications
 .notification {
   position: fixed;
-  top: 2rem;
-  right: 2rem;
-  padding: 1rem 1.5rem;
+  top: $spacing-xl;
+  right: $spacing-xl;
+  padding: $spacing-md $spacing-lg;
   border-radius: 8px;
   box-shadow: $shadow-lg;
   z-index: 1001;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: $spacing-md;
   max-width: 400px;
   animation: slideIn 0.3s ease;
 
-  &.notification-success {
-    background: #d1fae5;
-    color: #047857;
-    border: 1px solid #10b981;
-  }
-
-  &.notification-error {
-    background: #fee2e2;
-    color: #dc2626;
-    border: 1px solid #f87171;
-  }
-
-  &.notification-info {
-    background: #dbeafe;
-    color: #1e40af;
-    border: 1px solid #3b82f6;
+  @each $type, $colors in $notification-colors {
+    &.notification-#{$type} {
+      background: nth($colors, 1);
+      color: nth($colors, 2);
+      border: 1px solid nth($colors, 3);
+    }
   }
 
   .notification-message {
@@ -719,12 +743,18 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 
 // Animations
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes slideIn {
@@ -738,7 +768,7 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
   }
 }
 
-// Responsive Design
+// Media Queries
 @media (max-width: 768px) {
   .dashboard-controls {
     .filters-section,
@@ -761,12 +791,12 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
   }
 
   .modal-overlay {
-    padding: 0.5rem;
+    padding: $spacing-sm;
 
     .modal-content {
       .modal-header,
       .modal-body {
-        padding: 1rem;
+        padding: $spacing-md;
       }
     }
   }
@@ -777,13 +807,15 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
       text-align: center;
     }
 
-    .detail-section .detail-item {
-      flex-direction: column;
-      gap: 0.25rem;
+    .detail-section {
+      .detail-item {
+        flex-direction: column;
+        gap: 0.25rem;
 
-      label {
-        min-width: auto;
-        font-size: 0.875rem;
+        label {
+          min-width: auto;
+          font-size: 0.875rem;
+        }
       }
     }
 
@@ -799,22 +831,26 @@ $shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.
 
     thead th,
     tbody td {
-      padding: 0.5rem;
+      padding: $spacing-sm;
     }
   }
 
   .lead-info {
     flex-direction: column;
     text-align: center;
-    gap: 0.5rem;
+    gap: $spacing-sm;
   }
 
   .summary-cards {
     grid-template-columns: 1fr;
   }
 
-  .dashboard-header .header-content .dashboard-title {
-    font-size: 2rem;
-    flex-direction: column;
+  .dashboard-header {
+    .header-content {
+      .dashboard-title {
+        font-size: 2rem;
+        flex-direction: column;
+      }
+    }
   }
 }

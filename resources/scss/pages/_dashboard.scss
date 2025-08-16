@@ -1,872 +1,871 @@
-// Dashboard Page Styles with Separated Checkboxes and Numbers
-.dashboard-page {
-  background: #f8fafc;
-  color: #1f2937;
-  line-height: 1.6;
-  min-height: 100vh;
+// Dashboard Page Styles
+// Location: /resources/scss/pages/_dashboard.scss
 
-  .site-main {
-    margin: 0;
-    padding: 0;
-  }
+// Variables
+$primary-color: #3b82f6;
+$primary-dark: #1d4ed8;
+$success-color: #22c55e;
+$success-light: #dcfce7;
+$success-bg: #f0fdf4;
+$danger-color: #dc2626;
+$danger-light: #fef2f2;
+$danger-border: #fecaca;
+
+$text-primary: #1f2937;
+$text-secondary: #6b7280;
+$text-light: #9ca3af;
+$text-dark: #111827;
+
+$bg-primary: #f8fafc;
+$bg-secondary: #f1f5f9;
+$bg-white: white;
+$border-color: #e5e7eb;
+$border-light: #d1d5db;
+
+$max-width: 1400px;
+$sidebar-width: 300px;
+$header-height: 100px;
+
+// Mixins
+@mixin card {
+    background: $bg-white;
+    border-radius: 12px;
+    border: 1px solid $border-color;
+}
+
+@mixin progress-ring($size: 32px, $inner-size: 24px) {
+    width: $size;
+    height: $size;
+    border-radius: 50%;
+    background: conic-gradient($primary-color 0deg 180deg, $border-color 180deg 360deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    
+    &::before {
+        content: "";
+        width: $inner-size;
+        height: $inner-size;
+        background: $bg-white;
+        border-radius: 50%;
+        position: absolute;
+    }
+    
+    span {
+        position: relative;
+        z-index: 1;
+        font-size: if($size > 50px, 18px, 10px);
+        font-weight: 700;
+        color: $primary-color;
+    }
+}
+
+.dashboard-page {
+    background: $bg-primary;
+    color: $text-primary;
+    line-height: 1.6;
+    min-height: 100vh;
+    
+    .site-main {
+        margin: 0;
+        padding: 0;
+    }
 }
 
 /* Header */
 .dashboard-header {
-  background: white;
-  border-bottom: 1px solid #e5e7eb;
-  padding: 16px 0;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-
-  .header-content {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .welcome-message {
-    .welcome-title {
-      font-size: 28px;
-      font-weight: 700;
-      color: #1f2937;
-      margin: 0 0 4px 0;
+    background: $bg-white;
+    border-bottom: 1px solid $border-color;
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    
+    .header-content {
+        max-width: $max-width;
+        margin: 0 auto;
+        padding: 0 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
-
-    .welcome-subtitle {
-      font-size: 16px;
-      color: #6b7280;
-      margin: 0;
-    }
-  }
-
-  .user-menu {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-  }
-
-  .user-progress {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-    color: #6b7280;
-  }
-
-  .progress-ring {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: conic-gradient(#3b82f6 0deg 180deg, #e5e7eb 180deg 360deg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-
-    &::before {
-      content: '';
-      width: 24px;
-      height: 24px;
-      background: white;
-      border-radius: 50%;
-      position: absolute;
-    }
-
-    span {
-      position: relative;
-      z-index: 1;
-      font-size: 10px;
-      font-weight: 600;
-      color: #3b82f6;
-    }
-  }
-
-  .user-avatar-container {
-    position: relative;
-  }
-
-  .user-avatar {
-    width: 40px;
-    height: 40px;
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover {
-      transform: scale(1.05);
-      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-    }
-  }
-
-  .user-dropdown {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-    min-width: 220px;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-10px);
-    transition: all 0.2s ease;
-    z-index: 1000;
-
-    &.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-
-    .dropdown-header {
-      padding: 16px;
-
-      .user-info {
-        .user-name {
-          font-weight: 600;
-          color: #111827;
-          margin-bottom: 2px;
+    
+    .welcome-message {
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: $text-primary;
+            margin: 0 0 4px 0;
         }
-
-        .user-email {
-          font-size: 12px;
-          color: #6b7280;
+        
+        .welcome-subtitle {
+            font-size: 16px;
+            color: $text-secondary;
+            margin: 0;
         }
-      }
     }
-
-    .dropdown-divider {
-      height: 1px;
-      background: #e5e7eb;
-      margin: 0 8px;
+    
+    .user-menu {
+        display: flex;
+        align-items: center;
+        gap: 24px;
     }
-
-    .dropdown-item {
-      padding: 8px;
-
-      .logout-link {
+    
+    .user-progress {
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 12px;
-        color: #dc2626;
-        text-decoration: none;
-        border-radius: 8px;
-        font-weight: 500;
-        transition: all 0.2s ease;
-
-        &:hover {
-          background: #fef2f2;
-          color: #b91c1c;
-        }
-
-        .logout-icon {
-          font-size: 16px;
-        }
-      }
+        font-size: 14px;
+        color: $text-secondary;
     }
-  }
+    
+    .progress-ring {
+        @include progress-ring(32px, 24px);
+    }
+    
+    .user-avatar-container {
+        position: relative;
+    }
+    
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, $primary-color, $primary-dark);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        
+        &:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba($primary-color, 0.3);
+        }
+    }
+    
+    .user-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        background: $bg-white;
+        border: 1px solid $border-color;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        min-width: 220px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.2s ease;
+        z-index: 1000;
+        
+        &.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .dropdown-header {
+            padding: 16px;
+            
+            .user-info {
+                .user-name {
+                    font-weight: 600;
+                    color: $text-dark;
+                    margin-bottom: 2px;
+                }
+                
+                .user-email {
+                    font-size: 12px;
+                    color: $text-secondary;
+                }
+            }
+        }
+        
+        .dropdown-divider {
+            height: 1px;
+            background: $border-color;
+            margin: 0 8px;
+        }
+        
+        .dropdown-item {
+            padding: 8px;
+            
+            .logout-link {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px;
+                color: $danger-color;
+                text-decoration: none;
+                border-radius: 8px;
+                font-weight: 500;
+                transition: all 0.2s ease;
+                
+                &:hover {
+                    background: $danger-light;
+                    color: #b91c1c;
+                }
+                
+                .logout-icon {
+                    font-size: 16px;
+                }
+            }
+        }
+    }
 }
 
 /* Main Layout */
 .main-container {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 32px 24px;
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: 32px;
+    max-width: $max-width;
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: grid;
+    grid-template-columns: $sidebar-width 1fr;
+    gap: 32px;
 }
 
 /* Sidebar */
 .sidebar {
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  border: 1px solid #e5e7eb;
-  height: fit-content;
-  position: sticky;
-  top: 100px;
-
-  .sidebar-section {
-    margin-bottom: 32px;
-    width: 100%;
-    box-sizing: border-box;
-
-    &:last-child {
-      margin-bottom: 0;
+    @include card;
+    padding: 24px;
+    height: fit-content;
+    position: sticky;
+    top: $header-height;
+    
+    .sidebar-section {
+        margin-bottom: 32px;
+        width: 100%;
+        box-sizing: border-box;
+        
+        &:last-child {
+            margin-bottom: 0;
+        }
     }
-  }
-
-  .sidebar-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: #111827;
-    margin-bottom: 16px;
-    width: 100%;
-  }
-
-  .progress-overview {
-    background: #f8fafc;
-    border-radius: 8px;
-    padding: 20px;
-    text-align: center;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .progress-circle {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    background: conic-gradient(#3b82f6 0deg 180deg, #e5e7eb 180deg 360deg);
-    margin: 0 auto 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-
-    &::before {
-      content: '';
-      width: 60px;
-      height: 60px;
-      background: #f8fafc;
-      border-radius: 50%;
-      position: absolute;
-    }
-
-    span {
-      position: relative;
-      z-index: 1;
-      font-size: 18px;
-      font-weight: 700;
-      color: #3b82f6;
-    }
-  }
-
-  .progress-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-top: 16px;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .stat {
-    text-align: center;
-
-    .stat-number {
-      font-size: 20px;
-      font-weight: 700;
-      color: #111827;
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: #6b7280;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-  }
-
-  .quick-actions {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    width: 100%;
-
-    li {
-      margin-bottom: 8px;
-      width: 100%;
-      margin-left: 0;
-      margin-right: 0;
-    }
-
-    a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      color: #6b7280;
-      text-decoration: none;
-      border-radius: 8px;
-      transition: all 0.2s ease;
-      font-size: 14px;
-      width: 100%;
-      box-sizing: border-box;
-      margin: 0;
-
-      &:hover {
-        background: #f3f4f6;
-        color: #111827;
-        transform: none;
-      }
-
-      &.active {
-        background: #eff6ff;
-        color: #3b82f6;
+    
+    .sidebar-title {
+        font-size: 16px;
         font-weight: 600;
-      }
+        color: $text-dark;
+        margin-bottom: 16px;
+        width: 100%;
     }
-  }
-
-  .deadline-alert {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    padding: 16px;
-    width: 100%;
-    box-sizing: border-box;
-
-    .deadline-title {
-      font-weight: 600;
-      color: #dc2626;
-      margin-bottom: 8px;
+    
+    .progress-overview {
+        background: $bg-primary;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        width: 100%;
+        box-sizing: border-box;
     }
-
-    .deadline-date {
-      font-size: 14px;
-      color: #6b7280;
+    
+    .progress-circle {
+        @include progress-ring(80px, 60px);
+        margin: 0 auto 16px;
+        background: $bg-primary;
     }
-  }
+    
+    .progress-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    
+    .stat {
+        text-align: center;
+        
+        .stat-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: $text-dark;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: $text-secondary;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+    }
+    
+    .quick-actions {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        
+        li {
+            margin-bottom: 8px;
+            width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+        }
+        
+        a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: $text-secondary;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            
+            &:hover {
+                background: #f3f4f6;
+                color: $text-dark;
+                transform: none;
+            }
+            
+            &.active {
+                background: #eff6ff;
+                color: $primary-color;
+                font-weight: 600;
+            }
+        }
+    }
+    
+    .deadline-alert {
+        background: $danger-light;
+        border: 1px solid $danger-border;
+        border-radius: 8px;
+        padding: 16px;
+        width: 100%;
+        box-sizing: border-box;
+        
+        .deadline-title {
+            font-weight: 600;
+            color: $danger-color;
+            margin-bottom: 8px;
+        }
+        
+        .deadline-date {
+            font-size: 14px;
+            color: $text-secondary;
+        }
+    }
 }
 
 /* Main Content */
 .main-content {
-  background: white;
-  border-radius: 12px;
-  border: 1px solid #e5e7eb;
-  overflow: hidden;
-
-  .content-header {
-    padding: 32px;
-    border-bottom: 1px solid #e5e7eb;
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-
-    .breadcrumb {
-      font-size: 14px;
-      color: #6b7280;
-      margin-bottom: 8px;
-
-      a {
-        color: #3b82f6;
-        text-decoration: none;
-      }
+    @include card;
+    overflow: hidden;
+    
+    .content-header {
+        padding: 32px;
+        border-bottom: 1px solid $border-color;
+        background: linear-gradient(135deg, $bg-primary 0%, $bg-secondary 100%);
+        
+        .breadcrumb {
+            font-size: 14px;
+            color: $text-secondary;
+            margin-bottom: 8px;
+            
+            a {
+                color: $primary-color;
+                text-decoration: none;
+            }
+        }
+        
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: $text-dark;
+            margin-bottom: 8px;
+        }
+        
+        .page-subtitle {
+            font-size: 18px;
+            color: $text-secondary;
+        }
     }
-
-    .page-title {
-      font-size: 32px;
-      font-weight: 700;
-      color: #111827;
-      margin-bottom: 8px;
+    
+    .content-body {
+        padding: 32px;
     }
-
-    .page-subtitle {
-      font-size: 18px;
-      color: #6b7280;
-    }
-  }
-
-  .content-body {
-    padding: 32px;
-  }
 }
 
 /* Course Modules */
 .modules-list {
-  display: grid;
-  gap: 24px;
-
-  .module-item {
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    cursor: pointer;
-
-    &:hover {
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-      transform: translateY(-2px);
-    }
-
-    &.completed {
-      background: #f0fdf4;
-      border-color: #22c55e;
-
-      .module-icon {
-        background: #22c55e;
-      }
-    }
-
-    &.current {
-      background: #eff6ff;
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-
-      .module-icon {
-        background: #3b82f6;
-      }
-    }
-
-    &.locked {
-      opacity: 0.6;
-      cursor: not-allowed;
-
-      .module-icon {
-        background: #9ca3af;
-      }
-    }
-
-    &.expanded .module-details {
-      display: block;
-    }
-
-    &.updating {
-      opacity: 0.7;
-      pointer-events: none;
-    }
-
-    .module-header {
-      padding: 24px;
-      display: grid;
-      grid-template-columns: auto 1fr auto auto;
-      gap: 20px;
-      align-items: center;
-    }
-
-    .module-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 18px;
-      color: white;
-    }
-
-    .module-info {
-      h3 {
-        font-size: 18px;
-        font-weight: 600;
-        color: #111827;
-        margin-bottom: 4px;
-      }
-
-      p {
-        color: #6b7280;
-        font-size: 14px;
-      }
-    }
-
-    .module-progress {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      color: #6b7280;
-
-      .progress-bar {
-        width: 60px;
-        height: 4px;
-        background: #e5e7eb;
-        border-radius: 2px;
+    display: grid;
+    gap: 24px;
+    
+    .module-item {
+        border: 1px solid $border-color;
+        border-radius: 12px;
         overflow: hidden;
-
-        .progress-fill {
-          height: 100%;
-          background: #3b82f6;
-          transition: width 0.3s ease;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        
+        &:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
         }
-      }
-    }
-
-    .module-status {
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
-
-      &.status-completed {
-        background: #dcfce7;
-        color: #166534;
-      }
-
-      &.status-current {
-        background: #dbeafe;
-        color: #1d4ed8;
-      }
-
-      &.status-locked {
-        background: #f3f4f6;
-        color: #6b7280;
-      }
-    }
-
-    .module-details {
-      padding: 0 24px 24px;
-      border-top: 1px solid #e5e7eb;
-      display: none;
-
-      .lessons-list {
-        list-style: none;
-        margin-top: 8px;
-        padding: 0px;
-
-        .lesson-item {
-          display: flex;
-          align-items: center;
-          padding: 16px 20px;
-          gap: 16px;
-          border-bottom: 1px solid #e5e7eb;
-          transition: all 0.2s ease;
-
-          &:last-child {
-            border-bottom: none;
-          }
-
-          &:hover {
-            background: #f9fafb;
-          }
-
-          // Static lesson number
-          .lesson-number {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: #e5e7eb;
-            color: #6b7280;
+        
+        &.completed {
+            background: $success-bg;
+            border-color: $success-color;
+            
+            .module-icon {
+                background: $success-color;
+            }
+        }
+        
+        &.current {
+            background: #eff6ff;
+            border-color: $primary-color;
+            box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+            
+            .module-icon {
+                background: $primary-color;
+            }
+        }
+        
+        &.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+            
+            .module-icon {
+                background: $text-light;
+            }
+        }
+        
+        &.expanded {
+            .module-details {
+                display: block;
+            }
+        }
+        
+        &.updating {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+        // Module header
+        .module-header {
+            padding: 24px;
+            display: grid;
+            grid-template-columns: auto 1fr auto auto;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .module-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 600;
-            font-size: 14px;
-            flex-shrink: 0;
-          }
-
-          // Checkbox styling
-          .lesson-checkbox-wrapper {
-            position: relative;
-            flex-shrink: 0;
-
-            .lesson-checkbox {
-              position: absolute;
-              opacity: 0;
-              cursor: pointer;
-              width: 24px;
-              height: 24px;
-
-              &:checked + .checkbox-label .checkbox-custom {
-                background: #22c55e;
-                border-color: #22c55e;
-
-                &:after {
-                  opacity: 1;
-                }
-              }
-
-              &:focus + .checkbox-label .checkbox-custom {
-                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-                outline: 2px solid #3b82f6;
-                outline-offset: 2px;
-              }
-            }
-
-            .checkbox-label {
-              cursor: pointer;
-              display: block;
-              width: 24px;
-              height: 24px;
-
-              .checkbox-custom {
-                width: 24px;
-                height: 24px;
-                border: 2px solid #d1d5db;
-                border-radius: 6px;
-                display: block;
-                position: relative;
-                transition: all 0.2s ease;
-
-                &:hover {
-                  border-color: #3b82f6;
-                }
-
-                // Checkmark
-                &:after {
-                  content: '';
-                  position: absolute;
-                  left: 7px;
-                  top: 3px;
-                  width: 6px;
-                  height: 11px;
-                  border: solid white;
-                  border-width: 0 2px 2px 0;
-                  transform: rotate(45deg);
-                  opacity: 0;
-                  transition: opacity 0.2s ease;
-                }
-              }
-            }
-          }
-
-          // Lesson info
-          .lesson-info {
-            flex: 1;
-
-            .lesson-title {
-              font-weight: 500;
-              color: #1f2937;
-              margin-bottom: 2px;
-            }
-
-            .lesson-duration {
-              font-size: 14px;
-              color: #6b7280;
-            }
-          }
-
-          // View Course button
-          .btn-view-course {
-            padding: 8px 20px;
-            background: white;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            color: #374151;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.2s ease;
-
-            &:hover {
-              background: #f3f4f6;
-              border-color: #9ca3af;
-            }
-          }
-
-          // Completed state
-          &.completed {
-            .lesson-number {
-              background: #22c55e;
-              color: white;
-            }
-
-            .lesson-info .lesson-title {
-              color: #6b7280;
-              text-decoration: line-through;
-            }
-          }
+            font-weight: 700;
+            font-size: 18px;
+            color: white;
         }
-      }
+        
+        .module-info {
+            h3 {
+                font-size: 18px;
+                font-weight: 600;
+                color: $text-dark;
+                margin-bottom: 4px;
+            }
+            
+            p {
+                color: $text-secondary;
+                font-size: 14px;
+            }
+        }
+        
+        .module-progress {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: $text-secondary;
+            
+            .progress-bar {
+                width: 60px;
+                height: 4px;
+                background: $border-color;
+                border-radius: 2px;
+                overflow: hidden;
+                
+                .progress-fill {
+                    height: 100%;
+                    background: $primary-color;
+                    transition: width 0.3s ease;
+                }
+            }
+        }
+        
+        .module-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            
+            &.status-completed {
+                background: $success-light;
+                color: #166534;
+            }
+            
+            &.status-current {
+                background: #dbeafe;
+                color: $primary-dark;
+            }
+            
+            &.status-locked {
+                background: #f3f4f6;
+                color: $text-secondary;
+            }
+        }
+        
+        // Module details (lessons)
+        .module-details {
+            padding: 0 24px 24px;
+            border-top: 1px solid $border-color;
+            display: none;
+            
+            .lessons-list {
+                list-style: none;
+                margin-top: 8px;
+                padding: 0px;
+                
+                .lesson-item {
+                    display: flex;
+                    align-items: center;
+                    padding: 16px 20px;
+                    gap: 16px;
+                    border-bottom: 1px solid $border-color;
+                    transition: all 0.2s ease;
+                    
+                    &:last-child {
+                        border-bottom: none;
+                    }
+                    
+                    &:hover {
+                        background: #f9fafb;
+                    }
+                    
+                    &.completed {
+                        .lesson-number {
+                            background: $success-color;
+                            color: white;
+                        }
+                        
+                        .lesson-info .lesson-title {
+                            color: $text-secondary;
+                            text-decoration: line-through;
+                        }
+                    }
+                    
+                    .lesson-number {
+                        width: 32px;
+                        height: 32px;
+                        border-radius: 50%;
+                        background: $border-color;
+                        color: $text-secondary;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-weight: 600;
+                        font-size: 14px;
+                        flex-shrink: 0;
+                    }
+                    
+                    .lesson-checkbox-wrapper {
+                        position: relative;
+                        flex-shrink: 0;
+                        
+                        .lesson-checkbox {
+                            position: absolute;
+                            opacity: 0;
+                            cursor: pointer;
+                            width: 24px;
+                            height: 24px;
+                            
+                            &:checked + .checkbox-label .checkbox-custom {
+                                background: $success-color;
+                                border-color: $success-color;
+                                
+                                &:after {
+                                    opacity: 1;
+                                }
+                            }
+                            
+                            &:focus + .checkbox-label .checkbox-custom {
+                                box-shadow: 0 0 0 3px rgba($primary-color, 0.2);
+                                outline: 2px solid $primary-color;
+                                outline-offset: 2px;
+                            }
+                        }
+                        
+                        .checkbox-label {
+                            cursor: pointer;
+                            display: block;
+                            width: 24px;
+                            height: 24px;
+                            
+                            .checkbox-custom {
+                                width: 24px;
+                                height: 24px;
+                                border: 2px solid $border-light;
+                                border-radius: 6px;
+                                display: block;
+                                position: relative;
+                                transition: all 0.2s ease;
+                                
+                                &:hover {
+                                    border-color: $primary-color;
+                                }
+                                
+                                &:after {
+                                    content: "";
+                                    position: absolute;
+                                    left: 7px;
+                                    top: 3px;
+                                    width: 6px;
+                                    height: 11px;
+                                    border: solid white;
+                                    border-width: 0 2px 2px 0;
+                                    transform: rotate(45deg);
+                                    opacity: 0;
+                                    transition: opacity 0.2s ease;
+                                }
+                            }
+                        }
+                    }
+                    
+                    .lesson-info {
+                        flex: 1;
+                        
+                        .lesson-title {
+                            font-weight: 500;
+                            color: $text-primary;
+                            margin-bottom: 2px;
+                        }
+                        
+                        .lesson-duration {
+                            font-size: 14px;
+                            color: $text-secondary;
+                        }
+                    }
+                    
+                    .btn-view-course {
+                        padding: 8px 20px;
+                        background: white;
+                        border: 1px solid $border-light;
+                        border-radius: 6px;
+                        color: #374151;
+                        text-decoration: none;
+                        font-size: 14px;
+                        font-weight: 500;
+                        transition: all 0.2s ease;
+                        
+                        &:hover {
+                            background: #f3f4f6;
+                            border-color: $text-light;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Special styling for available modules
+        &.available .module-icon,
+        &:not(.completed):not(.current):not(.locked) .module-icon {
+            background: $primary-color !important;
+        }
+        
+        // Remove current state background when not expanded
+        &.current:not(.expanded) {
+            background: white;
+            border-color: $border-color;
+            box-shadow: none;
+        }
+        
+        // Only show blue highlight when module is expanded and current
+        &.current.expanded {
+            background: #eff6ff;
+            border-color: $primary-color;
+            box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
+        }
     }
-  }
 }
 
 /* Next Steps Card */
 .next-steps {
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-  color: white;
-  padding: 24px;
-  border-radius: 12px;
-  margin-top: 32px;
-
-  h3 {
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 12px;
-  }
-
-  p {
-    margin-bottom: 20px;
-    opacity: 0.9;
-  }
-
-  .btn-continue {
-    background: rgba(255, 255, 255, 0.2);
+    background: linear-gradient(135deg, $primary-color 0%, $primary-dark 100%);
     color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    padding: 12px 24px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    display: inline-block;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.3);
+    padding: 24px;
+    border-radius: 12px;
+    margin-top: 32px;
+    
+    h3 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
     }
-  }
+    
+    p {
+        margin-bottom: 20px;
+        opacity: 0.9;
+    }
+    
+    .btn-continue {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-block;
+        transition: all 0.2s ease;
+        
+        &:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    }
 }
 
 /* Notification Styles */
 .notification {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  padding: 12px 20px;
-  border-radius: 8px;
-  color: white;
-  font-weight: 600;
-  z-index: 9999;
-  transform: translateX(400px);
-  transition: transform 0.3s ease;
-
-  &.notification-error {
-    background-color: #dc2626;
-  }
-
-  &.notification-success {
-    background-color: #22c55e;
-  }
-
-  &.notification-info {
-    background-color: #3b82f6;
-  }
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    z-index: 9999;
+    transform: translateX(400px);
+    transition: transform 0.3s ease;
+    
+    &.notification-error {
+        background-color: $danger-color;
+    }
+    
+    &.notification-success {
+        background-color: $success-color;
+    }
+    
+    &.notification-info {
+        background-color: $primary-color;
+    }
 }
 
 /* Responsive Design */
 @media (max-width: 1024px) {
-  .main-container {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-
-  .sidebar {
-    position: static;
-  }
+    .main-container {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+    
+    .sidebar {
+        position: static;
+    }
 }
 
 @media (max-width: 768px) {
-  .main-container {
-    padding: 16px;
-  }
-
-  .dashboard-header {
-    .header-content {
-      flex-direction: column;
-      gap: 16px;
-      align-items: flex-start;
+    .main-container {
+        padding: 16px;
     }
-
-    .welcome-message {
-      .welcome-title {
+    
+    .dashboard-header {
+        .header-content {
+            flex-direction: column;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        
+        .welcome-message {
+            .welcome-title {
+                font-size: 24px;
+            }
+            
+            .welcome-subtitle {
+                font-size: 14px;
+            }
+        }
+        
+        .user-menu {
+            width: 100%;
+            justify-content: space-between;
+        }
+        
+        .user-progress span {
+            font-size: 12px;
+        }
+    }
+    
+    .module-item {
+        .module-header {
+            grid-template-columns: auto 1fr;
+            gap: 16px;
+            
+            .module-progress,
+            .module-status {
+                grid-column: 1/-1;
+                margin-top: 12px;
+            }
+        }
+    }
+    
+    .content-header .page-title {
         font-size: 24px;
-      }
-
-      .welcome-subtitle {
-        font-size: 14px;
-      }
     }
-
-    .user-menu {
-      width: 100%;
-      justify-content: space-between;
-    }
-
-    .user-progress {
-      span {
-        font-size: 12px;
-      }
-    }
-  }
-
-  .module-item .module-header {
-    grid-template-columns: auto 1fr;
-    gap: 16px;
-
-    .module-progress,
-    .module-status {
-      grid-column: 1 / -1;
-      margin-top: 12px;
-    }
-  }
-
-  .content-header .page-title {
-    font-size: 24px;
-  }
-
-  .lesson-item {
-    flex-wrap: wrap;
     
-    .btn-view-course {
-      width: 100%;
-      text-align: center;
-      margin-top: 8px;
+    .lesson-item {
+        flex-wrap: wrap;
+        
+        .btn-view-course {
+            width: 100%;
+            text-align: center;
+            margin-top: 8px;
+        }
     }
-  }
-
-  /* Mobile fixes for sidebar */
-  .sidebar {
-    padding: 16px;
     
-    .quick-actions a {
-      padding: 16px;
-      font-size: 16px;
+    // Mobile fixes for sidebar
+    .sidebar {
+        padding: 16px;
+        
+        .quick-actions a {
+            padding: 16px;
+            font-size: 16px;
+        }
     }
-  }
 }
 
 /* Accessibility and Animation Preferences */
 @media (prefers-reduced-motion: reduce) {
-  .module-item,
-  .lesson-item,
-  .lesson-check,
-  .progress-fill,
-  .notification {
-    transition: none;
-  }
+    .module-item,
+    .lesson-item,
+    .lesson-check,
+    .progress-fill,
+    .notification {
+        transition: none;
+    }
 }
 
 @media (prefers-contrast: high) {
-  .checkbox-custom {
-    border-width: 3px;
-  }
-
-  .lesson-checkbox:checked + .checkbox-label .checkbox-custom {
-    background: #000;
-    border-color: #000;
-  }
-}
-
-/* Course Modules - Updated styling */
-.modules-list {
-  .module-item {
-    /* Default (available) module icon styling */
-    &.available .module-icon,
-    &:not(.completed):not(.current):not(.locked) .module-icon {
-      background: #3b82f6 !important; /* Blue background for all available modules */
+    .checkbox-custom {
+        border-width: 3px;
     }
     
-    /* Remove the current state background when not expanded */
-    &.current:not(.expanded) {
-      background: white; /* Same as default */
-      border-color: #e5e7eb; /* Same as default */
-      box-shadow: none; /* Remove the blue shadow */
+    .lesson-checkbox:checked + .checkbox-label .checkbox-custom {
+        background: #000;
+        border-color: #000;
     }
-
-    /* Only show the blue highlight when module is expanded and current */
-    &.current.expanded {
-      background: #eff6ff;
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-    }
-
-    /* Keep the blue icon for current modules */
-    &.current .module-icon {
-      background: #3b82f6;
-    }
-  }
 }

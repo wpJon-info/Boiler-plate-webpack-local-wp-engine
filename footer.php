@@ -21,7 +21,7 @@
                 <div class="footer-column footer-about">
                     <div class="footer-logo">
                         <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="logo">
-                            DUI<span class="accent">Navigator</span>
+                            DUI<span class="accent">Nav</span>
                         </a>
                     </div>
                     <p class="footer-tagline">Your trusted partner in navigating Florida DUI cases with confidence and clarity.</p>

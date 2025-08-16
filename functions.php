@@ -1,4 +1,7 @@
 <?php
+
+
+
 /**
  * DUINAV Theme Functions - Modularized
  * 
@@ -56,6 +59,20 @@ duinav_require('features/user-authentication.php');
 
 // User roles and permissions
 duinav_require('features/user-roles.php');
+
+
+// ===================================
+// PASSWORD RESET SYSTEM
+// ===================================
+
+// Password Reset Security Functions
+duinav_require('features/password-reset-security.php');
+
+// Password Reset Email Functions
+duinav_require('features/password-reset-emails.php');
+
+// Password Reset Form Handlers
+duinav_require('features/password-reset-handlers.php');
 
 // ===================================
 // LMS CUSTOM POST TYPES & FUNCTIONALITY
@@ -353,23 +370,128 @@ add_action('init', function() {
 
 
 
-// Add this temporarily to your theme's functions.php
-add_action('admin_notices', function() {
-    if (isset($_GET['post']) && isset($_GET['action']) && $_GET['action'] === 'edit') {
-        $post_id = intval($_GET['post']);
-        $post = get_post($post_id);
+// ========================================
+// PASSWORD RESET DEBUG - CLEANED VERSION
+// ========================================
+
+// 1. Simple debug log function (keep only one version)
+if (!function_exists('duinav_debug_log')) {
+    function duinav_debug_log($message) {
+        error_log('DUINAV: ' . $message);
+    }
+}
+
+// 2. Token status checker (consolidated version)
+add_action('init', function() {
+    if (isset($_GET['check_token_status']) && current_user_can('manage_options')) {
+        $email = isset($_GET['email']) ? sanitize_email($_GET['email']) : 'j.aquarone@gmail.com';
+        $user = get_user_by('email', $email);
         
-        if ($post && in_array($post->post_type, array('duinav_state', 'duinav_module', 'duinav_lesson'))) {
-            $current_user = wp_get_current_user();
-            echo '<div class="notice notice-info">';
-            echo '<p>Post Type: ' . $post->post_type . '</p>';
-            echo '<p>Current User: ' . $current_user->user_login . ' (ID: ' . $current_user->ID . ')</p>';
-            echo '<p>User Roles: ' . implode(', ', $current_user->roles) . '</p>';
-            echo '<p>Can Edit Post: ' . (current_user_can('edit_post', $post_id) ? 'YES' : 'NO') . '</p>';
-            echo '<p>Can Edit Posts: ' . (current_user_can('edit_posts') ? 'YES' : 'NO') . '</p>';
-            echo '<p>Is Admin: ' . (current_user_can('manage_options') ? 'YES' : 'NO') . '</p>';
-            echo '</div>';
+        echo '<h2>Token Status for: ' . esc_html($email) . '</h2>';
+        echo '<pre style="background: #f5f5f5; padding: 20px;">';
+        
+        if ($user) {
+            $token = get_user_meta($user->ID, 'duinav_reset_key', true);
+            $expiry = get_user_meta($user->ID, 'duinav_reset_key_expiry', true);
+            
+            echo "User ID: " . $user->ID . "\n";
+            echo "Stored Token: " . ($token ? $token : 'NONE') . "\n";
+            echo "Token Length: " . strlen($token) . "\n";
+            echo "Expiry: " . ($expiry ? date('Y-m-d H:i:s', $expiry) : 'NONE') . "\n";
+            echo "Current Time: " . date('Y-m-d H:i:s') . "\n";
+            echo "Is Expired: " . ($expiry && $expiry < time() ? 'YES' : 'NO') . "\n";
+        } else {
+            echo "User not found!";
+        }
+        
+        echo '</pre>';
+        echo '<p><a href="?clear_user_token=' . urlencode($email) . '">Clear Token</a></p>';
+        wp_die();
+    }
+    
+    // Clear token
+    if (isset($_GET['clear_user_token']) && current_user_can('manage_options')) {
+        $email = sanitize_email($_GET['clear_user_token']);
+        $user = get_user_by('email', $email);
+        
+        if ($user) {
+            delete_user_meta($user->ID, 'duinav_reset_key');
+            delete_user_meta($user->ID, 'duinav_reset_key_expiry');
+            echo 'Token cleared for ' . esc_html($email);
+        }
+        
+        wp_die();
+    }
+});
+
+// 3. Log token generation
+add_action('updated_user_meta', function($meta_id, $user_id, $meta_key, $meta_value) {
+    if ($meta_key === 'duinav_reset_key') {
+        duinav_debug_log('Token stored for user ' . $user_id . ' - Token: ' . $meta_value);
+    }
+}, 10, 4);
+
+// 4. Log when reset page is visited
+add_action('template_redirect', function() {
+    if (is_page('reset-password') && isset($_GET['action']) && $_GET['action'] === 'reset') {
+        $email = isset($_GET['email']) ? urldecode($_GET['email']) : 'none';
+        $key = isset($_GET['key']) ? $_GET['key'] : 'none';
+        
+        duinav_debug_log('Reset page visited - Email: ' . $email . ', Key: ' . $key);
+        
+        if ($email !== 'none') {
+            $user = get_user_by('email', $email);
+            if ($user) {
+                $stored = get_user_meta($user->ID, 'duinav_reset_key', true);
+                duinav_debug_log('Stored key: ' . $stored);
+                duinav_debug_log('Keys match: ' . ($key === $stored ? 'YES' : 'NO'));
+            }
         }
     }
 });
 
+// 5. Simple email test
+add_action('init', function() {
+    if (isset($_GET['test_simple_email']) && current_user_can('manage_options')) {
+        $to = get_option('admin_email');
+        $result = wp_mail($to, 'Test Email', 'If you receive this, email is working.');
+        wp_die('Email test sent to ' . $to . ' - Result: ' . ($result ? 'SUCCESS' : 'FAILED'));
+    }
+});
+
+
+
+
+// Temporary debug - add after your includes
+add_action('wp_head', function() {
+    echo "<!-- CSS Debug Info:\n";
+    
+    // Check main style
+    $theme_dir = get_template_directory();
+    $css_file = $theme_dir . '/build/style.css';
+    $css_asset_file = $theme_dir . '/build/style.asset.php';
+    
+    echo "Main CSS exists: " . (file_exists($css_file) ? 'YES' : 'NO') . "\n";
+    echo "Main CSS asset exists: " . (file_exists($css_asset_file) ? 'YES' : 'NO') . "\n";
+    echo "Main CSS URL: " . get_theme_file_uri('build/style.css') . "\n";
+    
+    // Check if we're on home page
+    echo "Is front page: " . (is_front_page() ? 'YES' : 'NO') . "\n";
+    echo "Is home: " . (is_home() ? 'YES' : 'NO') . "\n";
+    
+    // Check home page CSS
+    $home_css = $theme_dir . '/build/pages/home.css';
+    $home_asset = $theme_dir . '/build/pages/home.asset.php';
+    
+    echo "Home CSS exists: " . (file_exists($home_css) ? 'YES' : 'NO') . "\n";
+    echo "Home CSS asset exists: " . (file_exists($home_asset) ? 'YES' : 'NO') . "\n";
+    
+    // Check what styles are enqueued
+    global $wp_styles;
+    echo "\nEnqueued styles:\n";
+    foreach($wp_styles->queue as $handle) {
+        echo "- " . $handle . "\n";
+    }
+    
+    echo "-->\n";
+}, 999);

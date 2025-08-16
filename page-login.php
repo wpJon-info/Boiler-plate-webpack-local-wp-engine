@@ -41,7 +41,7 @@ get_header();
                     Remember me
                 </label>
                 
-                <a href="<?php echo wp_lostpassword_url(); ?>" class="forgot-password">
+                <a href="<?php echo home_url('/lost-password/'); ?>" class="forgot-password">
                     Forgot password?
                 </a>
             </div>
