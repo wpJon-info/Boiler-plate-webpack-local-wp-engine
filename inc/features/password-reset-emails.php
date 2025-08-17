@@ -68,11 +68,30 @@ function duinav_send_password_reset_email($user, $token) {
     // Get email subject
     $subject = duinav_get_password_reset_email_subject($user);
     
-    // Get email body
-    $message = duinav_get_password_reset_email_body($user, $reset_url);
+    // Prepare variables for template
+    $user_name = $user->display_name;
+    $site_name = get_bloginfo('name');
+    $expiration_hours = apply_filters('duinav_password_reset_expiration', HOUR_IN_SECONDS) / HOUR_IN_SECONDS;
     
-    // Simplified headers for WP Mail SMTP Pro
-    $headers = array('Content-Type: text/plain; charset=UTF-8');
+    // Check if template file exists
+    $template_path = get_template_directory() . '/email-templates/password-reset-email.php';
+    
+    if (file_exists($template_path)) {
+        // Get email body from template
+        ob_start();
+        include $template_path;
+        $message = ob_get_clean();
+        
+        // HTML email headers
+        $headers = array(
+            'Content-Type: text/html; charset=UTF-8',
+            'From: ' . get_bloginfo('name') . ' <' . get_option('admin_email') . '>'
+        );
+    } else {
+        // Fallback to plain text
+        $message = duinav_get_password_reset_email_body($user, $reset_url);
+        $headers = array('Content-Type: text/plain; charset=UTF-8');
+    }
     
     // Allow filtering of email parameters
     $subject = apply_filters('duinav_password_reset_email_subject', $subject, $user);
@@ -123,11 +142,30 @@ function duinav_send_password_changed_email($user) {
     // Get email subject
     $subject = duinav_get_password_changed_email_subject($user);
     
-    // Get email body
-    $message = duinav_get_password_changed_email_body($user);
+    // Prepare variables for template
+    $user_name = $user->display_name;
+    $site_name = get_bloginfo('name');
+    $login_url = wp_login_url();
     
-    // Simplified headers for WP Mail SMTP Pro
-    $headers = array('Content-Type: text/plain; charset=UTF-8');
+    // Check if template file exists
+    $template_path = get_template_directory() . '/email-templates/password-changed-email.php';
+    
+    if (file_exists($template_path)) {
+        // Get email body from template
+        ob_start();
+        include $template_path;
+        $message = ob_get_clean();
+        
+        // HTML email headers
+        $headers = array(
+            'Content-Type: text/html; charset=UTF-8',
+            'From: ' . get_bloginfo('name') . ' <' . get_option('admin_email') . '>'
+        );
+    } else {
+        // Fallback to plain text
+        $message = duinav_get_password_changed_email_body($user);
+        $headers = array('Content-Type: text/plain; charset=UTF-8');
+    }
     
     // Allow filtering
     $subject = apply_filters('duinav_password_changed_email_subject', $subject, $user);
@@ -164,7 +202,7 @@ function duinav_get_password_reset_email_subject($user) {
 }
 
 /**
- * Get password reset email body
+ * Get password reset email body (plain text fallback)
  * 
  * @param WP_User $user User object
  * @param string $reset_url Reset URL
@@ -218,7 +256,7 @@ function duinav_get_password_changed_email_subject($user) {
 }
 
 /**
- * Get password changed email body
+ * Get password changed email body (plain text fallback)
  * 
  * @param WP_User $user User object
  * @return string

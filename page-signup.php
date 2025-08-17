@@ -16,6 +16,14 @@ get_header();
         <?php if (isset($_GET['error'])) : ?>
             <div class="message error" role="alert"><?php echo esc_html(urldecode($_GET['error'])); ?></div>
         <?php endif; ?>
+        
+        <?php if (isset($_GET['success']) && $_GET['success'] === 'registered') : ?>
+            <div class="message success" role="alert">
+                <h3>Registration Successful!</h3>
+                <p>Please check your email to verify your account. We've sent a verification link to your email address.</p>
+                <p>The verification link will expire in 48 hours.</p>
+            </div>
+        <?php else : ?>
 
         <form method="POST" action="" id="signupForm" class="registration-form" novalidate>
             <?php wp_nonce_field('custom_registration', 'registration_nonce'); ?>
@@ -158,7 +166,12 @@ get_header();
             </button>
             
             <p class="form-note"><span class="required">*</span> indicates required fields</p>
+            <p class="form-note" style="margin-top: 10px; font-size: 14px; color: #666;">
+                By creating an account, you agree to verify your email address before accessing the platform.
+            </p>
         </form>
+        
+        <?php endif; ?>
 
         <div class="form-footer">
             <p class="signup-link">
@@ -168,5 +181,30 @@ get_header();
         </div>
     </div>
 </div>
+
+<style>
+.message.success {
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+    padding: 20px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.message.success h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 20px;
+}
+
+.message.success p {
+    margin-bottom: 10px;
+}
+
+.message.success p:last-child {
+    margin-bottom: 0;
+}
+</style>
 
 <?php get_footer(); ?>

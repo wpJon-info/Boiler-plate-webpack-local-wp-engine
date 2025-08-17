@@ -27,7 +27,7 @@ module.exports = {
     'js/header': path.resolve( process.cwd(), 'resources/js', 'header.js' ),
     
     // Page-specific JavaScript
-    'js/pages/home': path.resolve( process.cwd(), 'resources/js/pages', 'home.js' ),
+    'js/pages/front-page': path.resolve( process.cwd(), 'resources/js/pages', 'front-page.js' ), // CHANGED from 'home'
     'js/pages/dashboard': path.resolve( process.cwd(), 'resources/js/pages', 'dashboard.js' ),
     'js/pages/login': path.resolve( process.cwd(), 'resources/js/pages', 'login.js' ),
     'js/pages/signup': path.resolve( process.cwd(), 'resources/js/pages', 'signup.js' ),
@@ -36,13 +36,14 @@ module.exports = {
     'js/pages/footer-page': path.resolve( process.cwd(), 'resources/js/pages', 'footer-page.js' ),
     'js/pages/lost-password': path.resolve( process.cwd(), 'resources/js/pages', 'lost-password.js' ),
     'js/pages/reset-password': path.resolve( process.cwd(), 'resources/js/pages', 'reset-password.js' ),
+    'js/pages/password-reset-confirmed': path.resolve( process.cwd(), 'resources/js/pages', 'password-reset-confirmed.js' ), // ADD THIS LINE
     
-    // Main stylesheets - FIXED: Changed from 'style-style' to 'style'
+    // Main stylesheets
     'style-index': path.resolve( process.cwd(), 'resources/scss', 'style.scss' ),
     'editor': path.resolve( process.cwd(), 'resources/scss', 'editor.scss' ),
     
     // Page-specific stylesheets
-    'pages/home': path.resolve( process.cwd(), 'resources/scss/pages', '_home.scss' ),
+    'pages/front-page': path.resolve( process.cwd(), 'resources/scss/pages', '_front-page.scss' ), // CHANGED from 'home'
     'pages/dashboard': path.resolve( process.cwd(), 'resources/scss/pages', '_dashboard.scss' ),
     'pages/login': path.resolve( process.cwd(), 'resources/scss/pages', '_login.scss' ),
     'pages/signup': path.resolve( process.cwd(), 'resources/scss/pages', '_signup.scss' ),

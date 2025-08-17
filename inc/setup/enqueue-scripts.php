@@ -110,8 +110,13 @@ function duinav_enqueue_page_specific_assets() {
         duinav_enqueue_page_asset('leads');
     }
     
-    // Other page assets
-    if (is_front_page() || is_home()) {
+    // Front page assets
+    if (is_front_page()) {
+        duinav_enqueue_page_asset('front-page');
+    }
+
+    // Blog/home page assets (if different from front page)
+    if (is_home() && !is_front_page()) {
         duinav_enqueue_page_asset('home');
     }
     

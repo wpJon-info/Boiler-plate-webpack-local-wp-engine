@@ -514,14 +514,24 @@ function duinav_handle_user_registration() {
     // Initialize user progress
     duinav_get_user_progress($user_id);
     
-    wp_set_current_user($user_id);
-    wp_set_auth_cookie($user_id);
+    // Send verification email
+    $verification_sent = duinav_send_verification_email($user_id, $email);
     
-    // Get the state-specific dashboard URL
-    if ($state_post) {
-        $redirect_url = get_permalink($state_post) . 'dashboard/';
+    if (!$verification_sent) {
+        // Log the issue but don't prevent registration
+        error_log('DUINAV: Failed to send verification email to user ' . $user_id);
+    }
+    
+    // Don't log the user in automatically - they need to verify email first
+    // wp_set_current_user($user_id);
+    // wp_set_auth_cookie($user_id);
+    
+    // Redirect to signup page with success message
+    $signup_page = get_page_by_path('signup');
+    if ($signup_page) {
+        $redirect_url = add_query_arg('success', 'registered', get_permalink($signup_page));
     } else {
-        $redirect_url = duinav_get_dashboard_url($user_id);
+        $redirect_url = add_query_arg('success', 'registered', home_url('/signup/'));
     }
     
     wp_redirect($redirect_url);

@@ -74,6 +74,15 @@ duinav_require('features/password-reset-emails.php');
 // Password Reset Form Handlers
 duinav_require('features/password-reset-handlers.php');
 
+
+// ===================================
+// EMAIL VERIFICATION SYSTEM
+// ===================================
+
+// Email Verification System
+duinav_require('features/email-verification.php');
+duinav_require('features/email-templates.php');
+
 // ===================================
 // LMS CUSTOM POST TYPES & FUNCTIONALITY
 // ===================================

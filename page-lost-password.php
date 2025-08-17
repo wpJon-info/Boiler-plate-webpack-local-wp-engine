@@ -4,42 +4,7 @@ Template Name: Lost Password
 */
 
 get_header();
-
-
-
-// DEBUG: Check if form was submitted
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    echo '<div style="background: yellow; padding: 20px; margin: 20px; border: 2px solid red;">';
-    echo '<h2>POST REQUEST DETECTED!</h2>';
-    echo '<p>request_reset isset: ' . (isset($_POST['request_reset']) ? 'YES' : 'NO') . '</p>';
-    echo '<p>Email submitted: ' . (isset($_POST['user_email']) ? $_POST['user_email'] : 'NOT SET') . '</p>';
-    echo '<p>All POST data:</p>';
-    echo '<pre>' . print_r($_POST, true) . '</pre>';
-    echo '</div>';
-    
-    // Also log it
-    if (function_exists('duinav_debug_log')) {
-        duinav_debug_log('POST in template - Email: ' . $_POST['user_email']);
-    }
-}
-
-// DEBUG: Show handler function status
-echo '<div style="background: lightgreen; padding: 10px; margin: 10px;">';
-echo '<p>Handler function exists: ' . (function_exists('duinav_handle_lost_password_form') ? 'YES' : 'NO') . '</p>';
-echo '<p>Init action fired: ' . (did_action('init') ? 'YES' : 'NO') . '</p>';
-echo '<p>Template redirect fired: ' . (did_action('template_redirect') ? 'YES' : 'NO') . '</p>';
-echo '</div>';
-
-// Show log
-$log_file = WP_CONTENT_DIR . '/duinav-debug.log';
-if (file_exists($log_file)) {
-    echo '<div style="background: lightblue; padding: 10px; margin: 10px;">';
-    echo '<h3>Debug Log:</h3>';
-    echo '<pre>' . file_get_contents($log_file) . '</pre>';
-    echo '</div>';
-}
 ?>
-
 
 <div class="lost-password-container">
     <div class="lost-password-form">

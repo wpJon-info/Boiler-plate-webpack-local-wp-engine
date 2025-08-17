@@ -1,3 +1,6 @@
+// Login Page Styles - Rebuilt with new class names
+// =============================================================================
+
 // Variables
 $primary-color: #667eea;
 $primary-dark: #5a67d8;
@@ -10,75 +13,8 @@ $border-color: #e1e5e9;
 $input-bg: #fafbfc;
 $white: #fff;
 
-// Mixins
-@mixin focus-outline {
-  outline: 2px solid $primary-color;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-@mixin button-hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba($primary-color, 0.3);
-}
-
-@mixin message-style($bg-color, $text-color, $border-color) {
-  background: $bg-color;
-  color: $text-color;
-  border: 2px solid $border-color;
-}
-
-// Animations
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-    color: $primary-dark;
-    font-weight: 600;
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
-  20%, 40%, 60%, 80% { transform: translateX(10px); }
-}
-
-// Main styles
-.login-container {
+// Main wrapper
+.duinav-login-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -88,45 +24,27 @@ $white: #fff;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-.login-form {
+// Login box
+.duinav-login-box {
   max-width: 450px;
   width: 100%;
   background: $white;
   padding: 50px;
   border-radius: 20px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-  position: relative;
-
-  &.is-submitting {
-    &::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(255, 255, 255, 0.7);
-      border-radius: 20px;
-      z-index: 10;
-    }
-  }
 
   @media (max-width: 768px) {
     padding: 30px 25px;
-    margin: 20px;
-  }
-
-  *:focus-visible {
-    @include focus-outline;
   }
 }
 
-.form-header {
+// Header
+.duinav-login-header {
   text-align: center;
   margin-bottom: 40px;
 }
 
-.form-title {
+.duinav-login-title {
   font-size: 2rem;
   font-weight: 700;
   color: $text-dark;
@@ -137,39 +55,46 @@ $white: #fff;
   }
 }
 
-.form-subtitle {
+.duinav-login-subtitle {
   color: $text-gray;
   font-size: 1rem;
 }
 
-.login-messages {
+// Alerts
+.duinav-alert {
+  padding: 15px 20px;
+  border-radius: 12px;
   margin-bottom: 20px;
+  font-weight: 500;
 
-  .message {
-    animation: slideInDown 0.3s ease-out;
+  &.duinav-alert-success {
+    background: #d1f2eb;
+    color: #0d6446;
+    border: 2px solid #7dcea0;
+  }
+
+  &.duinav-alert-error {
+    background: #fadbd8;
+    color: #922b21;
+    border: 2px solid #ec7063;
   }
 }
 
-.login-form-inner {
-  .form-group {
+// Form
+.duinav-login-form {
+  .duinav-form-field {
     margin-bottom: 25px;
-    position: relative;
-
-    label {
-      display: block;
-      font-weight: 600;
-      color: #333;
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-
-      .required {
-        color: $error-color;
-        margin-left: 2px;
-      }
-    }
   }
 
-  .form-input {
+  .duinav-field-label {
+    display: block;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+
+  .duinav-field-input {
     width: 100%;
     padding: 15px 18px;
     border: 2px solid $border-color;
@@ -185,73 +110,16 @@ $white: #fff;
       background: $white;
       box-shadow: 0 0 0 3px rgba($primary-color, 0.1);
     }
-
-    &.error {
-      border-color: $error-color;
-      background-color: #fff5f5;
-      animation: shake 0.5s ease-out;
-
-      &:focus {
-        box-shadow: 0 0 0 3px rgba($error-color, 0.1);
-      }
-    }
-
-    &.success {
-      border-color: $success-color;
-      background-color: #f0fff4;
-
-      &:focus {
-        box-shadow: 0 0 0 3px rgba($success-color, 0.1);
-      }
-    }
-
-    &:disabled {
-      background-color: #e9ecef;
-      cursor: not-allowed;
-      opacity: 0.6;
-    }
-  }
-
-  .password-input-wrapper {
-    position: relative;
-
-    .toggle-password {
-      position: absolute;
-      right: 15px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 5px;
-      font-size: 1.2rem;
-      color: $text-gray;
-      transition: color 0.3s ease;
-
-      &:hover {
-        color: #333;
-      }
-
-      &:focus {
-        @include focus-outline;
-      }
-    }
   }
 }
 
-.field-error {
-  display: block;
-  color: $error-color;
-  font-size: 0.875rem;
-  margin-top: 5px;
-  animation: fadeIn 0.3s ease-out;
-}
-
-.form-options {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 30px 0;
+// Form actions - IMPORTANT: This is where the forgot password link lives
+.duinav-form-actions {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin: 30px 0 !important;
+  visibility: visible !important;
 
   @media (max-width: 480px) {
     flex-direction: column;
@@ -260,42 +128,42 @@ $white: #fff;
   }
 }
 
-.remember-me {
+// Remember me
+.duinav-remember-option {
   display: flex;
   align-items: center;
   cursor: pointer;
-  font-size: 0.95rem;
-  color: #555;
+  position: relative;
+  padding-left: 28px;
   user-select: none;
 
-  input[type=checkbox] {
+  .duinav-checkbox {
     position: absolute;
     opacity: 0;
     cursor: pointer;
+    height: 0;
+    width: 0;
 
-    &:checked ~ .checkmark {
-      background: $primary-color;
+    &:checked ~ .duinav-checkbox-mark {
+      background-color: $primary-color;
       border-color: $primary-color;
 
       &::after {
         display: block;
       }
     }
-
-    &:focus ~ .checkmark {
-      box-shadow: 0 0 0 3px rgba($primary-color, 0.2);
-    }
   }
 
-  .checkmark {
-    width: 18px;
+  .duinav-checkbox-mark {
+    position: absolute;
+    top: 2px;
+    left: 0;
     height: 18px;
+    width: 18px;
+    background-color: $white;
     border: 2px solid #ddd;
     border-radius: 4px;
-    margin-right: 10px;
-    position: relative;
     transition: all 0.3s ease;
-    background: $white;
 
     &::after {
       content: "";
@@ -305,35 +173,48 @@ $white: #fff;
       top: 2px;
       width: 4px;
       height: 8px;
-      border: solid $white;
+      border: solid white;
       border-width: 0 2px 2px 0;
       transform: rotate(45deg);
     }
   }
 
-  &:hover .checkmark {
+  .duinav-remember-text {
+    font-size: 0.95rem;
+    color: #555;
+  }
+
+  &:hover .duinav-checkbox-mark {
     border-color: $primary-color;
   }
 }
 
-.forgot-password {
-  color: $primary-color;
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 500;
-  transition: color 0.3s ease;
+// Forgot password link - EXPLICITLY STYLED
+.duinav-forgot-link {
+  color: $primary-color !important;
+  text-decoration: none !important;
+  font-size: 0.95rem !important;
+  font-weight: 500 !important;
+  transition: color 0.3s ease !important;
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
 
   &:hover {
-    color: $primary-dark;
-    text-decoration: underline;
+    color: $primary-dark !important;
+    text-decoration: underline !important;
   }
 
   &:focus {
-    @include focus-outline;
+    outline: 2px solid $primary-color;
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 }
 
-.submit-btn {
+// Submit button
+.duinav-login-button {
   width: 100%;
   background: linear-gradient(135deg, $primary-color 0%, $secondary-color 100%);
   color: $white;
@@ -345,176 +226,71 @@ $white: #fff;
   cursor: pointer;
   transition: all 0.3s ease;
   margin-top: 10px;
-  position: relative;
-  overflow: hidden;
 
-  &:hover:not(:disabled) {
-    @include button-hover;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba($primary-color, 0.3);
   }
 
-  &:active:not(:disabled) {
+  &:active {
     transform: translateY(0);
-  }
-
-  &:focus {
-    @include focus-outline;
   }
 
   &:disabled {
     cursor: not-allowed;
     opacity: 0.7;
-    transform: none !important;
-  }
-
-  &.loading {
-    color: transparent;
-
-    .btn-text {
-      visibility: hidden;
-    }
-
-    &::after {
-      content: "";
-      position: absolute;
-      width: 20px;
-      height: 20px;
-      top: 50%;
-      left: 50%;
-      margin-left: -10px;
-      margin-top: -10px;
-      border: 2px solid #ffffff;
-      border-radius: 50%;
-      border-top-color: transparent;
-      animation: spin 1s ease-in-out infinite;
-    }
   }
 }
 
-.form-footer {
+// Footer
+.duinav-login-footer {
   text-align: center;
   margin-top: 30px;
   padding-top: 25px;
   border-top: 1px solid #eee;
 }
 
-.signup-link {
+.duinav-signup-prompt {
   color: $text-gray;
   font-size: 0.95rem;
   margin: 0;
-
-  a {
-    color: $primary-color;
-    text-decoration: none;
-    font-weight: 600;
-    transition: color 0.3s ease;
-
-    &:hover {
-      color: $primary-dark;
-      text-decoration: underline;
-    }
-
-    &:focus {
-      @include focus-outline;
-    }
-  }
 }
 
-.message {
-  padding: 15px 20px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  animation: fadeIn 0.3s ease-out;
+.duinav-signup-link {
+  color: $primary-color;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
 
-  .message-icon {
-    font-size: 1.2rem;
-    flex-shrink: 0;
-  }
-
-  a {
-    color: inherit;
+  &:hover {
+    color: $primary-dark;
     text-decoration: underline;
-    font-weight: 600;
+  }
+}
 
+
+a:visited {
+    color: #5A67D8;
+}
+
+
+// Temporary inline styles to ensure forgot password link is visible
+.duinav-form-actions {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin: 20px 0 !important;
+    visibility: visible !important;
+}
+
+.duinav-forgot-link {
+    color: #667eea !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+    display: inline-block !important;
+    visibility: visible !important;
+    
     &:hover {
-      text-decoration: none;
+        text-decoration: underline !important;
     }
-  }
-
-  &.success {
-    @include message-style(#d1f2eb, #0d6446, #7dcea0);
-  }
-
-  &.error {
-    @include message-style(#fadbd8, #922b21, #ec7063);
-  }
-
-  &.warning {
-    @include message-style(#fcf3cf, #7d6608, #f8c471);
-  }
-
-  &.info {
-    @include message-style(#d6eaf8, #1b4f72, #85c1e9);
-
-    a {
-      color: #1b4f72;
-    }
-  }
-}
-
-// Honeypot fields
-.duinav-hp-container {
-  position: absolute;
-  left: -9999px;
-  height: 0;
-  width: 0;
-  opacity: 0;
-  overflow: hidden;
-}
-
-.duinav-hp {
-  position: absolute;
-  left: -9999px;
-}
-
-// reCAPTCHA
-.g-recaptcha {
-  margin: 20px 0;
-  transform: scale(0.98);
-  transform-origin: 0 0;
-
-  @media (max-width: 400px) {
-    transform: scale(0.85);
-  }
-}
-
-// Debug info
-.debug-info {
-  background: #f8f9fa;
-  border: 1px solid #dee2e6;
-  border-radius: 8px;
-  padding: 15px;
-  margin-top: 20px;
-
-  p {
-    margin: 5px 0;
-    font-family: monospace;
-    font-size: 0.875rem;
-    color: #6c757d;
-  }
-}
-
-// Print styles
-@media print {
-  .login-container {
-    background: $white;
-  }
-
-  .login-form {
-    box-shadow: none;
-    border: 1px solid #ddd;
-  }
 }

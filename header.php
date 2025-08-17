@@ -95,11 +95,11 @@
 	<?php 
 	// Check if we should show the promo banner
 	$show_promo = get_theme_mod( 'show_promo_banner', true );
-	$is_dashboard = is_page('dashboard');
-	$is_lesson = is_singular(array('lesson', 'duinav_lesson'));
+	$is_home_page = is_front_page() || is_home();
+	$is_signup_page = is_page('signup') || is_page_template('page-signup.php');
 	
-	// Only show promo banner if enabled AND not on dashboard or lesson pages
-	if ( $show_promo && !$is_dashboard && !$is_lesson ) : 
+	// Only show promo banner if enabled AND on home page or signup page
+	if ( $show_promo && ($is_home_page || $is_signup_page) ) : 
 	?>
 	<div class="promo-banner">
 		<?php 

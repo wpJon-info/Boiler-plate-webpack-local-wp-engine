@@ -1,7 +1,3 @@
-/******/ (() => { // webpackBootstrap
-/*!*************************************!*\
-  !*** ./resources/js/pages/login.js ***!
-  \*************************************/
 // Enhanced Login Page JavaScript with Security & Form Validation
 document.addEventListener('DOMContentLoaded', function () {
   // Configuration
@@ -15,8 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Debug - remove after testing
   console.log('Login JS loaded');
-  console.log('Config:', config);
-  console.log('Available data:', window.duinavLoginData);
+  console.log('Forgot password link exists?', document.querySelector('.forgot-password'));
 
   // Cache DOM elements
   const elements = {
@@ -26,9 +21,10 @@ document.addEventListener('DOMContentLoaded', function () {
     submitBtn: document.querySelector('.submit-btn'),
     rememberCheckbox: document.querySelector('input[name="remember_me"]'),
     nonceField: document.querySelector('input[name="login_nonce"]'),
+    forgotPasswordLink: document.querySelector('.forgot-password'), // Add this
+    formOptions: document.querySelector('.form-options'), // Add this
     messages: {
       container: null,
-      // Will create dynamically
       success: document.querySelectorAll('.message.success'),
       error: document.querySelectorAll('.message.error')
     }
@@ -38,7 +34,6 @@ document.addEventListener('DOMContentLoaded', function () {
   const patterns = {
     email: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     username: /^[a-zA-Z0-9_-]{3,60}$/,
-    // Security patterns to detect malicious input
     sqlInjection: /(\b(union|select|insert|update|delete|drop|create|alter|exec|script)\b|--|\/\*|\*\/|;)/i,
     xssPatterns: /<[^>]*>|javascript:|on\w+\s*=/i,
     dangerousChars: /[<>\"'%;()&\\]/
@@ -53,40 +48,51 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Create message container for dynamic messages
   function createMessageContainer() {
-    const container = document.createElement('div');
-    container.id = 'login-messages';
-    container.className = 'login-messages';
-    elements.form.parentNode.insertBefore(container, elements.form);
+    // Check if container already exists
+    let container = document.getElementById('login-messages');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'login-messages';
+      container.className = 'login-messages';
+      elements.form.parentNode.insertBefore(container, elements.form);
+    }
     elements.messages.container = container;
   }
 
   // Setup all event listeners
   function setupEventListeners() {
+    if (!elements.form) return;
+
     // Form submission
     elements.form.addEventListener('submit', handleFormSubmit);
 
     // Real-time validation
-    elements.usernameInput.addEventListener('blur', () => validateField('username'));
-    elements.usernameInput.addEventListener('input', debounce(() => {
-      if (formState.touched.username) validateField('username');
-    }, config.debounceDelay));
-    elements.passwordInput.addEventListener('blur', () => validateField('password'));
-    elements.passwordInput.addEventListener('input', debounce(() => {
-      if (formState.touched.password) validateField('password');
-    }, config.debounceDelay));
+    if (elements.usernameInput) {
+      elements.usernameInput.addEventListener('blur', () => validateField('username'));
+      elements.usernameInput.addEventListener('input', debounce(() => {
+        if (formState.touched.username) validateField('username');
+      }, config.debounceDelay));
+      elements.usernameInput.addEventListener('focus', () => formState.touched.username = true);
+    }
 
-    // Mark fields as touched
-    elements.usernameInput.addEventListener('focus', () => formState.touched.username = true);
-    elements.passwordInput.addEventListener('focus', () => formState.touched.password = true);
+    if (elements.passwordInput) {
+      elements.passwordInput.addEventListener('blur', () => validateField('password'));
+      elements.passwordInput.addEventListener('input', debounce(() => {
+        if (formState.touched.password) validateField('password');
+      }, config.debounceDelay));
+      elements.passwordInput.addEventListener('focus', () => formState.touched.password = true);
+    }
 
     // Prevent copy/paste in username field (optional security measure)
-    elements.usernameInput.addEventListener('paste', e => {
-      const pastedText = (e.clipboardData || window.clipboardData).getData('text');
-      if (patterns.dangerousChars.test(pastedText)) {
-        e.preventDefault();
-        showFieldError(elements.usernameInput, 'Invalid characters detected');
-      }
-    });
+    if (elements.usernameInput) {
+      elements.usernameInput.addEventListener('paste', e => {
+        const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+        if (patterns.dangerousChars.test(pastedText)) {
+          e.preventDefault();
+          showFieldError(elements.usernameInput, 'Invalid characters detected');
+        }
+      });
+    }
   }
 
   // Setup password visibility toggle
@@ -95,18 +101,22 @@ document.addEventListener('DOMContentLoaded', function () {
     const passwordInput = elements.passwordInput;
     const showIcon = document.querySelector('.show-icon');
     const hideIcon = document.querySelector('.hide-icon');
+    
     if (toggleBtn && passwordInput) {
       toggleBtn.addEventListener('click', function () {
         const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
         passwordInput.setAttribute('type', type);
-        if (type === 'text') {
-          showIcon.style.display = 'none';
-          hideIcon.style.display = 'inline';
-          this.setAttribute('aria-label', 'Hide password');
-        } else {
-          showIcon.style.display = 'inline';
-          hideIcon.style.display = 'none';
-          this.setAttribute('aria-label', 'Show password');
+        
+        if (showIcon && hideIcon) {
+          if (type === 'text') {
+            showIcon.style.display = 'none';
+            hideIcon.style.display = 'inline';
+            this.setAttribute('aria-label', 'Hide password');
+          } else {
+            showIcon.style.display = 'inline';
+            hideIcon.style.display = 'none';
+            this.setAttribute('aria-label', 'Show password');
+          }
         }
       });
 
@@ -125,6 +135,7 @@ document.addEventListener('DOMContentLoaded', function () {
   async function handleFormSubmit(e) {
     e.preventDefault();
     console.log('Form submitted via AJAX');
+    
     if (formState.isSubmitting) return;
 
     // Clear previous messages and errors
@@ -147,6 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Set loading state
     setLoadingState(true);
     formState.isSubmitting = true;
+    
     try {
       // Create FormData with explicit field values
       const formData = new FormData();
@@ -177,20 +189,20 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       // Debug log
-      console.log('Sending form data:');
-      for (let [key, value] of formData.entries()) {
-        console.log(key + ':', value);
-      }
+      console.log('Sending form data to:', config.ajaxUrl);
+      
       const response = await fetch(config.ajaxUrl, {
         method: 'POST',
         body: formData,
         credentials: 'same-origin'
       });
+      
       const data = await response.json();
+      
       if (data.success) {
         showMessage('Login successful! Redirecting...', 'success');
-        // Store success in session storage for dashboard welcome message
         sessionStorage.setItem('loginSuccess', 'true');
+        
         setTimeout(() => {
           window.location.href = data.data?.redirect || '/dashboard';
         }, 1000);
@@ -210,7 +222,6 @@ document.addEventListener('DOMContentLoaded', function () {
           elements.usernameInput.focus();
         } else if (errorField === 'password') {
           showFieldError(elements.passwordInput, errorMessage);
-          // Clear password field on error
           elements.passwordInput.value = '';
           elements.passwordInput.focus();
         }
@@ -221,10 +232,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         // Handle specific error codes
-        switch (errorCode) {
+        switch(errorCode) {
           case 'email_not_found':
           case 'username_not_found':
-            // Optionally offer to go to signup
             const signupLink = document.querySelector('.signup-link a');
             if (signupLink) {
               setTimeout(() => {
@@ -237,19 +247,18 @@ document.addEventListener('DOMContentLoaded', function () {
               }, 500);
             }
             break;
+            
           case 'wrong_password':
-            // Optionally highlight forgot password link
-            const forgotLink = document.querySelector('.forgot-password');
-            if (forgotLink) {
-              forgotLink.style.animation = 'pulse 2s ease-in-out';
-              // Remove animation after it completes
+            // Highlight forgot password link with pulse animation
+            if (elements.forgotPasswordLink) {
+              elements.forgotPasswordLink.style.animation = 'pulse 2s ease-in-out';
               setTimeout(() => {
-                forgotLink.style.animation = '';
+                elements.forgotPasswordLink.style.animation = '';
               }, 2000);
             }
             break;
+            
           case 'rate_limited':
-            // Disable form for rate limiting
             elements.form.style.opacity = '0.6';
             elements.submitBtn.disabled = true;
             if (errorData.reset_time) {
@@ -271,8 +280,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Clear all field errors
   function clearAllFieldErrors() {
-    clearFieldError(elements.usernameInput);
-    clearFieldError(elements.passwordInput);
+    if (elements.usernameInput) clearFieldError(elements.usernameInput);
+    if (elements.passwordInput) clearFieldError(elements.passwordInput);
     formState.errors = {};
   }
 
@@ -287,8 +296,11 @@ document.addEventListener('DOMContentLoaded', function () {
   function validateField(fieldName) {
     let isValid = true;
     let errorMessage = '';
+    
     switch (fieldName) {
       case 'username':
+        if (!elements.usernameInput) return true;
+        
         const usernameValue = elements.usernameInput.value.trim();
         if (!usernameValue) {
           errorMessage = 'Username or email is required';
@@ -312,14 +324,19 @@ document.addEventListener('DOMContentLoaded', function () {
             isValid = false;
           }
         }
+        
         if (isValid) {
           clearFieldError(elements.usernameInput);
         } else {
           showFieldError(elements.usernameInput, errorMessage);
         }
+        
         formState.errors.username = !isValid ? errorMessage : null;
         break;
+        
       case 'password':
+        if (!elements.passwordInput) return true;
+        
         const passwordValue = elements.passwordInput.value;
         if (!passwordValue) {
           errorMessage = 'Password is required';
@@ -331,14 +348,17 @@ document.addEventListener('DOMContentLoaded', function () {
           errorMessage = 'Password is too long';
           isValid = false;
         }
+        
         if (isValid) {
           clearFieldError(elements.passwordInput);
         } else {
           showFieldError(elements.passwordInput, errorMessage);
         }
+        
         formState.errors.password = !isValid ? errorMessage : null;
         break;
     }
+    
     return isValid;
   }
 
@@ -354,7 +374,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const honeypotFields = document.querySelectorAll('.duinav-hp');
     for (let field of honeypotFields) {
       if (field.value) {
-        // Bot detected
         console.warn('Bot detected via honeypot');
         return false;
       }
@@ -369,11 +388,14 @@ document.addEventListener('DOMContentLoaded', function () {
         return false;
       }
     }
+    
     return true;
   }
 
   // Show field error
   function showFieldError(field, message) {
+    if (!field) return;
+    
     field.classList.add('error');
     field.setAttribute('aria-invalid', 'true');
 
@@ -391,8 +413,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Clear field error
   function clearFieldError(field) {
+    if (!field) return;
+    
     field.classList.remove('error');
     field.setAttribute('aria-invalid', 'false');
+    
     const errorElement = field.parentElement.querySelector('.field-error');
     if (errorElement) errorElement.remove();
   }
@@ -407,16 +432,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Show message
   function showMessage(message, type = 'info') {
+    if (!elements.messages.container) return;
+    
     const messageElement = document.createElement('div');
     messageElement.className = `message ${type}`;
-    messageElement.textContent = message;
     messageElement.setAttribute('role', 'alert');
     messageElement.setAttribute('aria-live', 'polite');
 
     // For messages with HTML content (like links)
     if (message.includes('<a')) {
       messageElement.innerHTML = message;
+    } else {
+      messageElement.textContent = message;
     }
+    
     elements.messages.container.appendChild(messageElement);
 
     // Auto-dismiss success messages
@@ -438,19 +467,19 @@ document.addEventListener('DOMContentLoaded', function () {
   // Set loading state
   function setLoadingState(isLoading) {
     if (isLoading) {
-      elements.submitBtn.classList.add('loading');
-      elements.submitBtn.disabled = true;
-      elements.form.classList.add('is-submitting');
+      elements.submitBtn?.classList.add('loading');
+      if (elements.submitBtn) elements.submitBtn.disabled = true;
+      elements.form?.classList.add('is-submitting');
       // Disable form inputs
-      elements.usernameInput.disabled = true;
-      elements.passwordInput.disabled = true;
+      if (elements.usernameInput) elements.usernameInput.disabled = true;
+      if (elements.passwordInput) elements.passwordInput.disabled = true;
     } else {
-      elements.submitBtn.classList.remove('loading');
-      elements.submitBtn.disabled = false;
-      elements.form.classList.remove('is-submitting');
+      elements.submitBtn?.classList.remove('loading');
+      if (elements.submitBtn) elements.submitBtn.disabled = false;
+      elements.form?.classList.remove('is-submitting');
       // Re-enable form inputs
-      elements.usernameInput.disabled = false;
-      elements.passwordInput.disabled = false;
+      if (elements.usernameInput) elements.usernameInput.disabled = false;
+      if (elements.passwordInput) elements.passwordInput.disabled = false;
     }
   }
 
@@ -476,6 +505,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Add honeypot fields for bot protection
   function addHoneypotFields() {
+    // Check if honeypot fields already exist
+    const existingHoneypots = elements.form.querySelectorAll('.duinav-hp');
+    if (existingHoneypots.length > 0) {
+      console.log('Honeypot fields already exist, skipping creation');
+      return;
+    }
+
     // Email honeypot
     const emailHoneypot = document.createElement('input');
     emailHoneypot.type = 'email';
@@ -487,20 +523,27 @@ document.addEventListener('DOMContentLoaded', function () {
     emailHoneypot.style.left = '-9999px';
     elements.form.appendChild(emailHoneypot);
 
-    // Website honeypot
-    const websiteHoneypot = document.createElement('input');
-    websiteHoneypot.type = 'text';
-    websiteHoneypot.name = 'website';
-    websiteHoneypot.className = 'duinav-hp';
-    websiteHoneypot.tabIndex = -1;
-    websiteHoneypot.setAttribute('aria-hidden', 'true');
-    websiteHoneypot.style.position = 'absolute';
-    websiteHoneypot.style.left = '-9999px';
-    elements.form.appendChild(websiteHoneypot);
+    // Website honeypot (only if it doesn't exist)
+    if (!elements.form.querySelector('input[name="website"]')) {
+      const websiteHoneypot = document.createElement('input');
+      websiteHoneypot.type = 'text';
+      websiteHoneypot.name = 'website';
+      websiteHoneypot.className = 'duinav-hp';
+      websiteHoneypot.tabIndex = -1;
+      websiteHoneypot.setAttribute('aria-hidden', 'true');
+      websiteHoneypot.style.position = 'absolute';
+      websiteHoneypot.style.left = '-9999px';
+      elements.form.appendChild(websiteHoneypot);
+    }
   }
 
   // Add timestamp field
   function addTimestampField() {
+    // Check if timestamp field already exists
+    if (document.getElementById('duinav_login_timestamp')) {
+      return;
+    }
+    
     const timestampField = document.createElement('input');
     timestampField.type = 'hidden';
     timestampField.name = 'duinav_login_timestamp';
@@ -528,6 +571,20 @@ document.addEventListener('DOMContentLoaded', function () {
       console.warn('Login form not found');
       return;
     }
+    
+    // Ensure forgot password link is visible
+    if (elements.forgotPasswordLink) {
+      console.log('Forgot password link found, ensuring visibility');
+      elements.forgotPasswordLink.style.display = '';
+      elements.forgotPasswordLink.style.visibility = 'visible';
+    }
+    
+    // Ensure form options container is visible
+    if (elements.formOptions) {
+      elements.formOptions.style.display = '';
+      elements.formOptions.style.visibility = 'visible';
+    }
+    
     createMessageContainer();
     setupEventListeners();
     handleInitialFocus();
@@ -535,6 +592,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setupPasswordToggle();
     addHoneypotFields();
     addTimestampField();
+    
     console.log('Login form initialized successfully');
   }
 
@@ -546,6 +604,3 @@ document.addEventListener('DOMContentLoaded', function () {
     window.history.replaceState(null, null, window.location.href);
   }
 });
-/******/ })()
-;
-//# sourceMappingURL=login.js.map
