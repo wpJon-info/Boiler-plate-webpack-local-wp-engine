@@ -495,3 +495,5 @@ function duinav_ajax_resend_verification() {
 }
 add_action('wp_ajax_nopriv_duinav_resend_verification', 'duinav_ajax_resend_verification');
 add_action('wp_ajax_duinav_resend_verification', 'duinav_ajax_resend_verification');
+
+

@@ -23,15 +23,7 @@
                     </tr>
                     
                     <!-- Confetti Icon -->
-                    <tr>
-                        <td align="center" style="padding: 0;">
-                            <div style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; padding: 16px; margin-top: -30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="#ffffff"/>
-                                </svg>
-                            </div>
-                        </td>
-                    </tr>
+                    
                     
                     <!-- Content -->
                     <tr>
@@ -69,11 +61,6 @@
                                             Go to Dashboard
                                         </a>
                                     </td>
-                                    <td align="center" style="padding-left: 10px;">
-                                        <a href="<?php echo esc_url($profile_url); ?>" target="_blank" style="display: inline-block; padding: 14px 28px; font-size: 16px; font-weight: 600; color: #5b21b6; background-color: #ede9fe; text-decoration: none; border-radius: 6px; border: 2px solid #5b21b6;">
-                                            Complete Profile
-                                        </a>
-                                    </td>
                                 </tr>
                             </table>
                             
@@ -87,7 +74,6 @@
                                         <ol style="margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: #92400e;">
                                             <li style="margin-bottom: 5px;">Start with the introductory module to understand our approach</li>
                                             <li style="margin-bottom: 5px;">Set aside 15-20 minutes daily for consistent progress</li>
-                                            <li style="margin-bottom: 5px;">Enable email notifications to stay on track</li>
                                             <li>Don't hesitate to reach out if you need support</li>
                                         </ol>
                                     </td>
@@ -95,47 +81,24 @@
                             </table>
                             
                             <!-- Support Section -->
-                            <div style="text-align: center; margin-top: 40px; padding-top: 30px; border-top: 1px solid #e5e7eb;">
-                                <h4 style="margin: 0 0 10px; font-size: 16px; font-weight: 600; color: #111827;">
-                                    Need Help Getting Started?
-                                </h4>
-                                <p style="margin: 0 0 15px; font-size: 14px; color: #6b7280;">
-                                    Our support team is here to help you every step of the way.
-                                </p>
-                                <a href="mailto:<?php echo esc_attr(get_option('admin_email')); ?>" style="display: inline-block; padding: 10px 20px; font-size: 14px; font-weight: 500; color: #5b21b6; background-color: transparent; text-decoration: none; border: 1px solid #5b21b6; border-radius: 6px;">
-                                    Contact Support
-                                </a>
-                            </div>
+                            
                         </td>
                     </tr>
                     
                     <!-- Footer -->
                     <tr>
                         <td align="center" style="padding: 30px 40px; background-color: #f9fafb; border-top: 1px solid #e5e7eb; border-radius: 0 0 8px 8px;">
-                            <p style="margin: 0 0 10px; font-size: 14px; color: #6b7280;">
-                                Thank you for joining <?php echo esc_html($site_name); ?>
-                            </p>
+                           
                             <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
-                                <tr>
-                                    <td style="padding: 0 10px;">
-                                        <a href="<?php echo esc_url(home_url('/about')); ?>" style="color: #5b21b6; text-decoration: none; font-size: 13px;">About</a>
-                                    </td>
-                                    <td style="padding: 0 10px; color: #d1d5db;">|</td>
-                                    <td style="padding: 0 10px;">
-                                        <a href="<?php echo esc_url(home_url('/help')); ?>" style="color: #5b21b6; text-decoration: none; font-size: 13px;">Help Center</a>
-                                    </td>
-                                    <td style="padding: 0 10px; color: #d1d5db;">|</td>
-                                    <td style="padding: 0 10px;">
-                                        <a href="<?php echo esc_url(home_url('/privacy')); ?>" style="color: #5b21b6; text-decoration: none; font-size: 13px;">Privacy</a>
-                                    </td>
-                                </tr>
+                               
                             </table>
                             <p style="margin: 20px 0 0; font-size: 12px; color: #9ca3af;">
                                 © <?php echo date('Y'); ?> <?php echo esc_html($site_name); ?>. All rights reserved.
                             </p>
-                            <p style="margin: 5px 0 0; font-size: 11px; color: #9ca3af;">
-                                You're receiving this email because you recently created an account.
+                             <p style="margin: 5px 0 0; font-size: 11px; color: #9ca3af;">
+                                This is an automated message. Please do not reply to this email.
                             </p>
+                           
                         </td>
                     </tr>
                 </table>
