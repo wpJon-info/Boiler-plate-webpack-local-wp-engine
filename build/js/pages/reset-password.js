@@ -1,1 +1,167 @@
-document.addEventListener("DOMContentLoaded",function(){const t=document.getElementById("resetPasswordForm"),e=document.getElementById("new_password"),n=document.getElementById("confirm_password"),s=document.querySelector(".submit-btn");function r(t){const e=t.value,n=document.getElementById("password-error"),s=[];return e?(e.length<8&&s.push("Password must be at least 8 characters long."),/[a-z]/.test(e)||s.push("Password must contain at least one lowercase letter."),/[A-Z]/.test(e)||s.push("Password must contain at least one uppercase letter."),/[0-9]/.test(e)||s.push("Password must contain at least one number."),/[!@#$%^&*(),.?":{}|<>]/.test(e)||s.push("Password must contain at least one special character."),s.length>0?(a(t,n,s[0]),!1):(d(t),!0)):(a(t,n,"Password is required."),!1)}function o(){const t=e.value,s=n.value,r=document.getElementById("confirm-error");return s?t!==s?(a(n,r,"Passwords do not match."),!1):(d(n),!0):(a(n,r,"Please confirm your password."),!1)}function a(t,e,n){t.classList.add("error"),t.setAttribute("aria-invalid","true"),e&&(e.textContent=n,e.style.display="block")}function d(t){t.classList.remove("error"),t.setAttribute("aria-invalid","false");const e=document.getElementById(t.id.replace("_","-")+"-error");e&&(e.textContent="",e.style.display="none")}t&&(e&&(e.addEventListener("blur",function(){r(this)}),e.addEventListener("input",function(){d(this),n.value&&o()})),n&&(n.addEventListener("blur",function(){o()}),n.addEventListener("input",function(){d(this),o()})),t.addEventListener("submit",function(a){t.querySelectorAll(".form-input").forEach(t=>d(t));let i=!0;if(r(e)||(i=!1),o()||(i=!1),!i)return a.preventDefault(),!1;s.classList.add("loading"),s.disabled=!0,e.disabled=!0,n.disabled=!0}),e&&e.focus())});
+/******/ (() => { // webpackBootstrap
+/*!**********************************************!*\
+  !*** ./resources/js/pages/reset-password.js ***!
+  \**********************************************/
+document.addEventListener('DOMContentLoaded', function () {
+  // Get form elements
+  const form = document.getElementById('resetPasswordForm');
+  const newPasswordInput = document.getElementById('new_password');
+  const confirmPasswordInput = document.getElementById('confirm_password');
+  const submitBtn = document.querySelector('.submit-btn');
+  if (!form) return;
+
+  // Password validation
+  if (newPasswordInput) {
+    newPasswordInput.addEventListener('blur', function () {
+      validatePassword(this);
+    });
+    newPasswordInput.addEventListener('input', function () {
+      clearError(this);
+      if (confirmPasswordInput.value) {
+        validatePasswordMatch();
+      }
+    });
+  }
+  if (confirmPasswordInput) {
+    confirmPasswordInput.addEventListener('blur', function () {
+      validatePasswordMatch();
+    });
+    confirmPasswordInput.addEventListener('input', function () {
+      clearError(this);
+      validatePasswordMatch();
+    });
+  }
+
+  // Form submission - FIXED VERSION
+  form.addEventListener('submit', function (e) {
+    // Clear previous errors
+    clearAllErrors();
+
+    // Validate form
+    let isValid = true;
+    if (!validatePassword(newPasswordInput)) {
+      isValid = false;
+    }
+    if (!validatePasswordMatch()) {
+      isValid = false;
+    }
+    if (!isValid) {
+      // Only prevent submission if validation fails
+      e.preventDefault();
+      return false;
+    }
+
+    // If validation passes, show loading state and let form submit naturally
+    setLoadingState(true);
+    // Don't call e.preventDefault() here - let the form submit!
+  });
+
+  // Validate password strength
+  function validatePassword(input) {
+    const value = input.value;
+    const errorElement = document.getElementById('password-error');
+    const errors = [];
+    if (!value) {
+      showError(input, errorElement, 'Password is required.');
+      return false;
+    }
+
+    // Check minimum length
+    if (value.length < 8) {
+      errors.push('Password must be at least 8 characters long.');
+    }
+
+    // Check for lowercase
+    if (!/[a-z]/.test(value)) {
+      errors.push('Password must contain at least one lowercase letter.');
+    }
+
+    // Check for uppercase
+    if (!/[A-Z]/.test(value)) {
+      errors.push('Password must contain at least one uppercase letter.');
+    }
+
+    // Check for number
+    if (!/[0-9]/.test(value)) {
+      errors.push('Password must contain at least one number.');
+    }
+
+    // Check for special character
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(value)) {
+      errors.push('Password must contain at least one special character.');
+    }
+    if (errors.length > 0) {
+      showError(input, errorElement, errors[0]); // Show first error
+      return false;
+    }
+    clearError(input);
+    return true;
+  }
+
+  // Validate password match
+  function validatePasswordMatch() {
+    const newPassword = newPasswordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
+    const errorElement = document.getElementById('confirm-error');
+    if (!confirmPassword) {
+      showError(confirmPasswordInput, errorElement, 'Please confirm your password.');
+      return false;
+    }
+    if (newPassword !== confirmPassword) {
+      showError(confirmPasswordInput, errorElement, 'Passwords do not match.');
+      return false;
+    }
+    clearError(confirmPasswordInput);
+    return true;
+  }
+
+  // Show error
+  function showError(input, errorElement, message) {
+    input.classList.add('error');
+    input.setAttribute('aria-invalid', 'true');
+    if (errorElement) {
+      errorElement.textContent = message;
+      errorElement.style.display = 'block';
+    }
+  }
+
+  // Clear error
+  function clearError(input) {
+    input.classList.remove('error');
+    input.setAttribute('aria-invalid', 'false');
+    const errorElement = document.getElementById(input.id.replace('_', '-') + '-error');
+    if (errorElement) {
+      errorElement.textContent = '';
+      errorElement.style.display = 'none';
+    }
+  }
+
+  // Clear all errors
+  function clearAllErrors() {
+    const inputs = form.querySelectorAll('.form-input');
+    inputs.forEach(input => clearError(input));
+  }
+
+  // Set loading state
+  function setLoadingState(isLoading) {
+    if (isLoading) {
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+      newPasswordInput.disabled = true;
+      confirmPasswordInput.disabled = true;
+    } else {
+      submitBtn.classList.remove('loading');
+      submitBtn.disabled = false;
+      newPasswordInput.disabled = false;
+      confirmPasswordInput.disabled = false;
+    }
+  }
+
+  // Auto-focus first password field
+  if (newPasswordInput) {
+    newPasswordInput.focus();
+  }
+});
+/******/ })()
+;
+//# sourceMappingURL=reset-password.js.map

@@ -1,1 +1,257 @@
-.duinav-login-wrapper{align-items:center;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;justify-content:center;min-height:100vh;padding:20px}.duinav-login-box{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.15);max-width:450px;padding:50px;width:100%}@media(max-width:768px){.duinav-login-box{padding:30px 25px}}.duinav-login-header{margin-bottom:40px;text-align:center}.duinav-login-title{color:#1a1a1a;font-size:2rem;font-weight:700;margin-bottom:10px}@media(max-width:768px){.duinav-login-title{font-size:1.5rem}}.duinav-login-subtitle{color:#666;font-size:1rem}.duinav-alert{border-radius:12px;font-weight:500;margin-bottom:20px;padding:15px 20px}.duinav-alert.duinav-alert-success{background:#d1f2eb;border:2px solid #7dcea0;color:#0d6446}.duinav-alert.duinav-alert-error{background:#fadbd8;border:2px solid #ec7063;color:#922b21}.duinav-login-form .duinav-form-field{margin-bottom:25px}.duinav-login-form .duinav-field-label{color:#333;display:block;font-size:.95rem;font-weight:600;margin-bottom:8px}.duinav-login-form .duinav-field-input{background:#fafbfc;border:2px solid #e1e5e9;border-radius:12px;box-sizing:border-box;font-size:1rem;padding:15px 18px;transition:all .3s ease;width:100%}.duinav-login-form .duinav-field-input:focus{background:#fff;border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.1);outline:none}.duinav-form-actions{margin:30px 0!important}@media(max-width:480px){.duinav-form-actions{align-items:flex-start;flex-direction:column;gap:15px}}.duinav-remember-option{align-items:center;cursor:pointer;display:flex;padding-left:28px;position:relative;-webkit-user-select:none;-moz-user-select:none;user-select:none}.duinav-remember-option .duinav-checkbox{cursor:pointer;height:0;opacity:0;position:absolute;width:0}.duinav-remember-option .duinav-checkbox:checked~.duinav-checkbox-mark{background-color:#667eea;border-color:#667eea}.duinav-remember-option .duinav-checkbox:checked~.duinav-checkbox-mark:after{display:block}.duinav-remember-option .duinav-checkbox-mark{background-color:#fff;border:2px solid #ddd;border-radius:4px;height:18px;left:0;position:absolute;top:2px;transition:all .3s ease;width:18px}.duinav-remember-option .duinav-checkbox-mark:after{border:solid #fff;border-width:0 2px 2px 0;content:"";display:none;height:8px;left:5px;position:absolute;top:2px;transform:rotate(45deg);width:4px}.duinav-remember-option .duinav-remember-text{color:#555;font-size:.95rem}.duinav-remember-option:hover .duinav-checkbox-mark{border-color:#667eea}.duinav-forgot-link{font-size:.95rem!important;opacity:1!important;position:relative!important;transition:color .3s ease!important}.duinav-forgot-link:hover{color:#5a67d8!important}.duinav-forgot-link:focus{border-radius:4px;outline:2px solid #667eea;outline-offset:2px}.duinav-login-button{background:linear-gradient(135deg,#667eea,#764ba2);border:none;border-radius:12px;color:#fff;cursor:pointer;font-size:1.1rem;font-weight:600;margin-top:10px;padding:18px;transition:all .3s ease;width:100%}.duinav-login-button:hover{box-shadow:0 8px 25px rgba(102,126,234,.3);transform:translateY(-2px)}.duinav-login-button:active{transform:translateY(0)}.duinav-login-button:disabled{cursor:not-allowed;opacity:.7}.duinav-login-footer{border-top:1px solid #eee;margin-top:30px;padding-top:25px;text-align:center}.duinav-signup-prompt{color:#666;font-size:.95rem;margin:0}.duinav-signup-link{color:#667eea;font-weight:600;text-decoration:none;transition:color .3s ease}.duinav-signup-link:hover{color:#5a67d8;text-decoration:underline}a:visited{color:#5a67d8}.duinav-form-actions{align-items:center!important;display:flex!important;justify-content:space-between!important;margin:20px 0!important;visibility:visible!important}.duinav-forgot-link{color:#667eea!important;display:inline-block!important;font-weight:500!important;text-decoration:none!important;visibility:visible!important}.duinav-forgot-link:hover{text-decoration:underline!important}
+/*!*************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[4].use[1]!./node_modules/@wordpress/scripts/node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[4].use[2]!./node_modules/@wordpress/scripts/node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[4].use[3]!./resources/scss/pages/_login.scss ***!
+  \*************************************************************************************************************************************************************************************************************************************************************************************************************************/
+.duinav-login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.duinav-login-box {
+  max-width: 450px;
+  width: 100%;
+  background: #fff;
+  padding: 50px;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+@media (max-width: 768px) {
+  .duinav-login-box {
+    padding: 30px 25px;
+  }
+}
+
+.duinav-login-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.duinav-login-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 10px;
+}
+@media (max-width: 768px) {
+  .duinav-login-title {
+    font-size: 1.5rem;
+  }
+}
+
+.duinav-login-subtitle {
+  color: #666;
+  font-size: 1rem;
+}
+
+.duinav-alert {
+  padding: 15px 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+.duinav-alert.duinav-alert-success {
+  background: #d1f2eb;
+  color: #0d6446;
+  border: 2px solid #7dcea0;
+}
+.duinav-alert.duinav-alert-error {
+  background: #fadbd8;
+  color: #922b21;
+  border: 2px solid #ec7063;
+}
+
+.duinav-login-form .duinav-form-field {
+  margin-bottom: 25px;
+}
+.duinav-login-form .duinav-field-label {
+  display: block;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.duinav-login-form .duinav-field-input {
+  width: 100%;
+  padding: 15px 18px;
+  border: 2px solid #e1e5e9;
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: #fafbfc;
+  box-sizing: border-box;
+}
+.duinav-login-form .duinav-field-input:focus {
+  outline: none;
+  border-color: #667eea;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.duinav-form-actions {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin: 30px 0 !important;
+  visibility: visible !important;
+}
+@media (max-width: 480px) {
+  .duinav-form-actions {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+}
+
+.duinav-remember-option {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+  padding-left: 28px;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+          user-select: none;
+}
+.duinav-remember-option .duinav-checkbox {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+.duinav-remember-option .duinav-checkbox:checked ~ .duinav-checkbox-mark {
+  background-color: #667eea;
+  border-color: #667eea;
+}
+.duinav-remember-option .duinav-checkbox:checked ~ .duinav-checkbox-mark::after {
+  display: block;
+}
+.duinav-remember-option .duinav-checkbox-mark {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  height: 18px;
+  width: 18px;
+  background-color: #fff;
+  border: 2px solid #ddd;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+.duinav-remember-option .duinav-checkbox-mark::after {
+  content: "";
+  position: absolute;
+  display: none;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.duinav-remember-option .duinav-remember-text {
+  font-size: 0.95rem;
+  color: #555;
+}
+.duinav-remember-option:hover .duinav-checkbox-mark {
+  border-color: #667eea;
+}
+
+.duinav-forgot-link {
+  color: #667eea !important;
+  text-decoration: none !important;
+  font-size: 0.95rem !important;
+  font-weight: 500 !important;
+  transition: color 0.3s ease !important;
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+}
+.duinav-forgot-link:hover {
+  color: #5a67d8 !important;
+  text-decoration: underline !important;
+}
+.duinav-forgot-link:focus {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.duinav-login-button {
+  width: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  padding: 18px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+}
+.duinav-login-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+.duinav-login-button:active {
+  transform: translateY(0);
+}
+.duinav-login-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.duinav-login-footer {
+  text-align: center;
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid #eee;
+}
+
+.duinav-signup-prompt {
+  color: #666;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.duinav-signup-link {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+.duinav-signup-link:hover {
+  color: #5a67d8;
+  text-decoration: underline;
+}
+
+a:visited {
+  color: #5A67D8;
+}
+
+.duinav-form-actions {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin: 20px 0 !important;
+  visibility: visible !important;
+}
+
+.duinav-forgot-link {
+  color: #667eea !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+  display: inline-block !important;
+  visibility: visible !important;
+}
+.duinav-forgot-link:hover {
+  text-decoration: underline !important;
+}
+
+/*# sourceMappingURL=login.css.map*/

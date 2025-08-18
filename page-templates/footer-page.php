@@ -48,21 +48,15 @@ get_header();
         <?php
         endwhile; // End of the loop.
         ?>
-        
-        <!-- Sidebar with other footer pages -->
+
+        <!-- Related Pages -->
         <aside class="footer-page-sidebar">
-            <h3>Legal & Policies</h3>
+            <h3>Legal Information</h3>
             <ul class="footer-pages-list">
-                <li><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>" <?php if(is_page('privacy-policy')) echo 'class="current-page"'; ?>>Privacy Policy</a></li>
-                <li><a href="<?php echo esc_url( home_url( '/terms-of-service/' ) ); ?>" <?php if(is_page('terms-of-service')) echo 'class="current-page"'; ?>>Terms of Service</a></li>
-                <li><a href="<?php echo esc_url( home_url( '/cookie-policy/' ) ); ?>" <?php if(is_page('cookie-policy')) echo 'class="current-page"'; ?>>Cookie Policy</a></li>
-                <li><a href="<?php echo esc_url( home_url( '/accessibility-statement/' ) ); ?>" <?php if(is_page('accessibility-statement')) echo 'class="current-page"'; ?>>Accessibility Statement</a></li>
-            </ul>
-            
-            <h3>Company</h3>
-            <ul class="footer-pages-list">
-                <li><a href="<?php echo esc_url( home_url( '/learn-more-about-us/' ) ); ?>" <?php if(is_page('learn-more-about-us')) echo 'class="current-page"'; ?>>About Us</a></li>
-                <li><a href="<?php echo esc_url( home_url( '/contact-us/' ) ); ?>" <?php if(is_page('contact-us')) echo 'class="current-page"'; ?>>Contact Us</a></li>
+                <li><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy Policy</a></li>
+                <li><a href="<?php echo esc_url( home_url( '/terms-of-service/' ) ); ?>">Terms of Service</a></li>
+                <li><a href="<?php echo esc_url( home_url( '/disclaimer/' ) ); ?>">Disclaimer</a></li>
+                <li><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Contact Us</a></li>
             </ul>
         </aside>
 
@@ -71,3 +65,4 @@ get_header();
 
 <?php
 get_footer();
+?>
