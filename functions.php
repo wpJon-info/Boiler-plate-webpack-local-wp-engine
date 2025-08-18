@@ -122,6 +122,7 @@ duinav_require('api/ajax-handlers.php');
 if (is_admin()) {
     duinav_require('admin/debug-functions.php');
     duinav_require('admin/user-state.php');
+    duinav_require('admin/user-phone-number.php');
 }
 
 // ===================================

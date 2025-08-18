@@ -477,5 +477,86 @@
     transform: translateX(10px);
   }
 }
+.field-hint {
+  display: block;
+  font-size: 0.8rem;
+  color: #6c757d;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+input[type=tel] {
+  font-family: "Monaco", "Consolas", "Courier New", monospace;
+  letter-spacing: 0.5px;
+}
+
+.form-input.error {
+  border-color: #e74c3c !important;
+  background-color: #fff8f8 !important;
+  animation: shake 0.3s ease-in-out;
+}
+
+.message.error {
+  background-color: #fee;
+  border: 2px solid #f44336;
+  color: #d32f2f;
+  padding: 15px 20px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  animation: slideDown 0.3s ease-out;
+}
+.message.error strong {
+  display: block;
+  margin-bottom: 8px;
+}
+.message.error ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.message.error ul li {
+  margin-bottom: 5px;
+}
+
+.field-error {
+  display: none;
+  color: #e74c3c;
+  font-size: 0.875rem;
+  margin-top: 5px;
+  font-weight: 500;
+  animation: fadeIn 0.2s ease-out;
+}
+.field-error:not(:empty) {
+  display: block;
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
 /*# sourceMappingURL=signup.css.map*/

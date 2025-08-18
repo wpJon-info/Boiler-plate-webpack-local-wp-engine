@@ -174,6 +174,130 @@ function duinav_sanitize_validate_email($email) {
 }
 
 /**
+ * Sanitize and validate US phone number
+ * 
+ * @param string $phone Raw phone input
+ * @return array ['value' => sanitized value, 'errors' => array of errors]
+ */
+function duinav_sanitize_validate_phone($phone) {
+    $errors = array();
+    
+    // Remove all non-numeric characters for validation
+    $phone_digits = preg_replace('/[^0-9]/', '', $phone);
+    
+    // Check if empty
+    if (empty($phone_digits)) {
+        $errors[] = 'Phone number is required.';
+        return array('value' => '', 'errors' => $errors);
+    }
+    
+    // Must be exactly 10 digits for US number
+    if (strlen($phone_digits) !== 10) {
+        $errors[] = 'Phone number must be exactly 10 digits.';
+        return array('value' => $phone_digits, 'errors' => $errors);
+    }
+    
+    // Validate US phone number format
+    // Check area code (first 3 digits)
+    $area_code = substr($phone_digits, 0, 3);
+    $prefix = substr($phone_digits, 3, 3);
+    $line_number = substr($phone_digits, 6, 4);
+    
+    // Invalid US area codes (cannot start with 0 or 1)
+    if ($area_code[0] === '0' || $area_code[0] === '1') {
+        $errors[] = 'Invalid US area code.';
+    }
+    
+    // Invalid prefix (cannot start with 0 or 1)
+    if ($prefix[0] === '0' || $prefix[0] === '1') {
+        $errors[] = 'Invalid phone number prefix.';
+    }
+    
+    // Check for invalid patterns
+    if (preg_match('/^(\d)\1{9}$/', $phone_digits)) {
+        $errors[] = 'Phone number cannot be all the same digit.';
+    }
+    
+    // Check for test numbers
+    $test_numbers = array('5555555555', '1234567890', '0123456789');
+    if (in_array($phone_digits, $test_numbers)) {
+        $errors[] = 'Please enter a valid phone number.';
+    }
+    
+    // Format phone for storage
+    if (empty($errors)) {
+        $formatted_phone = sprintf('(%s) %s-%s', $area_code, $prefix, $line_number);
+        return array('value' => $formatted_phone, 'errors' => $errors);
+    }
+    
+    return array('value' => $phone_digits, 'errors' => $errors);
+}
+
+/**
+ * Check if phone number already exists
+ * 
+ * @param string $phone Formatted phone number
+ * @return int|false User ID if exists, false otherwise
+ */
+function duinav_phone_exists($phone) {
+    global $wpdb;
+    
+    // Also check with just digits
+    $phone_digits = preg_replace('/[^0-9]/', '', $phone);
+    
+    $query = $wpdb->prepare(
+        "SELECT user_id FROM {$wpdb->usermeta} 
+        WHERE meta_key = 'phone_number' 
+        AND (meta_value = %s OR REPLACE(REPLACE(REPLACE(meta_value, '(', ''), ')', ''), ' ', '') = %s)
+        LIMIT 1",
+        $phone,
+        $phone_digits
+    );
+    
+    $user_id = $wpdb->get_var($query);
+    return $user_id ? intval($user_id) : false;
+}
+
+/**
+ * Generate username from email address
+ * 
+ * @param string $email Email address
+ * @return string Generated username
+ */
+function duinav_generate_username_from_email($email) {
+    // Get the part before @ symbol
+    $username_base = strstr($email, '@', true);
+    
+    // Sanitize to create valid username
+    $username = sanitize_user($username_base, true);
+    
+    // Ensure it starts with a letter
+    if (!preg_match('/^[a-z]/i', $username)) {
+        $username = 'user' . $username;
+    }
+    
+    // Remove any remaining invalid characters
+    $username = preg_replace('/[^a-z0-9_-]/i', '', $username);
+    
+    // Ensure minimum length
+    if (strlen($username) < 3) {
+        $username = $username . rand(100, 999);
+    }
+    
+    // Make username unique if it already exists
+    $original_username = $username;
+    $counter = 1;
+    
+    while (username_exists($username)) {
+        $username = $original_username . $counter;
+        $counter++;
+    }
+    
+    return strtolower($username);
+}
+
+
+/**
  * Sanitize and validate username
  * 
  * @param string $username Raw username input
@@ -317,8 +441,8 @@ function duinav_validate_password_strength($password) {
  * @return bool True if bot detected
  */
 function duinav_check_honeypot() {
-    // Check multiple honeypot fields
-    $honeypot_fields = array('website', 'duinav_phone', 'duinav_email_confirm', 'email_confirm');
+    // Check multiple honeypot fields - UPDATED to include duinav_fax instead of duinav_phone
+    $honeypot_fields = array('website', 'duinav_fax', 'duinav_email_confirm', 'email_confirm');
     
     foreach ($honeypot_fields as $field) {
         if (isset($_POST[$field]) && !empty($_POST[$field])) {
@@ -382,7 +506,7 @@ function duinav_handle_user_registration() {
             'ip' => duinav_get_user_ip(),
             'honeypot_data' => array(
                 'website' => $_POST['website'] ?? '',
-                'phone' => $_POST['duinav_phone'] ?? '',
+                'fax' => $_POST['duinav_fax'] ?? '',
                 'time_taken' => isset($_POST['duinav_registration_time']) ? (time() - intval($_POST['duinav_registration_time'])) : 0
             )
         ));
@@ -430,13 +554,17 @@ function duinav_handle_user_registration() {
         $all_errors = array_merge($all_errors, $email_result['errors']);
     }
     
-    // Sanitize and validate username
-    $username_result = duinav_sanitize_validate_username($_POST['username'] ?? '');
-    $username = $username_result['value'];
-    if (!empty($username_result['errors'])) {
-        $all_errors = array_merge($all_errors, $username_result['errors']);
+    // Sanitize and validate phone number
+    $phone_result = duinav_sanitize_validate_phone($_POST['phone'] ?? '');
+    $phone = $phone_result['value'];
+    if (!empty($phone_result['errors'])) {
+        $all_errors = array_merge($all_errors, $phone_result['errors']);
     }
     
+  
+    // Auto-generate username from email
+    $username = duinav_generate_username_from_email($email);
+
     // Get password (don't sanitize passwords, but validate)
     $password = $_POST['password'] ?? '';
     
@@ -467,21 +595,113 @@ function duinav_handle_user_registration() {
     // If there are any validation errors, return them all
     if (!empty($all_errors)) {
         duinav_record_failed_registration();
-        $error_message = implode(' ', $all_errors);
-        wp_redirect(add_query_arg('error', urlencode($error_message), wp_get_referer()));
+        
+        // Create a more detailed error structure
+        $error_data = array(
+            'general' => implode(' ', $all_errors),
+            'fields' => array()
+        );
+        
+        // Add field-specific errors
+        if (!empty($firstname_result['errors'])) {
+            $error_data['fields']['firstname'] = $firstname_result['errors'][0];
+        }
+        if (!empty($email_result['errors'])) {
+            $error_data['fields']['email'] = $email_result['errors'][0];
+        }
+        if (!empty($phone_result['errors'])) {
+            $error_data['fields']['phone'] = $phone_result['errors'][0];
+        }
+        if (!empty($password_errors)) {
+            $error_data['fields']['password'] = $password_errors[0];
+        }
+        if (!$user_state) {
+            $error_data['fields']['state'] = 'Please select your state.';
+        }
+        
+        // Store errors in session or pass as JSON
+        set_transient('duinav_signup_errors_' . md5($_SERVER['REMOTE_ADDR']), $error_data, 60);
+        
+        // Also preserve form data
+        $form_data = array(
+            'firstname' => $firstname,
+            'email' => $email,
+            'phone' => $phone
+        );
+        set_transient('duinav_signup_form_data_' . md5($_SERVER['REMOTE_ADDR']), $form_data, 60);
+        
+        wp_redirect(add_query_arg('error', '1', wp_get_referer()));
         exit;
     }
     
     // Check if username or email already exists
     if (username_exists($username)) {
         duinav_record_failed_registration();
-        wp_redirect(add_query_arg('error', urlencode('Username already exists. Please choose another.'), wp_get_referer()));
+        
+        // Store field-specific error
+        $error_data = array(
+            'general' => 'Username already exists. Please choose another.',
+            'fields' => array(
+                'email' => 'This username is already taken.'
+            )
+        );
+        set_transient('duinav_signup_errors_' . md5($_SERVER['REMOTE_ADDR']), $error_data, 60);
+        
+        // Also preserve form data
+        $form_data = array(
+            'firstname' => $firstname,
+            'phone' => $phone
+        );
+        set_transient('duinav_signup_form_data_' . md5($_SERVER['REMOTE_ADDR']), $form_data, 60);
+        
+        wp_redirect(add_query_arg('error', '1', wp_get_referer()));
         exit;
     }
     
     if (email_exists($email)) {
         duinav_record_failed_registration();
-        wp_redirect(add_query_arg('error', urlencode('Email address is already registered. Please use another email or log in.'), wp_get_referer()));
+        
+        // Store field-specific error
+        $error_data = array(
+            'general' => 'Email address is already registered. Please use another email or log in.',
+            'fields' => array(
+                'email' => 'This email address is already registered.'
+            )
+        );
+        set_transient('duinav_signup_errors_' . md5($_SERVER['REMOTE_ADDR']), $error_data, 60);
+        
+        // Also preserve form data
+        $form_data = array(
+            'firstname' => $firstname,
+            'phone' => $phone
+        );
+        set_transient('duinav_signup_form_data_' . md5($_SERVER['REMOTE_ADDR']), $form_data, 60);
+        
+        wp_redirect(add_query_arg('error', '1', wp_get_referer()));
+        exit;
+    }
+    
+    // Check if phone already exists
+    if (!empty($phone) && duinav_phone_exists($phone)) {
+        duinav_record_failed_registration();
+        
+        // Store field-specific error
+        $error_data = array(
+            'general' => 'This phone number is already registered.',
+            'fields' => array(
+                'phone' => 'This phone number is already registered.'
+            )
+        );
+        set_transient('duinav_signup_errors_' . md5($_SERVER['REMOTE_ADDR']), $error_data, 60);
+        
+        // Also preserve form data
+        $form_data = array(
+            'firstname' => $firstname,
+            'email' => $email
+        );
+        set_transient('duinav_signup_form_data_' . md5($_SERVER['REMOTE_ADDR']), $form_data, 60);
+        
+        wp_redirect(add_query_arg('error', '1', wp_get_referer()));
         exit;
     }
     
@@ -510,6 +730,11 @@ function duinav_handle_user_registration() {
     update_user_meta($user_id, 'user_state', $user_state);
     update_user_meta($user_id, 'registration_ip', $user_ip);
     update_user_meta($user_id, 'registration_time', current_time('mysql'));
+    
+    // Save phone number
+    if (!empty($phone)) {
+        update_user_meta($user_id, 'phone_number', $phone);
+    }
     
     // Initialize user progress
     duinav_get_user_progress($user_id);
