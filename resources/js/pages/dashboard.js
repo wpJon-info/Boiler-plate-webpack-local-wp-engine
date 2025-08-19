@@ -689,3 +689,143 @@ function fixInitialModuleStates() {
 /******/ })()
 ;
 //# sourceMappingURL=dashboard.js.map
+
+
+/**
+ * Dashboard Locked Content Click Handlers
+ * Add this to your existing dashboard.js file
+ */
+
+// Function to handle locked content clicks
+function initializeLockedContentHandlers() {
+    // Get upgrade URL from localized data or use fallback
+    const upgradeUrl = duinavDashboardData?.upgradeUrl || '/upgrade/';
+    
+    // Handle clicks on locked modules
+    const lockedModules = document.querySelectorAll('.module-item.locked');
+    lockedModules.forEach(module => {
+        // Make the entire module clickable
+        module.style.cursor = 'pointer';
+        
+        module.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Get module ID from data attribute
+            const moduleId = this.getAttribute('data-module-id');
+            const moduleTitle = this.querySelector('.module-info h3')?.textContent || 'Module';
+            
+            // Redirect to upgrade page with context
+            const params = new URLSearchParams({
+                from: moduleId,
+                module: moduleTitle,
+                ref: 'dashboard_module'
+            });
+            
+            window.location.href = `${upgradeUrl}?${params.toString()}`;
+        });
+    });
+    
+    // Handle clicks on locked lessons within unlocked modules
+    const allLessons = document.querySelectorAll('.lesson-item');
+    allLessons.forEach(lesson => {
+        const moduleItem = lesson.closest('.module-item');
+        const isModuleLocked = moduleItem?.classList.contains('locked');
+        
+        // Skip if the entire module is locked (already handled above)
+        if (isModuleLocked) return;
+        
+        // Check if this specific lesson is locked (you might need to add this class based on your logic)
+        const viewCourseBtn = lesson.querySelector('.btn-view-course');
+        
+        // For now, let's assume lessons in modules 3+ are locked for User A
+        const moduleId = moduleItem?.getAttribute('data-module-id');
+        const isLessonLocked = parseInt(moduleId) > 2 && !duinavDashboardData?.isUserB;
+        
+        if (isLessonLocked && viewCourseBtn) {
+            viewCourseBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const lessonTitle = lesson.querySelector('.lesson-title')?.textContent || 'Lesson';
+                const moduleTitle = moduleItem.querySelector('.module-info h3')?.textContent || 'Module';
+                
+                // Redirect to upgrade page with context
+                const params = new URLSearchParams({
+                    from: moduleId,
+                    lesson: lessonTitle,
+                    module: moduleTitle,
+                    ref: 'dashboard_lesson'
+                });
+                
+                window.location.href = `${upgradeUrl}?${params.toString()}`;
+            });
+            
+            // Add visual indicator that it's locked
+            viewCourseBtn.style.opacity = '0.7';
+            viewCourseBtn.innerHTML = '🔒 ' + viewCourseBtn.textContent;
+        }
+    });
+    
+    // Add hover effects for locked content
+    addLockedContentStyles();
+}
+
+// Function to add visual styles for locked content
+function addLockedContentStyles() {
+    const style = document.createElement('style');
+    style.textContent = `
+        .module-item.locked {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .module-item.locked::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(0,0,0,0.05) 100%);
+            pointer-events: none;
+        }
+        
+        .module-item.locked:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .module-item.locked:hover .module-icon {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+        
+        .btn-view-course[href*="upgrade"] {
+            position: relative;
+        }
+        
+        .btn-view-course[href*="upgrade"]:hover {
+            background-color: #f97316 !important;
+            color: white !important;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // Your existing dashboard code here...
+    
+    // Initialize locked content handlers
+    initializeLockedContentHandlers();
+});
+
+// If you're using a different initialization method, call it there:
+// initializeLockedContentHandlers();

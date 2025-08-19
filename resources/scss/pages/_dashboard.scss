@@ -869,3 +869,205 @@ $header-height: 100px;
         border-color: #000;
     }
 }
+
+
+// Add to your _dashboard.scss file
+
+// Locked module styling
+.module-item-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    
+    &:hover {
+        text-decoration: none;
+    }
+}
+
+.module-item.locked {
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+    
+    // Add a subtle overlay
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.02);
+        pointer-events: none;
+        z-index: 1;
+    }
+    
+    // Hover effect
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        
+        .module-icon {
+            animation: lockShake 0.5s ease-in-out;
+        }
+        
+        // Show unlock message on hover
+        &::after {
+            content: 'Click to unlock';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+        }
+    }
+}
+
+// Lock shake animation
+@keyframes lockShake {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-15deg); }
+    40% { transform: rotate(15deg); }
+    60% { transform: rotate(-10deg); }
+    80% { transform: rotate(10deg); }
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+
+// Style for locked lessons within unlocked modules
+.lesson-item {
+    &.locked {
+        .btn-view-course {
+            background: #e5e7eb;
+            color: #6b7280;
+            position: relative;
+            
+            &::before {
+                content: '🔒';
+                margin-right: 5px;
+            }
+            
+            &:hover {
+                background: #f97316;
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+            }
+        }
+    }
+}
+
+// Visual indicator for why content is locked
+.module-item.locked {
+    .module-status {
+        &.status-locked {
+            background: #fee2e2;
+            color: #dc2626;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            
+            &::after {
+                content: ' - Click to upgrade';
+                font-weight: 400;
+                opacity: 0.8;
+            }
+        }
+    }
+}
+
+
+// Add this to your _dashboard.scss file or create a fix for the locked module overlay
+
+.module-item.locked {
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+    
+    // Hover effect - centered overlay text
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        
+        .module-icon {
+            animation: lockShake 0.5s ease-in-out;
+        }
+        
+        // Centered "Click to unlock" message
+        &::after {
+            content: 'Click to unlock';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+            white-space: nowrap; // Prevent text wrapping
+            text-align: center; // Ensure text is centered
+        }
+    }
+}
+
+// If you want the overlay to cover the entire module and center the text:
+.module-item.locked {
+    &:hover {
+        &::before {
+            content: 'Click to unlock';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0;
+            animation: fadeIn 0.3s ease forwards;
+            border-radius: inherit; // Match the module's border radius
+        }
+        
+        // Remove the ::after if using ::before for full overlay
+        &::after {
+            display: none;
+        }
+    }
+}
+
+// Lock shake animation
+@keyframes lockShake {
+    0%, 100% { transform: rotate(0deg); }
+    20% { transform: rotate(-15deg); }
+    40% { transform: rotate(15deg); }
+    60% { transform: rotate(-10deg); }
+    80% { transform: rotate(10deg); }
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}

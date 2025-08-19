@@ -215,6 +215,7 @@ if (!function_exists('duinav_update_lesson_progress')) {
 
 /**
  * Get module status based on progress and locking rules
+ * FIXED: Now checks user role to unlock content for User B
  *
  * @param int $module_id Module ID
  * @param int $user_id User ID
@@ -224,6 +225,24 @@ if (!function_exists('duinav_update_lesson_progress')) {
  */
 if (!function_exists('duinav_get_module_status')) {
     function duinav_get_module_status($module_id, $user_id, $percentage = null, $state_id = null) {
+        // Check if user is User B - they should never see locked content
+        if (function_exists('duinav_is_user_b') && duinav_is_user_b($user_id)) {
+            if ($percentage === null) {
+                $progress = duinav_get_user_progress($user_id, $state_id);
+                $percentage = isset($progress['modules'][$module_id]) ? $progress['modules'][$module_id]['percentage'] : 0;
+            }
+            
+            // User B can access everything - no locked status
+            if ($percentage === 100) {
+                return 'completed';
+            } elseif ($percentage > 0) {
+                return 'current';
+            } else {
+                return 'available';
+            }
+        }
+        
+        // For User A or non-logged in users, apply locking rules
         if ($percentage === null) {
             $progress = duinav_get_user_progress($user_id, $state_id);
             $percentage = isset($progress['modules'][$module_id]) ? $progress['modules'][$module_id]['percentage'] : 0;
@@ -233,7 +252,7 @@ if (!function_exists('duinav_get_module_status')) {
         $modules_structure = duinav_get_modules_structure($state_id);
         $module_status = isset($modules_structure[$module_id]['status']) ? $modules_structure[$module_id]['status'] : 'available';
         
-        // If module is locked in settings, respect that
+        // If module is locked in settings, respect that for User A
         if ($module_status === 'locked' || $module_status === 'coming_soon') {
             return $module_status;
         }
@@ -244,7 +263,7 @@ if (!function_exists('duinav_get_module_status')) {
         } elseif ($percentage > 0) {
             return 'current';
         } else {
-            return 'available'; // Changed from 'current' to make all modules available
+            return 'available';
         }
     }
 }
@@ -315,6 +334,14 @@ if (!function_exists('duinav_get_next_lesson')) {
         $modules_structure = duinav_get_modules_structure($state_id);
         
         foreach ($modules_structure as $module_id => $module) {
+            // Check if user can access this module
+            $module_status = duinav_get_module_status($module_id, $user_id, null, $state_id);
+            
+            // Skip locked modules
+            if ($module_status === 'locked' || $module_status === 'coming_soon') {
+                continue;
+            }
+            
             foreach ($module['lessons'] as $lesson_index => $lesson_title) {
                 if (!duinav_is_lesson_completed($module_id, $lesson_index, $user_id, $state_id)) {
                     return array(
@@ -447,6 +474,7 @@ if (!function_exists('duinav_get_module_completion')) {
 
 /**
  * Check if user can access a specific lesson
+ * FIXED: Now checks user role for access
  *
  * @param int $module_id Module ID
  * @param int $lesson_index Lesson index (0-based)
@@ -477,7 +505,12 @@ if (!function_exists('duinav_can_access_lesson')) {
             return false;
         }
         
-        // Check module status
+        // User B can access everything
+        if (function_exists('duinav_is_user_b') && duinav_is_user_b($user_id)) {
+            return true;
+        }
+        
+        // Check module status for User A
         $module_status = duinav_get_module_status($module_id, $user_id, null, $state_id);
         
         // Allow access if module is available, current, or completed

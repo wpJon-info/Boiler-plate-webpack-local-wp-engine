@@ -1,6 +1,7 @@
 /*!*****************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[4].use[1]!./node_modules/@wordpress/scripts/node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[4].use[2]!./node_modules/@wordpress/scripts/node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[4].use[3]!./resources/scss/pages/_dashboard.scss ***!
   \*****************************************************************************************************************************************************************************************************************************************************************************************************************************/
+@charset "UTF-8";
 .dashboard-page {
   background: #f8fafc;
   color: #1f2937;
@@ -720,6 +721,186 @@
   .lesson-checkbox:checked + .checkbox-label .checkbox-custom {
     background: #000;
     border-color: #000;
+  }
+}
+.module-item-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+.module-item-link:hover {
+  text-decoration: none;
+}
+
+.module-item.locked {
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+}
+.module-item.locked::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.02);
+  pointer-events: none;
+  z-index: 1;
+}
+.module-item.locked:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+.module-item.locked:hover .module-icon {
+  animation: lockShake 0.5s ease-in-out;
+}
+.module-item.locked:hover::after {
+  content: "Click to unlock";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+}
+
+@keyframes lockShake {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-15deg);
+  }
+  40% {
+    transform: rotate(15deg);
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+  80% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+.lesson-item.locked .btn-view-course {
+  background: #e5e7eb;
+  color: #6b7280;
+  position: relative;
+}
+.lesson-item.locked .btn-view-course::before {
+  content: "🔒";
+  margin-right: 5px;
+}
+.lesson-item.locked .btn-view-course:hover {
+  background: #f97316;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+}
+
+.module-item.locked .module-status.status-locked {
+  background: #fee2e2;
+  color: #dc2626;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+.module-item.locked .module-status.status-locked::after {
+  content: " - Click to upgrade";
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.module-item.locked {
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+}
+.module-item.locked:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+.module-item.locked:hover .module-icon {
+  animation: lockShake 0.5s ease-in-out;
+}
+.module-item.locked:hover::after {
+  content: "Click to unlock";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.module-item.locked:hover::before {
+  content: "Click to unlock";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 600;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+  border-radius: inherit;
+}
+.module-item.locked:hover::after {
+  display: none;
+}
+
+@keyframes lockShake {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-15deg);
+  }
+  40% {
+    transform: rotate(15deg);
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+  80% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes fadeIn {
+  to {
+    opacity: 1;
   }
 }
 

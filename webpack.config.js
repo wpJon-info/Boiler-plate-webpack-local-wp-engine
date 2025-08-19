@@ -36,7 +36,8 @@ module.exports = {
     'js/pages/footer-page': path.resolve( process.cwd(), 'resources/js/pages', 'footer-page.js' ),
     'js/pages/lost-password': path.resolve( process.cwd(), 'resources/js/pages', 'lost-password.js' ),
     'js/pages/reset-password': path.resolve( process.cwd(), 'resources/js/pages', 'reset-password.js' ),
-    'js/pages/password-reset-confirmed': path.resolve( process.cwd(), 'resources/js/pages', 'password-reset-confirmed.js' ), // ADD THIS LINE
+    'js/pages/password-reset-confirmed': path.resolve( process.cwd(), 'resources/js/pages', 'password-reset-confirmed.js' ),
+    'js/pages/upgrade': path.resolve( process.cwd(), 'resources/js/pages', 'upgrade.js' ), // ADD THIS LINE
     
     // Main stylesheets
     'style-index': path.resolve( process.cwd(), 'resources/scss', 'style.scss' ),
@@ -53,6 +54,7 @@ module.exports = {
     'pages/lost-password': path.resolve( process.cwd(), 'resources/scss/pages', '_lost-password.scss' ),
     'pages/reset-password': path.resolve( process.cwd(), 'resources/scss/pages', '_reset-password.scss' ),
     'pages/password-reset-confirmed': path.resolve( process.cwd(), 'resources/scss/pages', '_password-reset-confirmed.scss' ),
+    'pages/upgrade': path.resolve( process.cwd(), 'resources/scss/pages', '_upgrade.scss' ), // ADD THIS LINE
   },
   
   plugins: [

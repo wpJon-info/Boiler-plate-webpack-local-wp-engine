@@ -1,0 +1,582 @@
+/*!***************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js??ruleSet[1].rules[4].use[1]!./node_modules/@wordpress/scripts/node_modules/postcss-loader/dist/cjs.js??ruleSet[1].rules[4].use[2]!./node_modules/@wordpress/scripts/node_modules/sass-loader/dist/cjs.js??ruleSet[1].rules[4].use[3]!./resources/scss/pages/_upgrade.scss ***!
+  \***************************************************************************************************************************************************************************************************************************************************************************************************************************/
+@charset "UTF-8";
+.upgrade-page .upgrade-hero {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  color: white;
+  padding: 80px 0;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.upgrade-page .upgrade-hero::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  animation: pulse 15s ease-in-out infinite;
+}
+.upgrade-page .upgrade-hero .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+.upgrade-page .upgrade-hero .hero-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 8px 20px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  backdrop-filter: blur(10px);
+}
+.upgrade-page .upgrade-hero .hero-title {
+  font-size: 48px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+.upgrade-page .upgrade-hero .hero-title .highlight {
+  background: linear-gradient(to right, #fbbf24, #f97316);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.upgrade-page .upgrade-hero .hero-subtitle {
+  font-size: 20px;
+  line-height: 1.6;
+  max-width: 700px;
+  margin: 0 auto 30px;
+  opacity: 0.9;
+}
+.upgrade-page .upgrade-hero .context-message {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 15px 25px;
+  border-radius: 10px;
+  margin: 20px auto;
+  max-width: 600px;
+  backdrop-filter: blur(10px);
+}
+.upgrade-page .upgrade-hero .hero-cta {
+  margin: 40px 0;
+}
+.upgrade-page .upgrade-hero .hero-cta .btn-large {
+  padding: 18px 40px;
+  font-size: 18px;
+}
+.upgrade-page .upgrade-hero .hero-cta .guarantee {
+  margin-top: 15px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.upgrade-page .upgrade-hero .hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 60px;
+  margin-top: 60px;
+}
+.upgrade-page .upgrade-hero .hero-stats .stat {
+  text-align: center;
+}
+.upgrade-page .upgrade-hero .hero-stats .stat strong {
+  display: block;
+  font-size: 36px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.upgrade-page .upgrade-hero .hero-stats .stat span {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.upgrade-page .benefits-comparison {
+  padding: 80px 0;
+  background: #f9fafb;
+}
+.upgrade-page .benefits-comparison .container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.upgrade-page .benefits-comparison .section-title {
+  font-size: 36px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 10px;
+  color: #1f2937;
+}
+.upgrade-page .benefits-comparison .section-subtitle {
+  text-align: center;
+  color: #6b7280;
+  margin-bottom: 50px;
+  font-size: 18px;
+}
+.upgrade-page .benefits-comparison .comparison-table {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  background: #1f2937;
+  color: white;
+  padding: 20px;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-header h3 {
+  margin: 0 0 5px 0;
+  font-size: 20px;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-header .label {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-header .col-user-b {
+  background: #2563eb;
+  margin: -20px -20px -20px 0;
+  padding: 20px;
+  position: relative;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-header .col-user-b::before {
+  content: "⭐";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  padding: 20px;
+  border-bottom: 1px solid #e5e7eb;
+  align-items: center;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-row:last-child {
+  border-bottom: none;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-row.highlight {
+  background: #fef3c7;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-row .col-feature {
+  font-weight: 500;
+  color: #1f2937;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-row .check {
+  color: #10b981;
+  font-size: 24px;
+  font-weight: 700;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-row .cross {
+  color: #ef4444;
+  font-size: 24px;
+  font-weight: 700;
+}
+.upgrade-page .benefits-comparison .comparison-table .comparison-row .col-user-a,
+.upgrade-page .benefits-comparison .comparison-table .comparison-row .col-user-b {
+  text-align: center;
+}
+.upgrade-page .whats-included {
+  padding: 80px 0;
+}
+.upgrade-page .whats-included .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.upgrade-page .whats-included .section-title {
+  font-size: 36px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 50px;
+  color: #1f2937;
+}
+.upgrade-page .whats-included .features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 30px;
+}
+.upgrade-page .whats-included .features-grid .feature-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+.upgrade-page .whats-included .features-grid .feature-card:hover {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  transform: translateY(-5px);
+}
+.upgrade-page .whats-included .features-grid .feature-card .feature-icon {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+.upgrade-page .whats-included .features-grid .feature-card h3 {
+  font-size: 22px;
+  margin-bottom: 15px;
+  color: #1f2937;
+}
+.upgrade-page .whats-included .features-grid .feature-card p {
+  color: #6b7280;
+  line-height: 1.6;
+}
+.upgrade-page .pricing-section {
+  padding: 80px 0;
+  background: #f9fafb;
+}
+.upgrade-page .pricing-section .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.upgrade-page .pricing-section .pricing-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+@media (max-width: 768px) {
+  .upgrade-page .pricing-section .pricing-content {
+    grid-template-columns: 1fr;
+  }
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card {
+  background: white;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-badge {
+  position: absolute;
+  top: 20px;
+  right: -30px;
+  background: #f97316;
+  color: white;
+  padding: 5px 40px;
+  transform: rotate(45deg);
+  font-size: 12px;
+  font-weight: 700;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-title {
+  font-size: 28px;
+  margin-bottom: 20px;
+  color: #1f2937;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-amount {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 30px;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-amount .currency {
+  font-size: 24px;
+  color: #6b7280;
+  margin-right: 5px;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-amount .amount {
+  font-size: 64px;
+  font-weight: 700;
+  color: #1f2937;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-amount .period {
+  font-size: 18px;
+  color: #6b7280;
+  margin-left: 10px;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 30px 0;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-features li {
+  padding: 12px 0;
+  color: #1f2937;
+  border-bottom: 1px solid #e5e7eb;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-features li:last-child {
+  border-bottom: none;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-comparison {
+  background: #f9fafb;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .price-comparison .strike {
+  text-decoration: line-through;
+  color: #ef4444;
+  font-weight: 600;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .btn-upgrade {
+  width: 100%;
+  padding: 18px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .payment-methods {
+  text-align: center;
+  margin-top: 20px;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .payment-methods p {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 10px;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-card .payment-methods .payment-icons {
+  font-size: 32px;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-testimonials h4 {
+  font-size: 24px;
+  margin-bottom: 30px;
+  color: #1f2937;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-testimonials .testimonial {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 20px;
+  border: 1px solid #e5e7eb;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-testimonials .testimonial .stars {
+  color: #fbbf24;
+  margin-bottom: 10px;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-testimonials .testimonial p {
+  color: #1f2937;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  font-style: italic;
+}
+.upgrade-page .pricing-section .pricing-content .pricing-testimonials .testimonial cite {
+  color: #6b7280;
+  font-size: 14px;
+  font-style: normal;
+}
+.upgrade-page .faq-section {
+  padding: 80px 0;
+}
+.upgrade-page .faq-section .container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.upgrade-page .faq-section .section-title {
+  font-size: 36px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 50px;
+  color: #1f2937;
+}
+.upgrade-page .faq-section .faq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 30px;
+}
+.upgrade-page .faq-section .faq-grid .faq-item {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 30px;
+}
+.upgrade-page .faq-section .faq-grid .faq-item h3 {
+  font-size: 20px;
+  margin-bottom: 15px;
+  color: #1f2937;
+}
+.upgrade-page .faq-section .faq-grid .faq-item p {
+  color: #6b7280;
+  line-height: 1.6;
+}
+.upgrade-page .final-cta {
+  background: #1f2937;
+  color: white;
+  padding: 80px 0;
+  text-align: center;
+}
+.upgrade-page .final-cta .container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.upgrade-page .final-cta h2 {
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+.upgrade-page .final-cta p {
+  font-size: 18px;
+  margin-bottom: 30px;
+  opacity: 0.9;
+}
+.upgrade-page .final-cta .btn-large {
+  padding: 18px 40px;
+  font-size: 18px;
+}
+.upgrade-page .final-cta .guarantee {
+  margin-top: 20px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.upgrade-page .final-cta .guarantee .icon {
+  font-size: 20px;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.upgrade-page .login-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  display: none;
+}
+.upgrade-page .login-overlay .login-modal {
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  max-width: 400px;
+  text-align: center;
+}
+.upgrade-page .login-overlay .login-modal h3 {
+  font-size: 24px;
+  margin-bottom: 15px;
+  color: #1f2937;
+}
+.upgrade-page .login-overlay .login-modal p {
+  color: #6b7280;
+  margin-bottom: 30px;
+}
+.upgrade-page .login-overlay .login-modal .btn-primary,
+.upgrade-page .login-overlay .login-modal .btn-secondary {
+  display: block;
+  width: 100%;
+  margin-bottom: 15px;
+  padding: 15px;
+}
+.upgrade-page .btn-primary {
+  background: #2563eb;
+  color: white;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+.upgrade-page .btn-primary:hover {
+  background: rgb(18.5714285714, 76.1428571429, 202.4285714286);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+}
+.upgrade-page .btn-primary.btn-large {
+  padding: 18px 40px;
+  font-size: 18px;
+}
+.upgrade-page .btn-secondary {
+  background: transparent;
+  color: #2563eb;
+  padding: 12px 30px;
+  border: 2px solid #2563eb;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.3s ease;
+}
+.upgrade-page .btn-secondary:hover {
+  background: #2563eb;
+  color: white;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.5;
+  }
+}
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.highlight-feature {
+  position: relative;
+  border: 2px solid #f97316 !important;
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.2) !important;
+}
+.highlight-feature::before {
+  content: "✨";
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  font-size: 24px;
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.2) rotate(180deg);
+  }
+}
+@media (max-width: 768px) {
+  .upgrade-page .upgrade-hero {
+    padding: 60px 0;
+  }
+  .upgrade-page .upgrade-hero .hero-title {
+    font-size: 32px;
+  }
+  .upgrade-page .upgrade-hero .hero-subtitle {
+    font-size: 18px;
+  }
+  .upgrade-page .upgrade-hero .hero-stats {
+    flex-direction: column;
+    gap: 30px;
+  }
+  .upgrade-page .comparison-table .comparison-header,
+  .upgrade-page .comparison-table .comparison-row {
+    grid-template-columns: 2fr 1fr 1fr;
+    font-size: 14px;
+  }
+  .upgrade-page .comparison-table .col-feature {
+    font-size: 13px;
+  }
+  .upgrade-page .features-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .upgrade-page .faq-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/*# sourceMappingURL=upgrade.css.map*/

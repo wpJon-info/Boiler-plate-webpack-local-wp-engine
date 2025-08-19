@@ -1,0 +1,701 @@
+// Upgrade Page Styles
+// Variables (you may already have these in your theme)
+$primary-color: #2563eb;
+$secondary-color: #f97316;
+$success-color: #10b981;
+$text-dark: #1f2937;
+$text-light: #6b7280;
+$border-color: #e5e7eb;
+$background-light: #f9fafb;
+
+.upgrade-page {
+    // Hero Section
+    .upgrade-hero {
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+
+            .highlight {
+                background: linear-gradient(to right, #fbbf24, #f97316);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            line-height: 1.6;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+
+        .context-message {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-cta {
+            margin: 40px 0;
+
+            .btn-large {
+                padding: 18px 40px;
+                font-size: 18px;
+            }
+
+            .guarantee {
+                margin-top: 15px;
+                font-size: 14px;
+                opacity: 0.8;
+            }
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 60px;
+
+            .stat {
+                text-align: center;
+
+                strong {
+                    display: block;
+                    font-size: 36px;
+                    font-weight: 700;
+                    margin-bottom: 5px;
+                }
+
+                span {
+                    font-size: 14px;
+                    opacity: 0.8;
+                }
+            }
+        }
+    }
+
+    // Benefits Comparison Section
+    .benefits-comparison {
+        padding: 80px 0;
+        background: $background-light;
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+            color: $text-dark;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: $text-light;
+            margin-bottom: 50px;
+            font-size: 18px;
+        }
+
+        .comparison-table {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+
+            .comparison-header {
+                display: grid;
+                grid-template-columns: 2fr 1fr 1fr;
+                background: $text-dark;
+                color: white;
+                padding: 20px;
+
+                h3 {
+                    margin: 0 0 5px 0;
+                    font-size: 20px;
+                }
+
+                .label {
+                    font-size: 14px;
+                    opacity: 0.8;
+                }
+
+                .col-user-b {
+                    background: $primary-color;
+                    margin: -20px -20px -20px 0;
+                    padding: 20px;
+                    position: relative;
+
+                    &::before {
+                        content: '⭐';
+                        position: absolute;
+                        top: 10px;
+                        right: 10px;
+                    }
+                }
+            }
+
+            .comparison-row {
+                display: grid;
+                grid-template-columns: 2fr 1fr 1fr;
+                padding: 20px;
+                border-bottom: 1px solid $border-color;
+                align-items: center;
+
+                &:last-child {
+                    border-bottom: none;
+                }
+
+                &.highlight {
+                    background: #fef3c7;
+                }
+
+                .col-feature {
+                    font-weight: 500;
+                    color: $text-dark;
+                }
+
+                .check {
+                    color: $success-color;
+                    font-size: 24px;
+                    font-weight: 700;
+                }
+
+                .cross {
+                    color: #ef4444;
+                    font-size: 24px;
+                    font-weight: 700;
+                }
+
+                .col-user-a,
+                .col-user-b {
+                    text-align: center;
+                }
+            }
+        }
+    }
+
+    // What's Included Section
+    .whats-included {
+        padding: 80px 0;
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 50px;
+            color: $text-dark;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+
+            .feature-card {
+                background: white;
+                border: 1px solid $border-color;
+                border-radius: 12px;
+                padding: 30px;
+                text-align: center;
+                transition: all 0.3s ease;
+
+                &:hover {
+                    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+                    transform: translateY(-5px);
+                }
+
+                .feature-icon {
+                    font-size: 48px;
+                    margin-bottom: 20px;
+                }
+
+                h3 {
+                    font-size: 22px;
+                    margin-bottom: 15px;
+                    color: $text-dark;
+                }
+
+                p {
+                    color: $text-light;
+                    line-height: 1.6;
+                }
+            }
+        }
+    }
+
+    // Pricing Section
+    .pricing-section {
+        padding: 80px 0;
+        background: $background-light;
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .pricing-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+
+            @media (max-width: 768px) {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-card {
+                background: white;
+                border-radius: 12px;
+                padding: 40px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                position: relative;
+                overflow: hidden;
+
+                .price-badge {
+                    position: absolute;
+                    top: 20px;
+                    right: -30px;
+                    background: $secondary-color;
+                    color: white;
+                    padding: 5px 40px;
+                    transform: rotate(45deg);
+                    font-size: 12px;
+                    font-weight: 700;
+                }
+
+                .price-title {
+                    font-size: 28px;
+                    margin-bottom: 20px;
+                    color: $text-dark;
+                }
+
+                .price-amount {
+                    display: flex;
+                    align-items: baseline;
+                    margin-bottom: 30px;
+
+                    .currency {
+                        font-size: 24px;
+                        color: $text-light;
+                        margin-right: 5px;
+                    }
+
+                    .amount {
+                        font-size: 64px;
+                        font-weight: 700;
+                        color: $text-dark;
+                    }
+
+                    .period {
+                        font-size: 18px;
+                        color: $text-light;
+                        margin-left: 10px;
+                    }
+                }
+
+                .price-features {
+                    list-style: none;
+                    padding: 0;
+                    margin: 0 0 30px 0;
+
+                    li {
+                        padding: 12px 0;
+                        color: $text-dark;
+                        border-bottom: 1px solid $border-color;
+
+                        &:last-child {
+                            border-bottom: none;
+                        }
+                    }
+                }
+
+                .price-comparison {
+                    background: $background-light;
+                    padding: 15px;
+                    border-radius: 8px;
+                    margin-bottom: 30px;
+                    text-align: center;
+
+                    .strike {
+                        text-decoration: line-through;
+                        color: #ef4444;
+                        font-weight: 600;
+                    }
+                }
+
+                .btn-upgrade {
+                    width: 100%;
+                    padding: 18px;
+                    font-size: 18px;
+                    font-weight: 600;
+                }
+
+                .payment-methods {
+                    text-align: center;
+                    margin-top: 20px;
+
+                    p {
+                        font-size: 14px;
+                        color: $text-light;
+                        margin-bottom: 10px;
+                    }
+
+                    .payment-icons {
+                        font-size: 32px;
+                    }
+                }
+            }
+
+            .pricing-testimonials {
+                h4 {
+                    font-size: 24px;
+                    margin-bottom: 30px;
+                    color: $text-dark;
+                }
+
+                .testimonial {
+                    background: white;
+                    border-radius: 12px;
+                    padding: 25px;
+                    margin-bottom: 20px;
+                    border: 1px solid $border-color;
+
+                    .stars {
+                        color: #fbbf24;
+                        margin-bottom: 10px;
+                    }
+
+                    p {
+                        color: $text-dark;
+                        line-height: 1.6;
+                        margin-bottom: 10px;
+                        font-style: italic;
+                    }
+
+                    cite {
+                        color: $text-light;
+                        font-size: 14px;
+                        font-style: normal;
+                    }
+                }
+            }
+        }
+    }
+
+    // FAQ Section
+    .faq-section {
+        padding: 80px 0;
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 50px;
+            color: $text-dark;
+        }
+
+        .faq-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+
+            .faq-item {
+                background: white;
+                border: 1px solid $border-color;
+                border-radius: 12px;
+                padding: 30px;
+
+                h3 {
+                    font-size: 20px;
+                    margin-bottom: 15px;
+                    color: $text-dark;
+                }
+
+                p {
+                    color: $text-light;
+                    line-height: 1.6;
+                }
+            }
+        }
+    }
+
+    // Final CTA Section
+    .final-cta {
+        background: $text-dark;
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .btn-large {
+            padding: 18px 40px;
+            font-size: 18px;
+        }
+
+        .guarantee {
+            margin-top: 20px;
+            font-size: 14px;
+            opacity: 0.8;
+
+            .icon {
+                font-size: 20px;
+                vertical-align: middle;
+                margin-right: 5px;
+            }
+        }
+    }
+
+    // Login Overlay (for non-logged in users)
+    .login-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        display: none; // Will be shown via JS
+
+        .login-modal {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 400px;
+            text-align: center;
+
+            h3 {
+                font-size: 24px;
+                margin-bottom: 15px;
+                color: $text-dark;
+            }
+
+            p {
+                color: $text-light;
+                margin-bottom: 30px;
+            }
+
+            .btn-primary,
+            .btn-secondary {
+                display: block;
+                width: 100%;
+                margin-bottom: 15px;
+                padding: 15px;
+            }
+        }
+    }
+
+    // Button Styles
+    .btn-primary {
+        background: $primary-color;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        cursor: pointer;
+
+        &:hover {
+            background: darken($primary-color, 10%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        &.btn-large {
+            padding: 18px 40px;
+            font-size: 18px;
+        }
+    }
+
+    .btn-secondary {
+        background: transparent;
+        color: $primary-color;
+        padding: 12px 30px;
+        border: 2px solid $primary-color;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+
+        &:hover {
+            background: $primary-color;
+            color: white;
+        }
+    }
+}
+
+// Animations
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.3;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.5;
+    }
+}
+
+// Animations for scroll effects
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Highlight feature when user came from specific module
+.highlight-feature {
+    position: relative;
+    
+    &::before {
+        content: '✨';
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        font-size: 24px;
+        animation: sparkle 2s ease-in-out infinite;
+    }
+    
+    border: 2px solid $secondary-color !important;
+    box-shadow: 0 0 20px rgba(249, 115, 22, 0.2) !important;
+}
+
+@keyframes sparkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.2) rotate(180deg); }
+}
+
+// Responsive
+@media (max-width: 768px) {
+    .upgrade-page {
+        .upgrade-hero {
+            padding: 60px 0;
+
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .hero-subtitle {
+                font-size: 18px;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 30px;
+            }
+        }
+
+        .comparison-table {
+            .comparison-header,
+            .comparison-row {
+                grid-template-columns: 2fr 1fr 1fr;
+                font-size: 14px;
+            }
+
+            .col-feature {
+                font-size: 13px;
+            }
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr !important;
+        }
+
+        .faq-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+}
