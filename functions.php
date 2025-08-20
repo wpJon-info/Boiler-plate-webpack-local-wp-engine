@@ -1,7 +1,4 @@
 <?php
-
-
-
 /**
  * DUINAV Theme Functions - Modularized
  * 
@@ -60,7 +57,6 @@ duinav_require('features/user-authentication.php');
 // User roles and permissions
 duinav_require('features/user-roles.php');
 
-
 // ===================================
 // PASSWORD RESET SYSTEM
 // ===================================
@@ -73,7 +69,6 @@ duinav_require('features/password-reset-emails.php');
 
 // Password Reset Form Handlers
 duinav_require('features/password-reset-handlers.php');
-
 
 // ===================================
 // EMAIL VERIFICATION SYSTEM
@@ -141,6 +136,45 @@ if (defined('JETPACK__VERSION')) {
 }
 
 // ===================================
+// WOOCOMMERCE INTEGRATION - FIXED LOADING
+// ===================================
+
+// Load WooCommerce integrations IMMEDIATELY when WordPress initializes
+// This ensures hooks are registered before any orders can be processed
+add_action('after_setup_theme', function() {
+    // Load the files directly without checking for WooCommerce class yet
+    require_once DUINAV_INC_DIR . '/integrations/woocommerce-upgrade.php';
+    require_once DUINAV_INC_DIR . '/admin/woocommerce-admin.php';
+    require_once DUINAV_INC_DIR . '/api/woocommerce-ajax.php';
+}, 1);
+
+// Initialize the upgrade system as soon as WooCommerce is available
+add_action('plugins_loaded', function() {
+    if (class_exists('WooCommerce') && function_exists('duinav_init_woocommerce_upgrade')) {
+        duinav_init_woocommerce_upgrade();
+        
+        // Debug: Log that initialization happened
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('DUINAV: WooCommerce upgrade system initialized at plugins_loaded');
+        }
+    }
+}, 20); // After WooCommerce loads at priority 0
+
+// Double-check initialization on init hook as a fallback
+add_action('init', function() {
+    if (class_exists('WooCommerce') && function_exists('duinav_init_woocommerce_upgrade')) {
+        // Only init if not already done
+        if (!has_action('woocommerce_payment_complete', 'duinav_handle_upgrade_after_payment')) {
+            duinav_init_woocommerce_upgrade();
+            
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                error_log('DUINAV: WooCommerce upgrade system initialized at init (fallback)');
+            }
+        }
+    }
+}, 5);
+
+// ===================================
 // LESSON TEMPLATE SUPPORT
 // ===================================
 
@@ -150,7 +184,6 @@ if (defined('JETPACK__VERSION')) {
 add_filter('theme_duinav_lesson_templates', 'duinav_add_lesson_page_templates', 10, 4);
 function duinav_add_lesson_page_templates($templates, $theme, $post, $post_type) {
     $templates['single-lesson.php'] = 'Single Lesson Template';
-    // Add any other templates you want available for lessons
     return $templates;
 }
 
@@ -202,8 +235,8 @@ function duinav_lesson_single_template($template) {
 add_filter('register_post_type_args', 'duinav_lesson_template_support', 10, 2);
 function duinav_lesson_template_support($args, $post_type) {
     if ($post_type === 'duinav_lesson') {
-        $args['template'] = array(); // Enable template support
-        $args['template_lock'] = false; // Allow template changes
+        $args['template'] = array();
+        $args['template_lock'] = false;
     }
     return $args;
 }
@@ -254,256 +287,158 @@ add_action('admin_init', function() {
 });
 
 // ===================================
-// TEMPORARY DEBUG FUNCTIONS
+// DEBUG MODE (Enable only when needed)
 // ===================================
 
-// Process existing batch
-add_action('init', function() {
-    if (isset($_GET['process_old_batch']) && current_user_can('manage_options')) {
-        global $wpdb;
-        $batch = $wpdb->get_row("
-            SELECT batch_id 
-            FROM {$wpdb->prefix}duinav_leads_daily_batches 
-            WHERE processing_status = 'received' 
-            ORDER BY id DESC 
-            LIMIT 1
-        ");
-        
-        if ($batch) {
-            error_log('[MANUAL TRIGGER] Found batch: ' . $batch->batch_id);
-            do_action('duinav_process_leads_batch', $batch->batch_id);
-            wp_die('Processing triggered for batch: ' . $batch->batch_id . '<br>Check wp-content/debug.log for results');
-        } else {
-            wp_die('No unprocessed batches found');
-        }
-    }
-});
+// To enable debug mode, add this to wp-config.php:
+// define('DUINAV_DEBUG_MODE', true);
 
-// Check batch status
-add_action('init', function() {
-    if (isset($_GET['check_batch_status']) && current_user_can('manage_options')) {
-        global $wpdb;
-        $batches = $wpdb->get_results("
-            SELECT * FROM {$wpdb->prefix}duinav_leads_daily_batches 
-            ORDER BY id DESC 
-            LIMIT 5
-        ");
-        
-        echo '<h2>Batch Status</h2>';
-        echo '<table border="1" cellpadding="5">';
-        echo '<tr><th>Date</th><th>Batch ID</th><th>Status</th><th>Total</th><th>Processed</th><th>Failed</th><th>Time</th></tr>';
-        
-        foreach ($batches as $batch) {
-            echo '<tr>';
-            echo '<td>' . $batch->batch_date . '</td>';
-            echo '<td>' . substr($batch->batch_id, 0, 8) . '...</td>';
-            echo '<td>' . $batch->processing_status . '</td>';
-            echo '<td>' . $batch->total_leads . '</td>';
-            echo '<td>' . $batch->processed_leads . '</td>';
-            echo '<td>' . $batch->failed_leads . '</td>';
-            echo '<td>' . ($batch->processing_time_seconds ?: '-') . '</td>';
-            echo '</tr>';
-        }
-        
-        echo '</table>';
-        wp_die();
-    }
-});
-
-// Check latest batch
-add_action('init', function() {
-    if (isset($_GET['check_latest_batch']) && current_user_can('manage_options')) {
-        global $wpdb;
-        
-        // Get the most recent batch
-        $batch = $wpdb->get_row("
-            SELECT * FROM {$wpdb->prefix}duinav_leads_daily_batches 
-            ORDER BY id DESC 
-            LIMIT 1
-        ");
-        
-        echo '<h2>Latest Batch Details</h2>';
-        echo '<pre>';
-        print_r($batch);
-        echo '</pre>';
-        
-        // Check leads in database
-        $lead_count = $wpdb->get_var("
-            SELECT COUNT(*) FROM {$wpdb->prefix}duinav_leads_data
-        ");
-        
-        echo '<h2>Total Leads in Database: ' . $lead_count . '</h2>';
-        
-        // Show recent leads
-        $recent_leads = $wpdb->get_results("
-            SELECT id, defendant_name, state, city, primary_email, created_at 
-            FROM {$wpdb->prefix}duinav_leads_data 
-            ORDER BY id DESC 
-            LIMIT 10
-        ");
-        
-        echo '<h2>Recent Leads</h2>';
-        echo '<pre>';
-        print_r($recent_leads);
-        echo '</pre>';
-        
-        // Check if batch data still exists for processing
-        if ($batch) {
-            $batch_data = get_option('duinav_leads_batch_' . $batch->batch_id);
-            echo '<h2>Batch Data Status</h2>';
-            echo '<pre>';
-            print_r($batch_data ? 'Data exists (' . count($batch_data) . ' leads)' : 'Data cleaned up (normal after processing)');
-            echo '</pre>';
-        }
-        
-        wp_die();
-    }
-});
-
-// View all leads
-add_action('init', function() {
-    if (isset($_GET['view_all_leads']) && current_user_can('manage_options')) {
-        global $wpdb;
-        
-        $leads = $wpdb->get_results("
-            SELECT * FROM {$wpdb->prefix}duinav_leads_data 
-            ORDER BY id DESC
-        ");
-        
-        echo '<h2>All Leads in Database</h2>';
-        echo '<pre>';
-        print_r($leads);
-        echo '</pre>';
-        wp_die();
-    }
-});
-
-
-
-// ========================================
-// PASSWORD RESET DEBUG - CLEANED VERSION
-// ========================================
-
-// 1. Simple debug log function (keep only one version)
-if (!function_exists('duinav_debug_log')) {
-    function duinav_debug_log($message) {
-        error_log('DUINAV: ' . $message);
-    }
+if (defined('DUINAV_DEBUG_MODE') && DUINAV_DEBUG_MODE) {
+    duinav_require('admin/debug-tools.php');
 }
 
-// 2. Token status checker (consolidated version)
-add_action('init', function() {
-    if (isset($_GET['check_token_status']) && current_user_can('manage_options')) {
-        $email = isset($_GET['email']) ? sanitize_email($_GET['email']) : 'j.aquarone@gmail.com';
-        $user = get_user_by('email', $email);
-        
-        echo '<h2>Token Status for: ' . esc_html($email) . '</h2>';
-        echo '<pre style="background: #f5f5f5; padding: 20px;">';
-        
-        if ($user) {
-            $token = get_user_meta($user->ID, 'duinav_reset_key', true);
-            $expiry = get_user_meta($user->ID, 'duinav_reset_key_expiry', true);
-            
-            echo "User ID: " . $user->ID . "\n";
-            echo "Stored Token: " . ($token ? $token : 'NONE') . "\n";
-            echo "Token Length: " . strlen($token) . "\n";
-            echo "Expiry: " . ($expiry ? date('Y-m-d H:i:s', $expiry) : 'NONE') . "\n";
-            echo "Current Time: " . date('Y-m-d H:i:s') . "\n";
-            echo "Is Expired: " . ($expiry && $expiry < time() ? 'YES' : 'NO') . "\n";
-        } else {
-            echo "User not found!";
-        }
-        
-        echo '</pre>';
-        echo '<p><a href="?clear_user_token=' . urlencode($email) . '">Clear Token</a></p>';
-        wp_die();
-    }
-    
-    // Clear token
-    if (isset($_GET['clear_user_token']) && current_user_can('manage_options')) {
-        $email = sanitize_email($_GET['clear_user_token']);
-        $user = get_user_by('email', $email);
-        
-        if ($user) {
-            delete_user_meta($user->ID, 'duinav_reset_key');
-            delete_user_meta($user->ID, 'duinav_reset_key_expiry');
-            echo 'Token cleared for ' . esc_html($email);
-        }
-        
-        wp_die();
-    }
-});
+// ===================================
+// WOOCOMMERCE HELPERS & FIXES
+// ===================================
 
-// 3. Log token generation
-add_action('updated_user_meta', function($meta_id, $user_id, $meta_key, $meta_value) {
-    if ($meta_key === 'duinav_reset_key') {
-        duinav_debug_log('Token stored for user ' . $user_id . ' - Token: ' . $meta_value);
-    }
-}, 10, 4);
-
-// 4. Log when reset page is visited
-add_action('template_redirect', function() {
-    if (is_page('reset-password') && isset($_GET['action']) && $_GET['action'] === 'reset') {
-        $email = isset($_GET['email']) ? urldecode($_GET['email']) : 'none';
-        $key = isset($_GET['key']) ? $_GET['key'] : 'none';
-        
-        duinav_debug_log('Reset page visited - Email: ' . $email . ', Key: ' . $key);
-        
-        if ($email !== 'none') {
-            $user = get_user_by('email', $email);
-            if ($user) {
-                $stored = get_user_meta($user->ID, 'duinav_reset_key', true);
-                duinav_debug_log('Stored key: ' . $stored);
-                duinav_debug_log('Keys match: ' . ($key === $stored ? 'YES' : 'NO'));
+// Fix WooCommerce address field warnings
+add_filter('woocommerce_checkout_fields', function($fields) {
+    // Ensure all address fields have proper defaults
+    if (isset($fields['billing'])) {
+        foreach ($fields['billing'] as $key => &$field) {
+            if (!isset($field['class'])) {
+                $field['class'] = array();
+            }
+            if (!isset($field['priority'])) {
+                $field['priority'] = 50;
             }
         }
     }
-});
+    return $fields;
+}, 10);
 
-// 5. Simple email test
-add_action('init', function() {
-    if (isset($_GET['test_simple_email']) && current_user_can('manage_options')) {
-        $to = get_option('admin_email');
-        $result = wp_mail($to, 'Test Email', 'If you receive this, email is working.');
-        wp_die('Email test sent to ' . $to . ' - Result: ' . ($result ? 'SUCCESS' : 'FAILED'));
-    }
-});
+/**
+ * Limit upgrade product to quantity of 1 and prevent multiple adds
+ */
+add_filter('woocommerce_add_to_cart_validation', 'duinav_limit_upgrade_product_quantity', 10, 3);
 
-
-
-
-// Temporary debug - add after your includes
-add_action('wp_head', function() {
-    echo "<!-- CSS Debug Info:\n";
+function duinav_limit_upgrade_product_quantity($passed, $product_id, $quantity) {
+    $upgrade_product_id = 163;
     
-    // Check main style
-    $theme_dir = get_template_directory();
-    $css_file = $theme_dir . '/build/style.css';
-    $css_asset_file = $theme_dir . '/build/style.asset.php';
-    
-    echo "Main CSS exists: " . (file_exists($css_file) ? 'YES' : 'NO') . "\n";
-    echo "Main CSS asset exists: " . (file_exists($css_asset_file) ? 'YES' : 'NO') . "\n";
-    echo "Main CSS URL: " . get_theme_file_uri('build/style.css') . "\n";
-    
-    // Check if we're on home page
-    echo "Is front page: " . (is_front_page() ? 'YES' : 'NO') . "\n";
-    echo "Is home: " . (is_home() ? 'YES' : 'NO') . "\n";
-    
-    // Check home page CSS
-    $home_css = $theme_dir . '/build/pages/home.css';
-    $home_asset = $theme_dir . '/build/pages/home.asset.php';
-    
-    echo "Home CSS exists: " . (file_exists($home_css) ? 'YES' : 'NO') . "\n";
-    echo "Home CSS asset exists: " . (file_exists($home_asset) ? 'YES' : 'NO') . "\n";
-    
-    // Check what styles are enqueued
-    global $wp_styles;
-    echo "\nEnqueued styles:\n";
-    foreach($wp_styles->queue as $handle) {
-        echo "- " . $handle . "\n";
+    // Check if this is the upgrade product
+    if ($product_id == $upgrade_product_id) {
+        // Check if already in cart
+        if (WC()->cart->find_product_in_cart(WC()->cart->generate_cart_id($product_id))) {
+            wc_add_notice('This upgrade is already in your cart.', 'error');
+            return false;
+        }
+        
+        // Force quantity to 1
+        if ($quantity > 1) {
+            wc_add_notice('You can only purchase one upgrade.', 'error');
+            return false;
+        }
     }
     
-    echo "-->\n";
-}, 999);
+    return $passed;
+}
 
+/**
+ * Prevent quantity changes for upgrade product
+ */
+add_filter('woocommerce_quantity_input_args', 'duinav_upgrade_quantity_input_args', 10, 2);
+
+function duinav_upgrade_quantity_input_args($args, $product) {
+    if ($product->get_id() == 163) {
+        $args['max_value'] = 1;
+        $args['min_value'] = 1;
+        $args['step'] = 1;
+    }
+    return $args;
+}
+
+/**
+ * Hide quantity selector on cart page for upgrade product
+ */
+add_filter('woocommerce_cart_item_quantity', 'duinav_cart_item_quantity', 10, 3);
+
+function duinav_cart_item_quantity($product_quantity, $cart_item_key, $cart_item) {
+    if ($cart_item['product_id'] == 163) {
+        return '1'; // Just show "1" instead of quantity selector
+    }
+    return $product_quantity;
+}
+
+// ===================================
+// TAKE THESE OUT BEFORE PUSHING TO PROD
+// ===================================
+
+// Add test payment gateway
+add_filter('woocommerce_payment_gateways', 'duinav_add_test_gateway');
+
+function duinav_add_test_gateway($gateways) {
+    $gateways[] = 'WC_Gateway_Test_Success';
+    return $gateways;
+}
+
+class WC_Gateway_Test_Success extends WC_Payment_Gateway {
+    
+    public function __construct() {
+        $this->id = 'test_success';
+        $this->method_title = __('Test Gateway (Always Succeeds)', 'duinav');
+        $this->method_description = __('Testing gateway that always approves payments', 'duinav');
+        $this->has_fields = false;
+        
+        $this->init_form_fields();
+        $this->init_settings();
+        
+        $this->title = $this->get_option('title', 'Test Payment');
+        $this->description = $this->get_option('description', 'This is for testing only!');
+        
+        add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
+    }
+    
+    public function init_form_fields() {
+        $this->form_fields = array(
+            'enabled' => array(
+                'title' => __('Enable/Disable', 'duinav'),
+                'type' => 'checkbox',
+                'label' => __('Enable Test Gateway', 'duinav'),
+                'default' => 'yes'
+            ),
+            'title' => array(
+                'title' => __('Title', 'duinav'),
+                'type' => 'text',
+                'default' => __('Test Payment', 'duinav')
+            ),
+            'description' => array(
+                'title' => __('Description', 'duinav'),
+                'type' => 'textarea',
+                'default' => __('Testing payment method - always succeeds', 'duinav')
+            )
+        );
+    }
+    
+    public function process_payment($order_id) {
+        $order = wc_get_order($order_id);
+        
+        // Log for debugging
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('DUINAV Test Gateway: Processing payment for order ' . $order_id);
+        }
+        
+        // Mark order as complete - this triggers all necessary hooks
+        $order->payment_complete();
+        
+        // Return success
+        return array(
+            'result' => 'success',
+            'redirect' => $this->get_return_url($order)
+        );
+    }
+}
+
+// ===================================
+// DEBUG & TESTING HELPERS
+// ===================================
 

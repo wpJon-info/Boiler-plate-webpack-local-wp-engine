@@ -53,47 +53,121 @@ echo '<!-- Is Page Template: ' . (is_page_template('page-upgrade.php') ? 'YES' :
 ?>
 
 <main id="primary" class="site-main upgrade-page">
-    <!-- Hero Section -->
-    <section class="upgrade-hero">
+
+
+<!-- Pricing Section -->
+    <section id="pricing" class="pricing-section">
         <div class="container">
-            <div class="hero-content">
-                <div class="hero-badge">🔓 UNLOCK FULL ACCESS</div>
-                <h1 class="hero-title">
-                    Complete Your DUI Recovery Journey with 
-                    <span class="highlight">Unlimited Access</span>
-                </h1>
-                <p class="hero-subtitle">
-                    Get instant access to all modules, lessons, and resources across all states. 
-                    Join thousands who have successfully navigated their DUI cases with our comprehensive system.
+            
+            <!-- New Section Header -->
+            <div class="section-header" style="text-align: center; margin-bottom: 4rem;">
+                <h2 class="section-title" style="font-size: 2.5rem; font-weight: 700; color: #1a1a2e; margin-bottom: 1.5rem;">Unlock Your Complete DUI Defense System</h2>
+                <p class="section-subtitle" style="font-size: 1.125rem; color: #666; max-width: 800px; margin: 0 auto 3rem auto; line-height: 1.6; padding: 0 20px;">
+                    Join thousands who've successfully navigated their DUI case with confidence. 
+                    Get instant access to expert guidance, state-specific strategies, and proven templates 
+                    that have helped over 10,000 people minimize penalties and protect their future.
                 </p>
-                
-                <?php if ($from_module): ?>
-                <div class="context-message">
-                    <p>👋 We noticed you were trying to access <strong>Module <?php echo esc_html($from_module); ?></strong>. 
-                    Upgrade now to unlock this module and everything else!</p>
+            </div>
+            
+            <div class="pricing-content">
+                <div class="pricing-card">
+                    <div class="price-badge">BEST VALUE</div>
+                    <h3 class="price-title">Lifetime Access</h3>
+                    <div class="price-amount">
+                        <span class="currency">$</span>
+                        <span class="amount">97</span>
+                        <span class="period">one-time</span>
+                    </div>
+                    
+                    <ul class="price-features">
+                        <li>✓ Instant access to all 12 modules</li>
+                        <li>✓ All 50 states included</li>
+                        <li>✓ Downloadable resources & templates</li>
+                        <li>✓ Attorney directory access</li>
+                        <li>✓ Lifetime updates</li>
+                        <li>✓ 30-day money-back guarantee</li>
+                    </ul>
+                    
+                    <div class="price-comparison">
+                        <p>Compare to: <span class="strike">$497</span> for a DUI attorney consultation</p>
+                    </div>
+                    
+                    <button class="btn-upgrade btn-primary btn-large" data-price="97" onclick="window.location.href='<?php echo esc_url(add_query_arg('add-to-cart', 163, home_url('/checkout-woocommerce/'))); ?>'">
+                        Upgrade to User B Now
+                    </button>
+                    
+                    <div class="payment-methods">
+                        <p>Secure payment via:</p>
+                        <div class="payment-icons">
+                            <span>💳</span> <!-- Replace with actual payment icons -->
+                        </div>
+                    </div>
                 </div>
-                <?php endif; ?>
                 
-                <div class="hero-cta">
-                    <a href="#pricing" class="btn-primary btn-large">
-                        Upgrade Now - Only $97
-                    </a>
-                    <p class="guarantee">30-day money-back guarantee</p>
+                <div class="pricing-testimonials">
+                    <h4>What Our Users Say</h4>
+                    
+                    <div class="testimonial">
+                        <div class="stars">⭐⭐⭐⭐⭐</div>
+                        <p>"The state-specific guidance was invaluable. I knew exactly what to expect at each step of my case."</p>
+                        <cite>- Sarah M., California</cite>
+                    </div>
+                    
+                    <div class="testimonial">
+                        <div class="stars">⭐⭐⭐⭐⭐</div>
+                        <p>"Worth every penny. The DMV hearing prep alone saved my license and my job."</p>
+                        <cite>- Michael R., Texas</cite>
+                    </div>
+                    
+                    <div class="testimonial">
+                        <div class="stars">⭐⭐⭐⭐⭐</div>
+                        <p>"I was lost after my DUI arrest. This system gave me a clear path forward and peace of mind."</p>
+                        <cite>- Jennifer L., Florida</cite>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- What's Included -->
+    <section class="whats-included">
+        <div class="container">
+            <h2 class="section-title">Everything You Need to Navigate Your DUI Case</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>12 Comprehensive Modules</h3>
+                    <p>Step-by-step guidance through every stage of your DUI case, from arrest to license reinstatement.</p>
                 </div>
                 
-                <div class="hero-stats">
-                    <div class="stat">
-                        <strong>15,000+</strong>
-                        <span>Success Stories</span>
-                    </div>
-                    <div class="stat">
-                        <strong>50</strong>
-                        <span>States Covered</span>
-                    </div>
-                    <div class="stat">
-                        <strong>98%</strong>
-                        <span>Satisfaction Rate</span>
-                    </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🗺️</div>
+                    <h3>50-State Coverage</h3>
+                    <p>State-specific laws, procedures, and requirements tailored to your location.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+                    <h3>Legal Document Templates</h3>
+                    <p>Pre-written templates for court letters, DMV forms, and other essential documents.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">⚖️</div>
+                    <h3>Attorney Directory</h3>
+                    <p>Curated list of DUI attorneys in your area with ratings and specializations.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🚗</div>
+                    <h3>DMV Hearing Prep</h3>
+                    <p>Complete guide to requesting and winning your DMV hearing to save your license.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Cost Calculators</h3>
+                    <p>Estimate fines, fees, and total costs specific to your state and situation.</p>
                 </div>
             </div>
         </div>
@@ -181,115 +255,8 @@ echo '<!-- Is Page Template: ' . (is_page_template('page-upgrade.php') ? 'YES' :
         </div>
     </section>
 
-    <!-- What's Included -->
-    <section class="whats-included">
-        <div class="container">
-            <h2 class="section-title">Everything You Need to Navigate Your DUI Case</h2>
-            
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">📚</div>
-                    <h3>12 Comprehensive Modules</h3>
-                    <p>Step-by-step guidance through every stage of your DUI case, from arrest to license reinstatement.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">🗺️</div>
-                    <h3>50-State Coverage</h3>
-                    <p>State-specific laws, procedures, and requirements tailored to your location.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">📄</div>
-                    <h3>Legal Document Templates</h3>
-                    <p>Pre-written templates for court letters, DMV forms, and other essential documents.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">⚖️</div>
-                    <h3>Attorney Directory</h3>
-                    <p>Curated list of DUI attorneys in your area with ratings and specializations.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">🚗</div>
-                    <h3>DMV Hearing Prep</h3>
-                    <p>Complete guide to requesting and winning your DMV hearing to save your license.</p>
-                </div>
-                
-                <div class="feature-card">
-                    <div class="feature-icon">💰</div>
-                    <h3>Cost Calculators</h3>
-                    <p>Estimate fines, fees, and total costs specific to your state and situation.</p>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <!-- Pricing Section -->
-    <section id="pricing" class="pricing-section">
-        <div class="container">
-            <div class="pricing-content">
-                <div class="pricing-card">
-                    <div class="price-badge">BEST VALUE</div>
-                    <h3 class="price-title">Lifetime Access</h3>
-                    <div class="price-amount">
-                        <span class="currency">$</span>
-                        <span class="amount">97</span>
-                        <span class="period">one-time</span>
-                    </div>
-                    
-                    <ul class="price-features">
-                        <li>✓ Instant access to all 12 modules</li>
-                        <li>✓ All 50 states included</li>
-                        <li>✓ Downloadable resources & templates</li>
-                        <li>✓ Attorney directory access</li>
-                        <li>✓ Lifetime updates</li>
-                        <li>✓ 30-day money-back guarantee</li>
-                    </ul>
-                    
-                    <div class="price-comparison">
-                        <p>Compare to: <span class="strike">$497</span> for a DUI attorney consultation</p>
-                    </div>
-                    
-                    <button class="btn-upgrade btn-primary btn-large" data-price="97">
-                        Upgrade to User B Now
-                    </button>
-                    
-                    <div class="payment-methods">
-                        <p>Secure payment via:</p>
-                        <div class="payment-icons">
-                            <span>💳</span> <!-- Replace with actual payment icons -->
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="pricing-testimonials">
-                    <h4>What Our Users Say</h4>
-                    
-                    <div class="testimonial">
-                        <div class="stars">⭐⭐⭐⭐⭐</div>
-                        <p>"The state-specific guidance was invaluable. I knew exactly what to expect at each step of my case."</p>
-                        <cite>- Sarah M., California</cite>
-                    </div>
-                    
-                    <div class="testimonial">
-                        <div class="stars">⭐⭐⭐⭐⭐</div>
-                        <p>"Worth every penny. The DMV hearing prep alone saved my license and my job."</p>
-                        <cite>- Michael R., Texas</cite>
-                    </div>
-                    
-                    <div class="testimonial">
-                        <div class="stars">⭐⭐⭐⭐⭐</div>
-                        <p>"I was lost after my DUI arrest. This system gave me a clear path forward and peace of mind."</p>
-                        <cite>- Jennifer L., Florida</cite>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FAQ Section -->
+<!-- FAQ Section -->
     <section class="faq-section">
         <div class="container">
             <h2 class="section-title">Frequently Asked Questions</h2>
@@ -328,8 +295,74 @@ echo '<!-- Is Page Template: ' . (is_page_template('page-upgrade.php') ? 'YES' :
         </div>
     </section>
 
+
+
+
+
+
+
+
+
+
+
+
+
+    <!-- Hero Section -->
+    <!-- <section class="upgrade-hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">🔓 UNLOCK FULL ACCESS</div>
+                <h1 class="hero-title">
+                    Complete Your DUI Recovery Journey with 
+                    <span class="highlight">Unlimited Access</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Get instant access to all modules, lessons, and resources across all states. 
+                    Join thousands who have successfully navigated their DUI cases with our comprehensive system.
+                </p>
+                
+                <?php if ($from_module): ?>
+                <div class="context-message">
+                    <p>👋 We noticed you were trying to access <strong>Module <?php echo esc_html($from_module); ?></strong>. 
+                    Upgrade now to unlock this module and everything else!</p>
+                </div>
+                <?php endif; ?>
+                
+                <div class="hero-cta">
+                    <a href="#pricing" class="btn-primary btn-large">
+                        Upgrade Now - Only $97
+                    </a>
+                    <p class="guarantee">30-day money-back guarantee</p>
+                </div>
+                
+                <div class="hero-stats">
+                    <div class="stat">
+                        <strong>15,000+</strong>
+                        <span>Success Stories</span>
+                    </div>
+                    <div class="stat">
+                        <strong>50</strong>
+                        <span>States Covered</span>
+                    </div>
+                    <div class="stat">
+                        <strong>98%</strong>
+                        <span>Satisfaction Rate</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section> -->
+
+    
+
+    
+
+   
+
+    
+
     <!-- Final CTA -->
-    <section class="final-cta">
+    <!-- <section class="final-cta">
         <div class="container">
             <h2>Ready to Take Control of Your DUI Case?</h2>
             <p>Join thousands who have successfully navigated their DUI with our proven system.</p>
@@ -341,7 +374,7 @@ echo '<!-- Is Page Template: ' . (is_page_template('page-upgrade.php') ? 'YES' :
                 30-day money-back guarantee · Secure payment · Instant access
             </p>
         </div>
-    </section>
+    </section> -->
 
     <?php if (!$is_logged_in): ?>
     <!-- Login Prompt for Non-logged in Users -->

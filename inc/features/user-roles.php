@@ -14,23 +14,41 @@ if (!defined('ABSPATH')) {
  * Create custom user roles on theme activation
  */
 function duinav_create_user_a_and_user_b_roles() {
-    // Create User A role if it doesn't exist
-    if (!get_role('user_a')) {
-        add_role('user_a', 'User A', array(
-            'read' => true,
-            'edit_posts' => false,
-            'upload_files' => false
-        ));
-    }
+    // Remove existing roles first to ensure clean setup
+    remove_role('user_a');
+    remove_role('user_b');
     
-    // Create User B role if it doesn't exist
-    if (!get_role('user_b')) {
-        add_role('user_b', 'User B', array(
-            'read' => true,
-            'edit_posts' => false,
-            'upload_files' => false
-        ));
-    }
+    // Create User A role with WooCommerce customer capabilities
+    add_role('user_a', 'User A', array(
+        'read' => true,
+        'edit_posts' => false,
+        'upload_files' => false,
+        // WooCommerce customer capabilities
+        'view_order' => true,
+        'pay_for_order' => true,
+        'cancel_order' => true,
+        'order_again' => true,
+        'read_private_shop_orders' => true,
+        'read_private_shop_coupons' => true,
+        'edit_shop_orders' => true,
+        'edit_shop_coupons' => true
+    ));
+    
+    // Create User B role with same capabilities
+    add_role('user_b', 'User B', array(
+        'read' => true,
+        'edit_posts' => false,
+        'upload_files' => false,
+        // WooCommerce customer capabilities
+        'view_order' => true,
+        'pay_for_order' => true,
+        'cancel_order' => true,
+        'order_again' => true,
+        'read_private_shop_orders' => true,
+        'read_private_shop_coupons' => true,
+        'edit_shop_orders' => true,
+        'edit_shop_coupons' => true
+    ));
 }
 add_action('after_switch_theme', 'duinav_create_user_a_and_user_b_roles');
 add_action('init', 'duinav_create_user_a_and_user_b_roles');
@@ -185,4 +203,58 @@ function duinav_user_can_access_module($module_id, $user_id = null) {
     }
     
     return false;
+}
+
+/**
+ * Log role changes for tracking
+ * 
+ * @param int $user_id User ID
+ * @param string $from_role Previous role
+ * @param string $to_role New role
+ * @param string $context Context of change (e.g., 'woocommerce_order_123')
+ */
+function duinav_log_role_change($user_id, $from_role, $to_role, $context = '') {
+    // Get existing history
+    $history = get_user_meta($user_id, 'duinav_role_change_history', true);
+    if (!is_array($history)) {
+        $history = array();
+    }
+    
+    // Add new entry
+    $history[] = array(
+        'from' => $from_role,
+        'to' => $to_role,
+        'date' => current_time('mysql'),
+        'timestamp' => current_time('timestamp'),
+        'context' => $context,
+        'ip' => $_SERVER['REMOTE_ADDR'] ?? '',
+        'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? ''
+    );
+    
+    // Keep only last 50 entries
+    if (count($history) > 50) {
+        $history = array_slice($history, -50);
+    }
+    
+    // Save history
+    update_user_meta($user_id, 'duinav_role_change_history', $history);
+    
+    // Also update a simple "last change" meta
+    update_user_meta($user_id, 'duinav_last_role_change', array(
+        'from' => $from_role,
+        'to' => $to_role,
+        'date' => current_time('mysql'),
+        'context' => $context
+    ));
+    
+    // Log to error log if debugging
+    if (defined('WP_DEBUG') && WP_DEBUG) {
+        error_log(sprintf(
+            'DUINAV Role Change: User %d changed from %s to %s (Context: %s)',
+            $user_id,
+            $from_role,
+            $to_role,
+            $context
+        ));
+    }
 }
