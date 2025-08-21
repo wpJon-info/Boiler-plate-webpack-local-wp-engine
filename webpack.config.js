@@ -54,7 +54,10 @@ module.exports = {
     'pages/lost-password': path.resolve( process.cwd(), 'resources/scss/pages', '_lost-password.scss' ),
     'pages/reset-password': path.resolve( process.cwd(), 'resources/scss/pages', '_reset-password.scss' ),
     'pages/password-reset-confirmed': path.resolve( process.cwd(), 'resources/scss/pages', '_password-reset-confirmed.scss' ),
-    'pages/upgrade': path.resolve( process.cwd(), 'resources/scss/pages', '_upgrade.scss' ), // ADD THIS LINE
+    'pages/upgrade': path.resolve( process.cwd(), 'resources/scss/pages', '_upgrade.scss' ), 
+    'pages/checkout-woocommerce': path.resolve( process.cwd(), 'resources/scss/pages', '_checkout.scss' ), 
+
+    
   },
   
   plugins: [

@@ -139,40 +139,23 @@ if (defined('JETPACK__VERSION')) {
 // WOOCOMMERCE INTEGRATION - FIXED LOADING
 // ===================================
 
-// Load WooCommerce integrations IMMEDIATELY when WordPress initializes
-// This ensures hooks are registered before any orders can be processed
-add_action('after_setup_theme', function() {
-    // Load the files directly without checking for WooCommerce class yet
+// Wait for init to avoid translation warnings
+add_action('init', function() {
+    // Only load if WooCommerce is active
+    if (!class_exists('WooCommerce')) {
+        return;
+    }
+    
+    // Load integration files
     require_once DUINAV_INC_DIR . '/integrations/woocommerce-upgrade.php';
     require_once DUINAV_INC_DIR . '/admin/woocommerce-admin.php';
     require_once DUINAV_INC_DIR . '/api/woocommerce-ajax.php';
-}, 1);
-
-// Initialize the upgrade system as soon as WooCommerce is available
-add_action('plugins_loaded', function() {
-    if (class_exists('WooCommerce') && function_exists('duinav_init_woocommerce_upgrade')) {
+    
+    // Initialize the upgrade system
+    if (function_exists('duinav_init_woocommerce_upgrade')) {
         duinav_init_woocommerce_upgrade();
-        
-        // Debug: Log that initialization happened
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('DUINAV: WooCommerce upgrade system initialized at plugins_loaded');
-        }
     }
-}, 20); // After WooCommerce loads at priority 0
-
-// Double-check initialization on init hook as a fallback
-add_action('init', function() {
-    if (class_exists('WooCommerce') && function_exists('duinav_init_woocommerce_upgrade')) {
-        // Only init if not already done
-        if (!has_action('woocommerce_payment_complete', 'duinav_handle_upgrade_after_payment')) {
-            duinav_init_woocommerce_upgrade();
-            
-            if (defined('WP_DEBUG') && WP_DEBUG) {
-                error_log('DUINAV: WooCommerce upgrade system initialized at init (fallback)');
-            }
-        }
-    }
-}, 5);
+}, 10);
 
 // ===================================
 // LESSON TEMPLATE SUPPORT
@@ -304,18 +287,42 @@ if (defined('DUINAV_DEBUG_MODE') && DUINAV_DEBUG_MODE) {
 // Fix WooCommerce address field warnings
 add_filter('woocommerce_checkout_fields', function($fields) {
     // Ensure all address fields have proper defaults
-    if (isset($fields['billing'])) {
-        foreach ($fields['billing'] as $key => &$field) {
-            if (!isset($field['class'])) {
-                $field['class'] = array();
-            }
-            if (!isset($field['priority'])) {
-                $field['priority'] = 50;
+    $address_fields = array('billing', 'shipping');
+    
+    foreach ($address_fields as $type) {
+        if (isset($fields[$type])) {
+            foreach ($fields[$type] as $key => &$field) {
+                // Set default class array
+                if (!isset($field['class']) || !is_array($field['class'])) {
+                    $field['class'] = array();
+                }
+                
+                // Set default priority
+                if (!isset($field['priority'])) {
+                    $field['priority'] = 50;
+                }
+                
+                // Ensure required is set
+                if (!isset($field['required'])) {
+                    $field['required'] = false;
+                }
             }
         }
     }
+    
     return $fields;
-}, 10);
+}, 5);
+
+// Additional fix for country/state fields
+add_filter('woocommerce_get_country_locale_default', function($defaults) {
+    if (!isset($defaults['state'])) {
+        $defaults['state'] = array(
+            'required' => false,
+            'hidden'   => false,
+        );
+    }
+    return $defaults;
+});
 
 /**
  * Limit upgrade product to quantity of 1 and prevent multiple adds
@@ -367,6 +374,16 @@ function duinav_cart_item_quantity($product_quantity, $cart_item_key, $cart_item
         return '1'; // Just show "1" instead of quantity selector
     }
     return $product_quantity;
+}
+
+// Remove order notes from checkout
+add_filter( 'woocommerce_enable_order_notes_field', '__return_false' );
+
+// Remove order notes from emails
+add_filter( 'woocommerce_email_order_meta_fields', 'remove_order_notes_from_emails', 10, 3 );
+function remove_order_notes_from_emails( $fields, $sent_to_admin, $order ) {
+    unset( $fields['order_note'] );
+    return $fields;
 }
 
 // ===================================
@@ -422,11 +439,6 @@ class WC_Gateway_Test_Success extends WC_Payment_Gateway {
     public function process_payment($order_id) {
         $order = wc_get_order($order_id);
         
-        // Log for debugging
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            error_log('DUINAV Test Gateway: Processing payment for order ' . $order_id);
-        }
-        
         // Mark order as complete - this triggers all necessary hooks
         $order->payment_complete();
         
@@ -437,8 +449,3 @@ class WC_Gateway_Test_Success extends WC_Payment_Gateway {
         );
     }
 }
-
-// ===================================
-// DEBUG & TESTING HELPERS
-// ===================================
-

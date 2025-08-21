@@ -143,9 +143,17 @@ function duinav_enqueue_page_specific_assets() {
         duinav_enqueue_page_asset('reset-password');
     }
     
-    // Upgrade page assets - ADD THIS SECTION
+    // Upgrade page assets
     if (is_page_template('page-upgrade.php') || is_page('upgrade') || is_page('unlock')) {
         duinav_enqueue_page_asset('upgrade');
+    }
+    
+    // WooCommerce Checkout page assets
+    if (is_page_template('page-checkout-woocommerce.php') || 
+        is_page('checkout') || 
+        (function_exists('is_checkout') && is_checkout())) {
+        
+        duinav_enqueue_page_asset('checkout-woocommerce');
     }
 }
 
@@ -292,7 +300,7 @@ function duinav_enqueue_page_asset($page_name) {
                     );
                     break;
                     
-                case 'upgrade': // ADD THIS CASE
+                case 'upgrade':
                     $localize_var = 'duinavUpgradeData';
                     $localize_data = array(
                         'ajaxurl' => admin_url('admin-ajax.php'),
@@ -304,6 +312,27 @@ function duinav_enqueue_page_asset($page_name) {
                         'loginUrl' => get_permalink(get_page_by_path('login')),
                         'dashboardUrl' => function_exists('duinav_get_dashboard_url') ? duinav_get_dashboard_url() : home_url('/dashboard/')
                     );
+                    break;
+                    
+                case 'checkout-woocommerce':
+                    $localize_var = 'duinavCheckoutData';
+                    $localize_data = array(
+                        'ajaxurl' => admin_url('admin-ajax.php'),
+                        'nonce' => wp_create_nonce('duinav_ajax_nonce'),
+                        'homeUrl' => home_url(),
+                        'dashboardUrl' => function_exists('duinav_get_dashboard_url') ? duinav_get_dashboard_url() : home_url('/dashboard/'),
+                        'isLoggedIn' => is_user_logged_in(),
+                        'isUserA' => function_exists('duinav_is_user_a') ? duinav_is_user_a() : false,
+                        'isUserB' => function_exists('duinav_is_user_b') ? duinav_is_user_b() : false
+                    );
+                    
+                    // Add WooCommerce specific data if WooCommerce is active
+                    if (class_exists('WooCommerce')) {
+                        $localize_data['wc_checkout_params'] = array(
+                            'ajax_url' => WC()->ajax_url(),
+                            'checkout_nonce' => wp_create_nonce('woocommerce-process_checkout')
+                        );
+                    }
                     break;
                     
                 default:

@@ -24,17 +24,6 @@ if (!is_user_logged_in()) {
 $current_user = wp_get_current_user();
 $user_id = get_current_user_id();
 
-// DEBUG - Remove this after testing
-if (current_user_can('manage_options') || true) { // Show for all users during testing
-    echo "<!-- DUINAV Debug Info\n";
-    echo "User ID: " . $user_id . "\n";
-    echo "User Roles: " . print_r($current_user->roles, true) . "\n";
-    echo "Is User A: " . (function_exists('duinav_is_user_a') && duinav_is_user_a($user_id) ? 'YES' : 'NO') . "\n";
-    echo "Is User B: " . (function_exists('duinav_is_user_b') && duinav_is_user_b($user_id) ? 'YES' : 'NO') . "\n";
-    echo "duinav_is_user_b function exists: " . (function_exists('duinav_is_user_b') ? 'YES' : 'NO') . "\n";
-    echo "-->\n";
-}
-
 // If we're on the generic dashboard page, try to redirect to a state dashboard
 if (!is_singular('duinav_state') && is_page('dashboard')) {
     $redirect_url = duinav_get_dashboard_url($user_id);
@@ -249,13 +238,6 @@ get_header();
                                 'total_lessons' => count($module['lessons']),
                                 'status' => 'available'
                             );
-                            
-                            // OVERRIDE FOR USER B - unlock all modules
-                            if (function_exists('duinav_is_user_b') && duinav_is_user_b($user_id)) {
-                                if ($module_progress['status'] === 'locked') {
-                                    $module_progress['status'] = 'available';
-                                }
-                            }
                             ?>
                             <div class="module-item <?php echo esc_attr($module_progress['status']); ?>" 
                                  data-module-id="<?php echo esc_attr($module_id); ?>" 

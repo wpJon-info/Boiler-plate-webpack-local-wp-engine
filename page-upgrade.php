@@ -55,6 +55,8 @@ echo '<!-- Is Page Template: ' . (is_page_template('page-upgrade.php') ? 'YES' :
 <main id="primary" class="site-main upgrade-page">
 
 
+
+
 <!-- Pricing Section -->
     <section id="pricing" class="pricing-section">
         <div class="container">

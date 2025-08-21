@@ -1517,5 +1517,176 @@ textarea {
     transform: scale(1);
   }
 }
+.dashboard-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.site-header + .dashboard-header {
+  top: auto;
+  position: relative;
+}
+.dashboard-header .header-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dashboard-header .welcome-message .welcome-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 4px 0;
+}
+.dashboard-header .welcome-message .welcome-subtitle {
+  font-size: 16px;
+  color: #6b7280;
+  margin: 0;
+}
+.dashboard-header .user-menu {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.dashboard-header .user-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: #6b7280;
+}
+.dashboard-header .user-progress .progress-ring {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: conic-gradient(#3b82f6 0deg calc(var(--percentage) * 3.6deg), #e5e7eb calc(var(--percentage) * 3.6deg) 360deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.dashboard-header .user-progress .progress-ring::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+}
+.dashboard-header .user-progress .progress-ring span {
+  position: relative;
+  z-index: 1;
+  font-size: 10px;
+  font-weight: 700;
+  color: #3b82f6;
+}
+.dashboard-header .user-avatar-container {
+  position: relative;
+}
+.dashboard-header .user-avatar {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+.dashboard-header .user-avatar:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+.dashboard-header .user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  min-width: 220px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.2s ease;
+  z-index: 1000;
+}
+.dashboard-header .user-dropdown.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.dashboard-header .user-dropdown .dropdown-header {
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.dashboard-header .user-dropdown .dropdown-header .user-info .user-name {
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+.dashboard-header .user-dropdown .dropdown-header .user-info .user-email {
+  font-size: 12px;
+  color: #6b7280;
+}
+.dashboard-header .user-dropdown .dropdown-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 0;
+}
+.dashboard-header .user-dropdown .dropdown-item {
+  padding: 8px;
+}
+.dashboard-header .user-dropdown .dropdown-item .logout-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: #dc2626;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+.dashboard-header .user-dropdown .dropdown-item .logout-link:hover {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+.dashboard-header .user-dropdown .dropdown-item .logout-link .logout-icon {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  .dashboard-header .header-content {
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .dashboard-header .welcome-message .welcome-title {
+    font-size: 24px;
+  }
+  .dashboard-header .welcome-message .welcome-subtitle {
+    font-size: 14px;
+  }
+  .dashboard-header .user-menu {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .dashboard-header .user-progress span {
+    font-size: 12px;
+  }
+}
 
 /*# sourceMappingURL=style-style-index.css.map*/
